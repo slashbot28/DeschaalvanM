@@ -94,10 +94,6 @@
     .feature-interactive-card {
       --mouse-x: 50%;
       --mouse-y: 32%;
-      --dx: 0;
-      --dy: 0;
-      --rx: 0deg;
-      --ry: 0deg;
       --hover-alpha: 0;
 
       isolation: isolate;
@@ -112,9 +108,7 @@
       border: 1px solid var(--card-border-base);
       background: linear-gradient(160deg, var(--card-bg-start) 0%, var(--card-bg-end) 100%);
       box-shadow: 0 20px 44px -18px rgba(6, 10, 22, 0.6), inset 0 1px rgba(255, 255, 255, 0.08);
-      transform: perspective(1100px) rotateX(var(--rx)) rotateY(var(--ry)) translateZ(0);
-      will-change: transform;
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .feature-interactive-card:hover {
@@ -229,8 +223,7 @@
       justify-content: center;
       position: relative;
       backdrop-filter: blur(16px);
-      transform: translate3d(calc(var(--dx) * 10px), calc(var(--dy) * 10px), 0);
-      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s, box-shadow 0.25s;
+      transition: border-color 0.25s, box-shadow 0.25s;
       box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.5), inset 0 1px rgba(255, 255, 255, 0.18);
     }
 
@@ -246,8 +239,7 @@
       color: var(--card-icon-color);
       opacity: 0.08;
       filter: blur(0.5px);
-      transform: translate3d(calc(var(--dx) * -18px), calc(var(--dy) * -18px), 0) rotate(calc(var(--dx) * 8deg));
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s;
+      transition: opacity 0.35s;
       pointer-events: none;
     }
 
@@ -2535,7 +2527,7 @@
         card._featureCardResize = resize;
         resize();
 
-        // Cursor & Tilt calculations
+        // Cursor position calculation (for light spotlight and background laser grid)
         const updatePointer = (clientX, clientY) => {
           const rect = card.getBoundingClientRect();
           const x = Math.max(0, Math.min(rect.width, clientX - rect.left));
@@ -2543,15 +2535,8 @@
           mouseX = x;
           mouseY = y;
 
-          const dx = (x / rect.width - 0.5) * 2;
-          const dy = (y / rect.height - 0.5) * 2;
-
           card.style.setProperty('--mouse-x', `${x.toFixed(1)}px`);
           card.style.setProperty('--mouse-y', `${y.toFixed(1)}px`);
-          card.style.setProperty('--dx', dx.toFixed(3));
-          card.style.setProperty('--dy', dy.toFixed(3));
-          card.style.setProperty('--rx', `${(-dy * 3.5).toFixed(2)}deg`);
-          card.style.setProperty('--ry', `${(dx * 4.0).toFixed(2)}deg`);
         };
 
         card.addEventListener('mouseenter', (e) => {
@@ -2566,10 +2551,6 @@
 
         card.addEventListener('mouseleave', () => {
           isHovered = false;
-          card.style.setProperty('--dx', '0');
-          card.style.setProperty('--dy', '0');
-          card.style.setProperty('--rx', '0deg');
-          card.style.setProperty('--ry', '0deg');
         });
 
         /* ================= RENDERING ALGORITMES ================= */
