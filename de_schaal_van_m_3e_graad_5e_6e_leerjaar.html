@@ -1584,16 +1584,23 @@
             if (ch.correct) {
               this.sound.playSuccess();
               this.m1Score++;
-              fb.className = 'mt-4 p-3.5 rounded-xl bg-emerald-950/40 border border-emerald-500/40 text-emerald-200 text-xs font-medium';
+              choicesBox.querySelectorAll('button').forEach(b => b.disabled = true);
+              fb.className = 'mt-4 p-3.5 rounded-xl bg-emerald-950/40 border border-emerald-500/40 text-emerald-200 text-xs font-medium space-y-2';
               fb.innerHTML = `
                 <div class="font-black text-emerald-400 mb-1">🎯 Uitstekend gezien!</div>
                 <div><span class="font-black">💡 Woordje uitleg:</span> ${ch.why}</div>
+                <div class="pt-2 border-t border-emerald-500/30 flex justify-end">
+                  <button id="m1-next-btn" class="px-5 py-2 bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white rounded-xl text-xs font-black shadow-lg flex items-center space-x-1.5">
+                    <span>Volgende Vraag</span>
+                    <span>➔</span>
+                  </button>
+                </div>
               `;
-              setTimeout(() => {
+              document.getElementById('m1-next-btn').onclick = () => {
                 this.m1Index++;
                 if (this.m1Index < this.m1Cases.length) this.renderM1();
                 else this.completeMission(1);
-              }, 2800);
+              };
             } else {
               this.sound.playFail();
               fb.className = 'mt-4 p-3.5 rounded-xl bg-rose-950/40 border border-rose-500/40 text-rose-200 text-xs font-medium';
@@ -1618,6 +1625,7 @@
         const item = this.m2Cases[this.m2Index];
         document.getElementById('m2-case-num').textContent = `Onderzoek ${this.m2Index + 1} van ${this.m2Cases.length}`;
         document.getElementById('m2-score').textContent = this.m2Score;
+        document.querySelectorAll('#screen-mission-2 .grid button').forEach(b => b.disabled = false);
 
         const box = document.getElementById('m2-message-box');
         box.innerHTML = `
@@ -1639,16 +1647,23 @@
         if (guessedPhishing === item.isPhishing) {
           this.sound.playSuccess();
           this.m2Score++;
-          fb.className = 'mt-3 p-3.5 rounded-xl bg-emerald-950/40 border border-emerald-500/40 text-emerald-200 text-xs font-medium';
+          document.querySelectorAll('#screen-mission-2 .grid button').forEach(b => b.disabled = true);
+          fb.className = 'mt-3 p-3.5 rounded-xl bg-emerald-950/40 border border-emerald-500/40 text-emerald-200 text-xs font-medium space-y-2';
           fb.innerHTML = `
             <div class="font-black text-emerald-400 mb-1">🎯 Exact juist!</div>
             <div><span class="font-black">💡 Woordje uitleg:</span> ${item.why}</div>
+            <div class="pt-2 border-t border-emerald-500/30 flex justify-end">
+              <button id="m2-next-btn" class="px-5 py-2 bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white rounded-xl text-xs font-black shadow-lg flex items-center space-x-1.5">
+                <span>Volgende E-mail</span>
+                <span>➔</span>
+              </button>
+            </div>
           `;
-          setTimeout(() => {
+          document.getElementById('m2-next-btn').onclick = () => {
             this.m2Index++;
             if (this.m2Index < this.m2Cases.length) this.renderM2();
             else this.completeMission(2);
-          }, 2800);
+          };
         } else {
           this.sound.playFail();
           fb.className = 'mt-3 p-3.5 rounded-xl bg-rose-950/40 border border-rose-500/40 text-rose-200 text-xs font-medium';
@@ -1691,16 +1706,23 @@
             if (ch.correct) {
               this.sound.playSuccess();
               this.m3Score++;
-              fb.className = 'mt-4 p-3.5 rounded-xl bg-emerald-950/40 border border-emerald-500/40 text-emerald-200 text-xs font-medium';
+              box.querySelectorAll('button').forEach(b => b.disabled = true);
+              fb.className = 'mt-4 p-3.5 rounded-xl bg-emerald-950/40 border border-emerald-500/40 text-emerald-200 text-xs font-medium space-y-2';
               fb.innerHTML = `
                 <div class="font-black text-emerald-400 mb-1">👏 Schitterend burgerschap!</div>
                 <div><span class="font-black">💡 Woordje uitleg:</span> ${ch.why}</div>
+                <div class="pt-2 border-t border-emerald-500/30 flex justify-end">
+                  <button id="m3-next-btn" class="px-5 py-2 bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white rounded-xl text-xs font-black shadow-lg flex items-center space-x-1.5">
+                    <span>Volgende Situatie</span>
+                    <span>➔</span>
+                  </button>
+                </div>
               `;
-              setTimeout(() => {
+              document.getElementById('m3-next-btn').onclick = () => {
                 this.m3Index++;
                 if (this.m3Index < this.m3Cases.length) this.renderM3();
                 else this.completeMission(3);
-              }, 2800);
+              };
             } else {
               this.sound.playFail();
               fb.className = 'mt-4 p-3.5 rounded-xl bg-rose-950/40 border border-rose-500/40 text-rose-200 text-xs font-medium';
@@ -1747,16 +1769,23 @@
             if (ch.correct) {
               this.sound.playSuccess();
               this.m4Score++;
-              fb.className = 'mt-4 p-3.5 rounded-xl bg-emerald-950/40 border border-emerald-500/40 text-emerald-200 text-xs font-medium';
+              box.querySelectorAll('button').forEach(b => b.disabled = true);
+              fb.className = 'mt-4 p-3.5 rounded-xl bg-emerald-950/40 border border-emerald-500/40 text-emerald-200 text-xs font-medium space-y-2';
               fb.innerHTML = `
                 <div class="font-black text-emerald-400 mb-1">🎯 Algoritme doorgrond!</div>
                 <div><span class="font-black">💡 Woordje uitleg:</span> ${ch.why}</div>
+                <div class="pt-2 border-t border-emerald-500/30 flex justify-end">
+                  <button id="m4-next-btn" class="px-5 py-2 bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white rounded-xl text-xs font-black shadow-lg flex items-center space-x-1.5">
+                    <span>Volgende Simulatie</span>
+                    <span>➔</span>
+                  </button>
+                </div>
               `;
-              setTimeout(() => {
+              document.getElementById('m4-next-btn').onclick = () => {
                 this.m4Index++;
                 if (this.m4Index < this.m4Cases.length) this.renderM4();
                 else this.completeMission(4);
-              }, 2800);
+              };
             } else {
               this.sound.playFail();
               fb.className = 'mt-4 p-3.5 rounded-xl bg-rose-950/40 border border-rose-500/40 text-rose-200 text-xs font-medium';
@@ -1781,6 +1810,7 @@
         const item = this.m5Cases[this.m5Index];
         document.getElementById('m5-case-num').textContent = `Dossier ${this.m5Index + 1} van ${this.m5Cases.length}`;
         document.getElementById('m5-score-box').textContent = `Opgelost: ${this.m5Score}/${this.m5Cases.length}`;
+        document.querySelectorAll('#screen-mission-5 .grid button').forEach(b => b.disabled = false);
 
         const box = document.getElementById('m5-article-box');
         box.innerHTML = `
@@ -1802,16 +1832,23 @@
         if (guessedFake === item.isFake) {
           this.sound.playSuccess();
           this.m5Score++;
-          fb.className = 'mt-3 p-3.5 rounded-xl bg-emerald-950/40 border border-emerald-500/40 text-emerald-200 text-xs font-medium';
+          document.querySelectorAll('#screen-mission-5 .grid button').forEach(b => b.disabled = true);
+          fb.className = 'mt-3 p-3.5 rounded-xl bg-emerald-950/40 border border-emerald-500/40 text-emerald-200 text-xs font-medium space-y-2';
           fb.innerHTML = `
             <div class="font-black text-emerald-400 mb-1">🔎 Scherpe factcheck!</div>
             <div><span class="font-black">💡 Woordje uitleg:</span> ${item.why}</div>
+            <div class="pt-2 border-t border-emerald-500/30 flex justify-end">
+              <button id="m5-next-btn" class="px-5 py-2 bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white rounded-xl text-xs font-black shadow-lg flex items-center space-x-1.5">
+                <span>Volgend Dossier</span>
+                <span>➔</span>
+              </button>
+            </div>
           `;
-          setTimeout(() => {
+          document.getElementById('m5-next-btn').onclick = () => {
             this.m5Index++;
             if (this.m5Index < this.m5Cases.length) this.renderM5();
             else this.completeMission(5);
-          }, 2800);
+          };
         } else {
           this.sound.playFail();
           fb.className = 'mt-3 p-3.5 rounded-xl bg-amber-950/40 border border-amber-500/40 text-amber-200 text-xs font-medium';
@@ -1856,16 +1893,23 @@
             if (ch.correct) {
               this.sound.playSuccess();
               this.m6Score++;
-              fb.className = 'mt-4 p-3.5 rounded-xl bg-emerald-950/40 border border-emerald-500/40 text-emerald-200 text-xs font-medium';
+              choicesBox.querySelectorAll('button').forEach(b => b.disabled = true);
+              fb.className = 'mt-4 p-3.5 rounded-xl bg-emerald-950/40 border border-emerald-500/40 text-emerald-200 text-xs font-medium space-y-2';
               fb.innerHTML = `
                 <div class="font-black text-emerald-400 mb-1">🛡️ Verstandige data-bescherming!</div>
                 <div><span class="font-black">💡 Woordje uitleg:</span> ${ch.why}</div>
+                <div class="pt-2 border-t border-emerald-500/30 flex justify-end">
+                  <button id="m6-next-btn" class="px-5 py-2 bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white rounded-xl text-xs font-black shadow-lg flex items-center space-x-1.5">
+                    <span>Volgend Dilemma</span>
+                    <span>➔</span>
+                  </button>
+                </div>
               `;
-              setTimeout(() => {
+              document.getElementById('m6-next-btn').onclick = () => {
                 this.m6Index++;
                 if (this.m6Index < this.m6Cases.length) this.renderM6();
                 else this.completeMission(6);
-              }, 2800);
+              };
             } else {
               this.sound.playFail();
               fb.className = 'mt-4 p-3.5 rounded-xl bg-rose-950/40 border border-rose-500/40 text-rose-200 text-xs font-medium';
@@ -1912,16 +1956,23 @@
             if (ch.correct) {
               this.sound.playSuccess();
               this.m7Score++;
-              fb.className = 'mt-4 p-3.5 rounded-xl bg-emerald-950/40 border border-emerald-500/40 text-emerald-200 text-xs font-medium';
+              choicesBox.querySelectorAll('button').forEach(b => b.disabled = true);
+              fb.className = 'mt-4 p-3.5 rounded-xl bg-emerald-950/40 border border-emerald-500/40 text-emerald-200 text-xs font-medium space-y-2';
               fb.innerHTML = `
                 <div class="font-black text-emerald-400 mb-1">🎮 Truc ontmaskerd!</div>
                 <div><span class="font-black">💡 Woordje uitleg:</span> ${ch.why}</div>
+                <div class="pt-2 border-t border-emerald-500/30 flex justify-end">
+                  <button id="m7-next-btn" class="px-5 py-2 bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white rounded-xl text-xs font-black shadow-lg flex items-center space-x-1.5">
+                    <span>Volgende Spelsituatie</span>
+                    <span>➔</span>
+                  </button>
+                </div>
               `;
-              setTimeout(() => {
+              document.getElementById('m7-next-btn').onclick = () => {
                 this.m7Index++;
                 if (this.m7Index < this.m7Cases.length) this.renderM7();
                 else this.completeMission(7);
-              }, 2800);
+              };
             } else {
               this.sound.playFail();
               fb.className = 'mt-4 p-3.5 rounded-xl bg-rose-950/40 border border-rose-500/40 text-rose-200 text-xs font-medium';
@@ -1968,12 +2019,19 @@
               this.bossHP = Math.max(0, this.bossHP - 20);
               hpBar.style.width = `${this.bossHP}%`;
               hpLabel.textContent = `Schild: ${this.bossHP}%`;
-              fb.className = 'mt-4 p-3.5 rounded-xl bg-emerald-950/40 border border-emerald-500/40 text-emerald-200 text-xs font-medium';
+              box.querySelectorAll('button').forEach(b => b.disabled = true);
+              const isLast = (this.m8Index + 1 >= this.m8Questions.length);
+              fb.className = 'mt-4 p-3.5 rounded-xl bg-emerald-950/40 border border-emerald-500/40 text-emerald-200 text-xs font-medium space-y-2';
               fb.innerHTML = `
                 <div class="font-black text-emerald-400 mb-1">💥 VOLTREFFER! Juist beantwoord!</div>
                 <div><span class="font-black">💡 Woordje uitleg:</span> ${item.whyCorrect}</div>
+                <div class="pt-2 border-t border-emerald-500/30 flex justify-end">
+                  <button id="m8-next-btn" class="px-5 py-2 bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white rounded-xl text-xs font-black shadow-lg flex items-center space-x-1.5">
+                    <span>${isLast ? 'Ontvang Master Certificaat! 🎓' : 'Volgende Vraag ➔'}</span>
+                  </button>
+                </div>
               `;
-              setTimeout(() => {
+              document.getElementById('m8-next-btn').onclick = () => {
                 this.m8Index++;
                 if (this.m8Index < this.m8Questions.length) {
                   this.renderM8();
@@ -1981,7 +2039,7 @@
                   document.getElementById('boss-avatar').textContent = '💫';
                   this.completeMission(8);
                 }
-              }, 2800);
+              };
             } else {
               this.sound.playFail();
               fb.className = 'mt-4 p-3 rounded-xl bg-rose-950/40 border border-rose-500/40 text-rose-300 text-xs font-bold';

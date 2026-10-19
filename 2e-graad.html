@@ -1637,42 +1637,53 @@
         const card = this.m2Cards[this.m2Index];
         const feedbackEl = document.getElementById('m2-card-feedback');
         const whyBox = document.getElementById('m2-card-why');
+        const btns = document.querySelectorAll('#screen-mission-2 .grid button');
+        btns.forEach(b => b.disabled = true);
 
         if (chosenType === card.safe) {
           this.sound.playSuccess();
           this.m2Score++;
-          feedbackEl.className = 'mt-3 text-xs font-bold text-emerald-800 bg-emerald-50 p-2 rounded-xl border border-emerald-200';
+          feedbackEl.className = 'mt-3 text-xs font-bold text-emerald-800 bg-emerald-50 p-2.5 rounded-xl border border-emerald-200';
           feedbackEl.textContent = `🎉 ${card.feedback}`;
         } else {
           this.sound.playFail();
-          feedbackEl.className = 'mt-3 text-xs font-bold text-rose-800 bg-rose-50 p-2 rounded-xl border border-rose-200';
+          feedbackEl.className = 'mt-3 text-xs font-bold text-rose-800 bg-rose-50 p-2.5 rounded-xl border border-rose-200';
           feedbackEl.textContent = `💡 Pas op: ${card.feedback}`;
         }
 
         if (whyBox) {
           whyBox.classList.remove('hidden');
-          whyBox.innerHTML = `<strong>💡 Woordje uitleg:</strong> ${card.why}`;
+          whyBox.innerHTML = `
+            <div class="mb-3"><strong>💡 Woordje uitleg:</strong> ${card.why}</div>
+            <div class="pt-2 border-t border-pink-200 flex justify-end">
+              <button id="m2-next-btn" class="px-5 py-2 bg-pink-500 hover:bg-pink-600 text-white rounded-xl text-xs font-black btn-3d shadow flex items-center space-x-1.5">
+                <span>Volgende Kaart</span>
+                <span>➔</span>
+              </button>
+            </div>
+          `;
+          document.getElementById('m2-next-btn').onclick = () => {
+            btns.forEach(b => b.disabled = false);
+            whyBox.classList.add('hidden');
+            this.m2Index++;
+            if (this.m2Index < this.m2Cards.length) {
+              this.renderM2Card();
+            } else {
+              if (this.m2Score >= 7) {
+                this.completeMission(2);
+              } else {
+                this.showCustomModal(
+                  "Goed geprobeerd!",
+                  `Je behaalde ${this.m2Score}/${this.m2Cards.length} punten. Om je Privacy-ster te winnen heb je minstens 7 punten nodig. Laten we het nog eens oefenen!`,
+                  "🕵️"
+                );
+                this.startMission2();
+              }
+            }
+          };
         }
 
         document.getElementById('m2-score-counter').textContent = `Score: ${this.m2Score} / ${this.m2Cards.length}`;
-
-        setTimeout(() => {
-          this.m2Index++;
-          if (this.m2Index < this.m2Cards.length) {
-            this.renderM2Card();
-          } else {
-            if (this.m2Score >= 7) {
-              this.completeMission(2);
-            } else {
-              this.showCustomModal(
-                "Goed geprobeerd!",
-                `Je behaalde ${this.m2Score}/${this.m2Cards.length} punten. Om je Privacy-ster te winnen heb je minstens 7 punten nodig. Laten we het nog eens oefenen!`,
-                "🕵️"
-              );
-              this.startMission2();
-            }
-          }
-        }, 2500);
       },
 
       /* MISSIE 2: PRIVACY SPEURNEUS (10 DILEMMA'S) */
@@ -1690,43 +1701,10 @@
         document.getElementById('m2-card-title').textContent = card.title;
         document.getElementById('m2-card-desc').textContent = card.desc;
         document.getElementById('m2-card-feedback').textContent = '';
+        const whyBox = document.getElementById('m2-card-why');
+        if (whyBox) whyBox.classList.add('hidden');
         document.getElementById('m2-score-counter').textContent = `Score: ${this.m2Score} / ${this.m2Cards.length}`;
-      },
-
-      answerPrivacyCard(chosenType) {
-        const card = this.m2Cards[this.m2Index];
-        const feedbackEl = document.getElementById('m2-card-feedback');
-
-        if (chosenType === card.safe) {
-          this.sound.playSuccess();
-          this.m2Score++;
-          feedbackEl.className = 'mt-3 text-xs font-bold text-emerald-800 bg-emerald-50 p-2 rounded-xl border border-emerald-200';
-          feedbackEl.textContent = `🎉 ${card.feedback}`;
-        } else {
-          this.sound.playFail();
-          feedbackEl.className = 'mt-3 text-xs font-bold text-rose-800 bg-rose-50 p-2 rounded-xl border border-rose-200';
-          feedbackEl.textContent = `💡 Pas op: ${card.feedback}`;
-        }
-
-        document.getElementById('m2-score-counter').textContent = `Score: ${this.m2Score} / ${this.m2Cards.length}`;
-
-        setTimeout(() => {
-          this.m2Index++;
-          if (this.m2Index < this.m2Cards.length) {
-            this.renderM2Card();
-          } else {
-            if (this.m2Score >= 7) {
-              this.completeMission(2);
-            } else {
-              this.showCustomModal(
-                "Goed geprobeerd!",
-                `Je behaalde ${this.m2Score}/${this.m2Cards.length} punten. Om je Privacy-ster te winnen heb je minstens 7 punten nodig. Laten we het nog eens oefenen!`,
-                "🕵️"
-              );
-              this.startMission2();
-            }
-          }
-        }, 1500);
+        document.querySelectorAll('#screen-mission-2 .grid button').forEach(b => b.disabled = false);
       },
 
       /* MISSIE 3: CYBERHELD CHAT */
@@ -1777,24 +1755,32 @@
         const feedbackBox = document.getElementById('m3-feedback-box');
         feedbackBox.classList.remove('hidden');
 
+        document.getElementById('m3-choices').querySelectorAll('button').forEach(b => b.disabled = true);
+
         if (choice.correct) {
           this.sound.playSuccess();
-          feedbackBox.className = 'mt-3 p-3 rounded-xl bg-emerald-100 text-emerald-950 border border-emerald-300 text-xs font-medium space-y-1';
+          feedbackBox.className = 'mt-3 p-3 rounded-xl bg-emerald-100 text-emerald-950 border border-emerald-300 text-xs font-medium space-y-2';
           feedbackBox.innerHTML = `
             <div class="font-black text-emerald-900">👏 ${choice.feedback}</div>
             <div class="text-[11px] leading-relaxed pt-1 border-t border-emerald-200 text-emerald-900 font-semibold">
               <span class="font-black">💡 Woordje uitleg:</span> ${choice.why}
             </div>
+            <div class="pt-2 flex justify-end">
+              <button id="m3-next-btn" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black btn-3d shadow flex items-center space-x-1.5">
+                <span>Volgende Situatie</span>
+                <span>➔</span>
+              </button>
+            </div>
           `;
 
-          setTimeout(() => {
+          document.getElementById('m3-next-btn').onclick = () => {
             this.m3Index++;
             if (this.m3Index < this.m3Scenarios.length) {
               this.renderM3Scenario();
             } else {
               this.completeMission(3);
             }
-          }, 3200);
+          };
         } else {
           this.sound.playFail();
           feedbackBox.className = 'mt-3 p-3 rounded-xl bg-rose-100 text-rose-950 border border-rose-300 text-xs font-medium space-y-1';
@@ -2003,22 +1989,32 @@
 
       handleM6Choice(btnData) {
         const fb = document.getElementById('m6-feedback');
+        const btns = document.getElementById('m6-btn-container').querySelectorAll('button');
         if (btnData.safe) {
           this.sound.playSuccess();
           this.m6Score++;
-          fb.className = 'mt-3 text-xs font-bold text-emerald-800 bg-emerald-100 p-2 rounded-xl';
-          fb.textContent = `🎯 ${btnData.fb}`;
-          setTimeout(() => {
+          btns.forEach(b => b.disabled = true);
+          fb.className = 'mt-3 text-xs font-bold text-emerald-800 bg-emerald-100 p-3 rounded-xl border border-emerald-300 space-y-2';
+          fb.innerHTML = `
+            <div>🎯 ${btnData.fb}</div>
+            <div class="pt-2 border-t border-emerald-200 flex justify-end">
+              <button id="m6-next-btn" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black btn-3d shadow flex items-center space-x-1.5">
+                <span>Volgende Vraag</span>
+                <span>➔</span>
+              </button>
+            </div>
+          `;
+          document.getElementById('m6-next-btn').onclick = () => {
             this.m6Index++;
             if (this.m6Index < this.m6Stages.length) {
               this.renderM6Stage();
             } else {
               this.completeMission(6);
             }
-          }, 1600);
+          };
         } else {
           this.sound.playFail();
-          fb.className = 'mt-3 text-xs font-bold text-rose-800 bg-rose-100 p-2 rounded-xl';
+          fb.className = 'mt-3 text-xs font-bold text-rose-800 bg-rose-100 p-2.5 rounded-xl border border-rose-200';
           fb.textContent = `⚠️ ${btnData.fb} Probeer de andere knop!`;
         }
       },
@@ -2050,19 +2046,28 @@
             if (opt.correct) {
               this.sound.playSuccess();
               this.m7Score++;
-              fb.className = 'text-xs font-bold text-emerald-800 bg-emerald-100 p-2 rounded-xl';
-              fb.textContent = `✅ ${opt.fb}`;
-              setTimeout(() => {
+              container.querySelectorAll('button').forEach(b => b.disabled = true);
+              fb.className = 'text-xs font-bold text-emerald-800 bg-emerald-100 p-3 rounded-xl border border-emerald-300 space-y-2';
+              fb.innerHTML = `
+                <div>✅ ${opt.fb}</div>
+                <div class="pt-2 border-t border-emerald-200 flex justify-end">
+                  <button id="m7-next-btn" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black btn-3d shadow flex items-center space-x-1.5">
+                    <span>Volgend Onderzoek</span>
+                    <span>➔</span>
+                  </button>
+                </div>
+              `;
+              document.getElementById('m7-next-btn').onclick = () => {
                 this.m7Index++;
                 if (this.m7Index < this.m7Stages.length) {
                   this.renderM7Stage();
                 } else {
                   this.completeMission(7);
                 }
-              }, 1600);
+              };
             } else {
               this.sound.playFail();
-              fb.className = 'text-xs font-bold text-rose-800 bg-rose-100 p-2 rounded-xl';
+              fb.className = 'text-xs font-bold text-rose-800 bg-rose-100 p-2.5 rounded-xl border border-rose-200';
               fb.textContent = `🧐 ${opt.fb}`;
             }
           };
@@ -2103,13 +2108,20 @@
               this.bossHP = Math.max(0, this.bossHP - 20);
               hpBar.style.width = `${this.bossHP}%`;
               hpLabel.textContent = `Trol Kracht: ${this.bossHP}%`;
-              fb.className = 'mt-3 text-xs font-semibold text-emerald-950 bg-emerald-100 p-3 rounded-xl border border-emerald-300 text-left';
+              box.querySelectorAll('button').forEach(b => b.disabled = true);
+              const isLast = (this.m8Index + 1 >= this.m8Questions.length);
+              fb.className = 'mt-3 text-xs font-semibold text-emerald-950 bg-emerald-100 p-3 rounded-xl border border-emerald-300 text-left space-y-2';
               fb.innerHTML = `
                 <div class="font-black text-emerald-900 mb-1">💥 RAAK! Dat is het juiste antwoord!</div>
                 <div class="text-[11px] leading-relaxed"><span class="font-black">💡 Woordje uitleg:</span> ${item.whyCorrect}</div>
+                <div class="pt-2 border-t border-emerald-200 flex justify-end">
+                  <button id="m8-next-btn" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black btn-3d shadow flex items-center space-x-1.5">
+                    <span>${isLast ? 'Ontvang Diploma! 🏆' : 'Volgende Vraag ➔'}</span>
+                  </button>
+                </div>
               `;
 
-              setTimeout(() => {
+              document.getElementById('m8-next-btn').onclick = () => {
                 this.m8Index++;
                 if (this.m8Index < this.m8Questions.length) {
                   this.renderM8Question();
@@ -2117,7 +2129,7 @@
                   document.getElementById('boss-avatar').textContent = '👻';
                   this.completeMission(8);
                 }
-              }, 2500);
+              };
             } else {
               this.sound.playFail();
               fb.className = 'mt-3 text-xs font-bold text-rose-800 bg-rose-100 p-2 rounded-xl border border-rose-300';
