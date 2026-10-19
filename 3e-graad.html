@@ -1,0 +1,2001 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>De Schaal van M - 3e Graad (5e & 6e Leerjaar) • Mediawijs Master Expeditie</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800;900&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            jakarta: ['"Plus Jakarta Sans"', 'sans-serif'],
+            space: ['"Space Grotesk"', 'sans-serif'],
+          },
+          colors: {
+            dsvm: {
+              yellow: '#F59E0B',
+              amber: '#D97706',
+              cyan: '#06B6D4',
+              blue: '#2563EB',
+              indigo: '#4F46E5',
+              violet: '#7C3AED',
+              emerald: '#10B981',
+              rose: '#F43F5E',
+              slate: '#0F172A'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    h1, h2, h3, h4, .font-heading {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+    .card-hover {
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .card-hover:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 14px 28px -8px rgba(15, 23, 42, 0.12), 0 10px 10px -8px rgba(15, 23, 42, 0.04);
+    }
+    .btn-action {
+      box-shadow: 0 4px 0 0 rgba(0,0,0,0.18);
+      transition: all 0.12s ease;
+    }
+    .btn-action:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 0 rgba(0,0,0,0.18);
+    }
+    .badge-pop {
+      animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.4); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94A3B8;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col justify-between selection:bg-indigo-500 selection:text-white">
+
+  <!-- Top App Bar -->
+  <header class="bg-slate-950/80 backdrop-blur-md border-b border-slate-800 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
+      
+      <!-- Brand & Title -->
+      <div class="flex items-center space-x-3 cursor-pointer" onclick="app.showScreen('home')">
+        <div class="w-10 h-10 bg-gradient-to-tr from-cyan-500 via-indigo-500 to-violet-600 rounded-xl flex items-center justify-center text-xl shadow-lg border border-cyan-400/30">
+          ⚡
+        </div>
+        <div>
+          <div class="flex items-center space-x-2">
+            <span class="text-[10px] font-black uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 px-2 py-0.5 rounded-md">3e Graad • 5e & 6e Leerjaar</span>
+            <span class="text-xs text-slate-400 font-bold hidden md:inline">De Schaal van M • Expert Editie</span>
+          </div>
+          <h1 class="text-base sm:text-lg font-black tracking-tight text-white">Mediawijs Master Challenge</h1>
+        </div>
+      </div>
+
+      <!-- Action Items & Indicators -->
+      <div class="flex items-center space-x-2 sm:space-x-3">
+        <!-- Terug naar Hoofdportaal -->
+        <a href="index.html" class="p-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl transition border border-slate-700 text-xs font-bold flex items-center space-x-1 shadow-sm" title="Terug naar overzicht van alle graden">
+          <span>🏠</span>
+          <span class="hidden md:inline">Alle Graden</span>
+        </a>
+
+        <!-- 35 Min Timer -->
+        <div class="flex items-center space-x-1.5 bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-300" title="Speeltijd in deze les">
+          <span>⏱️</span>
+          <span id="session-timer" class="font-mono text-cyan-400 font-black">00:00</span>
+          <span class="text-[10px] text-slate-500 font-medium hidden sm:inline">/ ~35m</span>
+        </div>
+
+        <!-- Sterren / Lampjes -->
+        <div class="flex items-center space-x-1.5 bg-amber-500/10 border border-amber-500/30 px-3 py-1.5 rounded-xl">
+          <span class="text-sm">⭐</span>
+          <span id="star-count" class="font-black text-amber-400 text-sm">0</span>
+          <span class="text-xs text-amber-500/80 font-bold hidden md:inline">/ 8</span>
+        </div>
+
+        <!-- Audio Toggle -->
+        <button id="sound-toggle-btn" onclick="app.toggleSound()" class="p-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl transition border border-slate-700 text-xs">
+          🔊
+        </button>
+
+        <!-- Certificaat Navigatieknop -->
+        <button id="cert-nav-btn" onclick="app.showScreen('certificate')" class="hidden bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white font-black px-3.5 py-1.5 rounded-xl shadow-lg text-xs items-center space-x-1.5 animate-pulse">
+          <span>🎓</span>
+          <span class="hidden sm:inline">Master Certificaat</span>
+        </button>
+
+        <!-- Leerkracht Dossier Knop -->
+        <button onclick="app.toggleTeacherModal(true)" class="text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1.5 rounded-xl transition border border-slate-700">
+          👩‍🏫 <span class="hidden lg:inline">Leerkracht Handleiding</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-grow max-w-7xl w-full mx-auto p-4 sm:p-6 flex flex-col justify-start">
+
+    <!-- SCHERM: HOME DASHBOARD (8 THEMATISCHE MISSIES 3E GRAAD) -->
+    <section id="screen-home" class="screen-view">
+      <!-- Hero Banner -->
+      <div class="relative bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 border border-indigo-500/30 rounded-3xl p-6 sm:p-8 text-white shadow-2xl mb-6 overflow-hidden">
+        <div class="absolute -right-8 -bottom-8 text-9xl opacity-10 pointer-events-none font-mono">AI_2026</div>
+        <div class="relative z-10 max-w-3xl">
+          <div class="inline-flex items-center space-x-2 bg-indigo-500/20 border border-indigo-400/30 backdrop-blur-md px-3 py-1 rounded-full text-xs font-bold text-indigo-300 mb-3">
+            <span>🚀 Lesprogramma 35 Minuten</span>
+            <span class="bg-cyan-400 text-slate-950 px-2 py-0.5 rounded-full text-[10px] font-black uppercase">5e & 6e leerjaar</span>
+          </div>
+          <h2 class="text-2xl sm:text-4xl font-black mb-3 tracking-tight">Klaar voor de Mediawijs Master Challenge?</h2>
+          <p class="text-slate-300 text-xs sm:text-sm mb-5 leading-relaxed">
+            In de 3e graad verken je thema's waar echte online experts mee bezig zijn: <strong>Generatieve AI & deepfakes, phishing & accountbeveiliging (2FA), online petities & meningsuiting, algoritmes & filterbubbels, fake news factchecking en gaming dark patterns</strong>. Verzamel alle 8 badges en behaal je officiële <em>De Schaal van M</em> Certificaat!
+          </p>
+          <div class="flex flex-wrap items-center gap-3">
+            <button onclick="app.startNextIncompleteMission()" class="bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-black px-5 py-2.5 rounded-xl shadow-lg btn-action flex items-center space-x-2 text-xs uppercase tracking-wider">
+              <span>🚀 Start Volgende Uitdaging</span>
+              <span>➔</span>
+            </button>
+            <button onclick="app.showScreen('profile-setup')" class="bg-slate-800/80 hover:bg-slate-700 text-slate-200 font-bold px-3.5 py-2.5 rounded-xl backdrop-blur-sm transition border border-slate-700 text-xs flex items-center space-x-2">
+              <span id="player-avatar-preview">🛡️</span>
+              <span id="player-name-preview">Kies Codenaam</span>
+            </button>
+            <button onclick="app.showCustomModal('Hoe werkt het?', 'Speel rustig de 8 missies door (ongeveer 4 tot 5 minuten per onderdeel). Na elke vraag of handeling krijg je een \'💡 Woordje uitleg\' over hoe technologie, wetgeving en psychologie werken!', 'ℹ️')" class="bg-slate-800/40 hover:bg-slate-800 text-slate-400 font-bold px-3 py-2.5 rounded-xl text-xs border border-slate-700/50">
+              Spelregels & Doel
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lesvoortgangsbalk -->
+      <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 shadow-sm mb-6">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center space-x-2">
+            <span class="text-xs font-black uppercase tracking-wider text-slate-400">Totale Lesvoortgang:</span>
+            <span id="progress-percentage" class="text-cyan-400 font-black text-sm">0% voltooid</span>
+          </div>
+          <span class="text-xs font-bold text-slate-500" id="badge-summary">0 van de 8 modules behaald (~0 / 35 min)</span>
+        </div>
+        <div class="w-full h-3 bg-slate-900 rounded-full overflow-hidden p-0.5 border border-slate-800">
+          <div id="overall-progress-bar" class="h-full bg-gradient-to-r from-cyan-400 via-indigo-500 to-emerald-400 rounded-full w-0 transition-all duration-700 ease-out"></div>
+        </div>
+      </div>
+
+      <!-- 8 Missie Kaarten Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        
+        <!-- Missie 1: AI & Deepfakes -->
+        <div class="bg-slate-950 border border-slate-800 hover:border-cyan-500/50 rounded-2xl p-5 card-hover flex flex-col justify-between relative group">
+          <div id="m1-badge-status" class="absolute top-3.5 right-3.5 bg-slate-800 text-slate-400 text-[10px] font-black px-2 py-0.5 rounded-md uppercase">
+            Nog open
+          </div>
+          <div>
+            <div class="w-11 h-11 bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 rounded-xl flex items-center justify-center text-xl mb-3 group-hover:scale-105 transition">
+              🤖
+            </div>
+            <span class="text-[10px] font-black text-cyan-400 uppercase tracking-wider">Module 1 • ~4 min</span>
+            <h3 class="text-base font-black text-white mb-1.5">AI, Deepfakes & Portretrecht</h3>
+            <p class="text-slate-400 text-xs font-medium leading-relaxed mb-4">
+              Is die video echt of AI-gegenereerd? En mag je iemands foto zomaar in een AI-app uploaden?
+            </p>
+          </div>
+          <button onclick="app.openMission(1)" class="w-full bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black py-2 px-3 rounded-xl btn-action text-xs flex items-center justify-center space-x-1.5">
+            <span>Start Module</span>
+            <span>➔</span>
+          </button>
+        </div>
+
+        <!-- Missie 2: Phishing & 2FA -->
+        <div class="bg-slate-950 border border-slate-800 hover:border-violet-500/50 rounded-2xl p-5 card-hover flex flex-col justify-between relative group">
+          <div id="m2-badge-status" class="absolute top-3.5 right-3.5 bg-slate-800 text-slate-400 text-[10px] font-black px-2 py-0.5 rounded-md uppercase">
+            Nog open
+          </div>
+          <div>
+            <div class="w-11 h-11 bg-violet-500/10 border border-violet-500/20 text-violet-400 rounded-xl flex items-center justify-center text-xl mb-3 group-hover:scale-105 transition">
+              🛡️
+            </div>
+            <span class="text-[10px] font-black text-violet-400 uppercase tracking-wider">Module 2 • ~4 min</span>
+            <h3 class="text-base font-black text-white mb-1.5">Phishing & 2-Stapsverificatie</h3>
+            <p class="text-slate-400 text-xs font-medium leading-relaxed mb-4">
+              Ontmasker valse SMS'jes, frauduleuze mails en leer waarom 2FA hackers buiten de deur houdt.
+            </p>
+          </div>
+          <button onclick="app.openMission(2)" class="w-full bg-violet-600 hover:bg-violet-500 text-white font-black py-2 px-3 rounded-xl btn-action text-xs flex items-center justify-center space-x-1.5">
+            <span>Start Module</span>
+            <span>➔</span>
+          </button>
+        </div>
+
+        <!-- Missie 3: Online Burgerschap & Petities -->
+        <div class="bg-slate-950 border border-slate-800 hover:border-emerald-500/50 rounded-2xl p-5 card-hover flex flex-col justify-between relative group">
+          <div id="m3-badge-status" class="absolute top-3.5 right-3.5 bg-slate-800 text-slate-400 text-[10px] font-black px-2 py-0.5 rounded-md uppercase">
+            Nog open
+          </div>
+          <div>
+            <div class="w-11 h-11 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 rounded-xl flex items-center justify-center text-xl mb-3 group-hover:scale-105 transition">
+              🗳️
+            </div>
+            <span class="text-[10px] font-black text-emerald-400 uppercase tracking-wider">Module 3 • ~5 min</span>
+            <h3 class="text-base font-black text-white mb-1.5">Online Burgerschap & Petities</h3>
+            <p class="text-slate-400 text-xs font-medium leading-relaxed mb-4">
+              Hoe start je een online actie zonder haatzaaien, doxing of het verspreiden van valse beschuldigingen?
+            </p>
+          </div>
+          <button onclick="app.openMission(3)" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-black py-2 px-3 rounded-xl btn-action text-xs flex items-center justify-center space-x-1.5">
+            <span>Start Module</span>
+            <span>➔</span>
+          </button>
+        </div>
+
+        <!-- Missie 4: Algoritmes & Filterbubbels -->
+        <div class="bg-slate-950 border border-slate-800 hover:border-amber-500/50 rounded-2xl p-5 card-hover flex flex-col justify-between relative group">
+          <div id="m4-badge-status" class="absolute top-3.5 right-3.5 bg-slate-800 text-slate-400 text-[10px] font-black px-2 py-0.5 rounded-md uppercase">
+            Nog open
+          </div>
+          <div>
+            <div class="w-11 h-11 bg-amber-500/10 border border-amber-500/20 text-amber-400 rounded-xl flex items-center justify-center text-xl mb-3 group-hover:scale-105 transition">
+              🧮
+            </div>
+            <span class="text-[10px] font-black text-amber-400 uppercase tracking-wider">Module 4 • ~4 min</span>
+            <h3 class="text-base font-black text-white mb-1.5">Algoritmes & De 'For You' Bubbel</h3>
+            <p class="text-slate-400 text-xs font-medium leading-relaxed mb-4">
+              Waarom toont TikTok of YouTube iedereen iets anders? Breek uit jouw eigen digitale echokamer!
+            </p>
+          </div>
+          <button onclick="app.openMission(4)" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-2 px-3 rounded-xl btn-action text-xs flex items-center justify-center space-x-1.5">
+            <span>Start Module</span>
+            <span>➔</span>
+          </button>
+        </div>
+
+        <!-- Missie 5: Factcheck Desinformatie -->
+        <div class="bg-slate-950 border border-slate-800 hover:border-rose-500/50 rounded-2xl p-5 card-hover flex flex-col justify-between relative group">
+          <div id="m5-badge-status" class="absolute top-3.5 right-3.5 bg-slate-800 text-slate-400 text-[10px] font-black px-2 py-0.5 rounded-md uppercase">
+            Nog open
+          </div>
+          <div>
+            <div class="w-11 h-11 bg-rose-500/10 border border-rose-500/20 text-rose-400 rounded-xl flex items-center justify-center text-xl mb-3 group-hover:scale-105 transition">
+              🔍
+            </div>
+            <span class="text-[10px] font-black text-rose-400 uppercase tracking-wider">Module 5 • ~5 min</span>
+            <h3 class="text-base font-black text-white mb-1.5">Factcheck & Fake News Lab</h3>
+            <p class="text-slate-400 text-xs font-medium leading-relaxed mb-4">
+              Pas de journalistieke 3-stappencheck toe: bron, datum en omgekeerd zoeken naar gemanipuleerde foto's.
+            </p>
+          </div>
+          <button onclick="app.openMission(5)" class="w-full bg-rose-600 hover:bg-rose-500 text-white font-black py-2 px-3 rounded-xl btn-action text-xs flex items-center justify-center space-x-1.5">
+            <span>Start Module</span>
+            <span>➔</span>
+          </button>
+        </div>
+
+        <!-- Missie 6: Digitale Voetafdruk & Data -->
+        <div class="bg-slate-950 border border-slate-800 hover:border-blue-500/50 rounded-2xl p-5 card-hover flex flex-col justify-between relative group">
+          <div id="m6-badge-status" class="absolute top-3.5 right-3.5 bg-slate-800 text-slate-400 text-[10px] font-black px-2 py-0.5 rounded-md uppercase">
+            Nog open
+          </div>
+          <div>
+            <div class="w-11 h-11 bg-blue-500/10 border border-blue-500/20 text-blue-400 rounded-xl flex items-center justify-center text-xl mb-3 group-hover:scale-105 transition">
+              👣
+            </div>
+            <span class="text-[10px] font-black text-blue-400 uppercase tracking-wider">Module 6 • ~4 min</span>
+            <h3 class="text-base font-black text-white mb-1.5">Jouw Digitale Voetafdruk</h3>
+            <p class="text-slate-400 text-xs font-medium leading-relaxed mb-4">
+              Wat blijft er voor altijd online staan? Onderzoek zoekgeschiedenis, metadata en online reputatie.
+            </p>
+          </div>
+          <button onclick="app.openMission(6)" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-black py-2 px-3 rounded-xl btn-action text-xs flex items-center justify-center space-x-1.5">
+            <span>Start Module</span>
+            <span>➔</span>
+          </button>
+        </div>
+
+        <!-- Missie 7: Gaming & Dark Patterns -->
+        <div class="bg-slate-950 border border-slate-800 hover:border-yellow-500/50 rounded-2xl p-5 card-hover flex flex-col justify-between relative group">
+          <div id="m7-badge-status" class="absolute top-3.5 right-3.5 bg-slate-800 text-slate-400 text-[10px] font-black px-2 py-0.5 rounded-md uppercase">
+            Nog open
+          </div>
+          <div>
+            <div class="w-11 h-11 bg-yellow-500/10 border border-yellow-500/20 text-yellow-400 rounded-xl flex items-center justify-center text-xl mb-3 group-hover:scale-105 transition">
+              🕹️
+            </div>
+            <span class="text-[10px] font-black text-yellow-400 uppercase tracking-wider">Module 7 • ~4 min</span>
+            <h3 class="text-base font-black text-white mb-1.5">Gaming Vallen & Dark Patterns</h3>
+            <p class="text-slate-400 text-xs font-medium leading-relaxed mb-4">
+              Lootboxen, 'Battle Passes', aftellende kortingen en nepvaluta: hoe proberen games jou geld af te troggelen?
+            </p>
+          </div>
+          <button onclick="app.openMission(7)" class="w-full bg-yellow-500 hover:bg-yellow-400 text-slate-950 font-black py-2 px-3 rounded-xl btn-action text-xs flex items-center justify-center space-x-1.5">
+            <span>Start Module</span>
+            <span>➔</span>
+          </button>
+        </div>
+
+        <!-- Missie 8: Master Boss Finale -->
+        <div class="bg-gradient-to-br from-indigo-950 via-slate-950 to-purple-950 border border-indigo-400/40 hover:border-indigo-400 rounded-2xl p-5 card-hover flex flex-col justify-between relative group">
+          <div id="m8-badge-status" class="absolute top-3.5 right-3.5 bg-slate-800 text-slate-400 text-[10px] font-black px-2 py-0.5 rounded-md uppercase">
+            Nog open
+          </div>
+          <div>
+            <div class="w-11 h-11 bg-indigo-500/20 border border-indigo-400/40 text-indigo-300 rounded-xl flex items-center justify-center text-xl mb-3 group-hover:scale-105 transition">
+              👑
+            </div>
+            <span class="text-[10px] font-black text-indigo-400 uppercase tracking-wider">Module 8 • Finale ~5 min</span>
+            <h3 class="text-base font-black text-white mb-1.5">De Finale Master Battle</h3>
+            <p class="text-slate-400 text-xs font-medium leading-relaxed mb-4">
+              Versla de Algoritmische Cyber-Boss met jouw 3e-graads kennis en eis het Officiële Certificaat op!
+            </p>
+          </div>
+          <button onclick="app.openMission(8)" class="w-full bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-400 hover:to-purple-500 text-white font-black py-2 px-3 rounded-xl btn-action text-xs flex items-center justify-center space-x-1.5">
+            <span>Start Finale</span>
+            <span>➔</span>
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SCHERM: PROFIEL / AVATAR KIEZEN -->
+    <section id="screen-profile-setup" class="screen-view hidden max-w-xl mx-auto w-full">
+      <div class="bg-slate-950 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl">
+        <h2 class="text-2xl font-black text-white text-center mb-1">Jouw Digitale ID 🛡️</h2>
+        <p class="text-slate-400 text-center text-xs font-medium mb-6">Kies een alias en avatar voor je 3e-graads Mediawijs dossier.</p>
+        
+        <div class="mb-4">
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">Jouw voornaam of Media-Codenaam:</label>
+          <input type="text" id="avatar-input-name" maxlength="18" placeholder="bv. Yassine of CyberKite" class="w-full text-base font-bold px-4 py-3 rounded-xl border border-slate-700 focus:border-cyan-400 focus:outline-none bg-slate-900 text-white">
+        </div>
+
+        <div class="mb-6">
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-2.5">Kies jouw Expert Badge Avatar:</label>
+          <div class="grid grid-cols-4 sm:grid-cols-6 gap-2 text-2xl" id="avatar-options-grid"></div>
+        </div>
+
+        <div class="flex space-x-3">
+          <button onclick="app.showScreen('home')" class="w-1/2 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold rounded-xl text-xs">
+            Annuleren
+          </button>
+          <button onclick="app.saveProfile()" class="w-1/2 py-2.5 bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-black rounded-xl btn-action text-xs">
+            Opslaan & Verder 💾
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE 1: AI, DEEPFAKES & PORTRETRECHT -->
+    <section id="screen-mission-1" class="screen-view hidden">
+      <div class="bg-slate-950 border border-slate-800 rounded-3xl p-5 sm:p-7 shadow-xl">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-4 mb-5">
+          <div class="flex items-center space-x-3">
+            <span class="text-2xl p-2.5 bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 rounded-xl">🤖</span>
+            <div>
+              <span class="text-[10px] uppercase font-black text-cyan-400 tracking-wider">Module 1 (4 minuten)</span>
+              <h2 class="text-lg sm:text-xl font-black text-white">AI, Deepfakes & Portretrecht</h2>
+            </div>
+          </div>
+          <button onclick="app.showScreen('home')" class="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white rounded-xl text-xs font-bold border border-slate-800">
+            ✕ Terug
+          </button>
+        </div>
+
+        <div class="bg-cyan-950/30 border border-cyan-500/30 p-4 rounded-2xl mb-5 text-xs sm:text-sm text-cyan-200 leading-relaxed">
+          <strong>Thema uit de DSVM Handleiding 3e Graad:</strong> Met generatieve AI kan iedereen met één klik iemands gezicht of stem namaken (deepfakes). Maar het <em>portretrecht</em> en de privacywetgeving zijn duidelijk: je mag nooit zomaar iemands beeltenis bewerken of verspreiden zonder uitdrukkelijke toestemming!
+        </div>
+
+        <div class="max-w-2xl mx-auto bg-slate-900 border border-slate-800 rounded-2xl p-5 mb-4">
+          <div class="flex justify-between items-center text-xs font-black text-slate-400 mb-3">
+            <span id="m1-case-counter">Dilemma 1 van 3</span>
+            <span id="m1-score-counter">Correct opgelost: 0 / 3</span>
+          </div>
+
+          <div id="m1-case-card" class="bg-slate-950 border border-slate-800 rounded-xl p-4 sm:p-5 mb-4">
+            <!-- Dynamisch via JS -->
+          </div>
+
+          <div id="m1-choices" class="space-y-2.5"></div>
+          <div id="m1-feedback" class="mt-4 text-xs font-bold hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE 2: PHISHING & 2-STAPSVERIFICATIE (2FA) -->
+    <section id="screen-mission-2" class="screen-view hidden">
+      <div class="bg-slate-950 border border-slate-800 rounded-3xl p-5 sm:p-7 shadow-xl">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-4 mb-5">
+          <div class="flex items-center space-x-3">
+            <span class="text-2xl p-2.5 bg-violet-500/10 border border-violet-500/20 text-violet-400 rounded-xl">🛡️</span>
+            <div>
+              <span class="text-[10px] uppercase font-black text-violet-400 tracking-wider">Module 2 (4 minuten)</span>
+              <h2 class="text-lg sm:text-xl font-black text-white">Phishing Simulator & 2FA</h2>
+            </div>
+          </div>
+          <button onclick="app.showScreen('home')" class="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white rounded-xl text-xs font-bold border border-slate-800">
+            ✕ Terug
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- Phishing Mail Inspector -->
+          <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-3 text-xs font-black">
+              <span class="text-violet-400" id="m2-case-num">Onderzoek 1 van 3</span>
+              <span class="text-slate-400">Score: <span id="m2-score">0</span>/3</span>
+            </div>
+
+            <!-- Fake Email / SMS Container -->
+            <div id="m2-message-box" class="bg-slate-950 border border-slate-800 rounded-xl p-4 font-mono text-xs text-slate-300 mb-4 leading-relaxed">
+              <!-- Dynamisch via JS -->
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <button onclick="app.answerPhishing(true)" class="flex-1 py-2.5 px-3 bg-rose-600 hover:bg-rose-500 text-white font-black rounded-xl btn-action text-xs flex items-center justify-center space-x-1">
+                <span>🎣 DIT IS PHISHING / FRAUDE</span>
+              </button>
+              <button onclick="app.answerPhishing(false)" class="flex-1 py-2.5 px-3 bg-emerald-600 hover:bg-emerald-500 text-white font-black rounded-xl btn-action text-xs flex items-center justify-center space-x-1">
+                <span>✅ VEILIG & LEGITIEM</span>
+              </button>
+            </div>
+            <div id="m2-feedback" class="mt-3 text-xs hidden"></div>
+          </div>
+
+          <!-- 2FA Explainer Mini-Interactivity -->
+          <div class="lg:col-span-5 bg-violet-950/20 border border-violet-500/30 rounded-2xl p-5 flex flex-col justify-between">
+            <div>
+              <h4 class="font-black text-violet-300 text-sm mb-2 flex items-center gap-1.5">
+                <span>🔑</span> Waarom is 2FA onkraakbaar?
+              </h4>
+              <p class="text-slate-300 text-xs leading-relaxed mb-3">
+                Zelfs als een hacker jouw wachtwoord steelt via phishing, kan die <strong>nog steeds niet inloggen</strong> als je <strong>Tweetrapsverificatie (2FA)</strong> aan hebt staan!
+              </p>
+              <div class="bg-slate-950 border border-slate-800 p-3 rounded-xl mb-3 space-y-2 text-xs">
+                <div class="flex items-center justify-between text-slate-400">
+                  <span>Stap 1: Wachtwoord</span>
+                  <span class="text-emerald-400 font-bold">✓ Gekend</span>
+                </div>
+                <div class="flex items-center justify-between text-slate-400">
+                  <span>Stap 2: 6-Cijferige Authenticator Code</span>
+                  <span class="text-cyan-400 font-mono font-bold" id="m2-live-code">829 104</span>
+                </div>
+              </div>
+              <p class="text-[11px] text-slate-400 font-medium">
+                De tweede sleutel zit op jouw eigen telefoon en verandert elke 30 seconden. Zo blijft je account 100% veilig.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE 3: ONLINE BURGERSCHAP & PETITIES -->
+    <section id="screen-mission-3" class="screen-view hidden">
+      <div class="bg-slate-950 border border-slate-800 rounded-3xl p-5 sm:p-7 shadow-xl">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-4 mb-5">
+          <div class="flex items-center space-x-3">
+            <span class="text-2xl p-2.5 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 rounded-xl">🗳️</span>
+            <div>
+              <span class="text-[10px] uppercase font-black text-emerald-400 tracking-wider">Module 3 (5 minuten)</span>
+              <h2 class="text-lg sm:text-xl font-black text-white">Online Burgerschap & Petities</h2>
+            </div>
+          </div>
+          <button onclick="app.showScreen('home')" class="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white rounded-xl text-xs font-bold border border-slate-800">
+            ✕ Terug
+          </button>
+        </div>
+
+        <div class="bg-emerald-950/20 border border-emerald-500/30 p-4 rounded-2xl mb-4 text-xs sm:text-sm text-emerald-200">
+          <strong>Centraal thema DSVM 2026:</strong> Kinderen ontdekken hoe ze hun stem kunnen laten horen via online petities en campagnes. Maar wat als zo'n petitie ontaardt in cyberpesten, publieke shaming of het delen van privégegevens van tegenstanders?
+        </div>
+
+        <div class="max-w-2xl mx-auto bg-slate-900 border border-slate-800 rounded-2xl p-5 mb-4">
+          <div class="flex justify-between items-center text-xs font-black text-slate-400 mb-3">
+            <span id="m3-step-label">Situatie 1 van 3</span>
+            <span class="text-emerald-400">Democratie & Respect</span>
+          </div>
+
+          <div id="m3-scenario-card" class="bg-slate-950 border border-slate-800 rounded-xl p-4 sm:p-5 mb-4">
+            <!-- Dynamisch via JS -->
+          </div>
+
+          <div id="m3-choices-box" class="space-y-2.5"></div>
+          <div id="m3-feedback" class="mt-4 text-xs font-bold hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE 4: ALGORITMES & FILTERBUBBELS -->
+    <section id="screen-mission-4" class="screen-view hidden">
+      <div class="bg-slate-950 border border-slate-800 rounded-3xl p-5 sm:p-7 shadow-xl">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-4 mb-5">
+          <div class="flex items-center space-x-3">
+            <span class="text-2xl p-2.5 bg-amber-500/10 border border-amber-500/20 text-amber-400 rounded-xl">🧮</span>
+            <div>
+              <span class="text-[10px] uppercase font-black text-amber-400 tracking-wider">Module 4 (4 minuten)</span>
+              <h2 class="text-lg sm:text-xl font-black text-white">Algoritmes & De 'For You' Bubbel</h2>
+            </div>
+          </div>
+          <button onclick="app.showScreen('home')" class="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white rounded-xl text-xs font-bold border border-slate-800">
+            ✕ Terug
+          </button>
+        </div>
+
+        <div class="bg-amber-950/20 border border-amber-500/30 p-4 rounded-2xl mb-5 text-xs sm:text-sm text-amber-200">
+          <strong>Hoe werkt een algoritme?</strong> Een algoritme wil maar één ding: jou zolang mogelijk op het scherm houden zodat het advertenties kan tonen. Het meet elke milliseconde waar jij stopt met scrollen en toont je daarna alleen nog video's die jouw mening bevestigen.
+        </div>
+
+        <div class="max-w-2xl mx-auto bg-slate-900 border border-slate-800 rounded-2xl p-5">
+          <div class="flex justify-between items-center text-xs font-black text-slate-400 mb-3">
+            <span id="m4-round-title">Simulatie 1 van 3</span>
+            <span class="text-amber-400" id="m4-score-display">Inzicht: 0/3</span>
+          </div>
+
+          <div id="m4-case-content" class="bg-slate-950 border border-slate-800 rounded-xl p-4 sm:p-5 mb-4">
+            <!-- Dynamisch via JS -->
+          </div>
+
+          <div id="m4-choices" class="space-y-2.5"></div>
+          <div id="m4-feedback" class="mt-4 text-xs font-bold hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE 5: FACTCHECK & FAKE NEWS LAB -->
+    <section id="screen-mission-5" class="screen-view hidden">
+      <div class="bg-slate-950 border border-slate-800 rounded-3xl p-5 sm:p-7 shadow-xl">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-4 mb-5">
+          <div class="flex items-center space-x-3">
+            <span class="text-2xl p-2.5 bg-rose-500/10 border border-rose-500/20 text-rose-400 rounded-xl">🔍</span>
+            <div>
+              <span class="text-[10px] uppercase font-black text-rose-400 tracking-wider">Module 5 (5 minuten)</span>
+              <h2 class="text-lg sm:text-xl font-black text-white">Factcheck & Fake News Lab</h2>
+            </div>
+          </div>
+          <button onclick="app.showScreen('home')" class="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white rounded-xl text-xs font-bold border border-slate-800">
+            ✕ Terug
+          </button>
+        </div>
+
+        <div class="bg-rose-950/20 border border-rose-500/30 p-4 rounded-2xl mb-5 text-xs sm:text-sm text-rose-200">
+          <strong>De 3 Journalistieke Vragen van Mediawijs:</strong> 1. Wie is de afzender? (Is het een journalist of een anoniem account?). 2. Welk doel heeft het bericht? (Informeren of likes/paniek zaaien?). 3. Kan ik dit controleren bij betrouwbare media zoals Karrewiet of VRT NWS?
+        </div>
+
+        <div class="max-w-2xl mx-auto bg-slate-900 border border-slate-800 rounded-2xl p-5">
+          <div class="flex justify-between items-center text-xs font-black text-slate-400 mb-3">
+            <span id="m5-case-num">Dossier 1 van 3</span>
+            <span class="text-rose-400" id="m5-score-box">Opgelost: 0/3</span>
+          </div>
+
+          <div id="m5-article-box" class="bg-slate-950 border border-slate-800 rounded-xl p-4 sm:p-5 mb-4">
+            <!-- Dynamisch via JS -->
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <button onclick="app.answerFactcheck(true)" class="py-2.5 px-3 bg-rose-600 hover:bg-rose-500 text-white font-black rounded-xl btn-action text-xs flex items-center justify-center space-x-1">
+              <span>🚨 NEPNIEUWS / FAKE</span>
+            </button>
+            <button onclick="app.answerFactcheck(false)" class="py-2.5 px-3 bg-emerald-600 hover:bg-emerald-500 text-white font-black rounded-xl btn-action text-xs flex items-center justify-center space-x-1">
+              <span>📰 ECHT & BETROUWBAAR</span>
+            </button>
+          </div>
+          <div id="m5-feedback" class="mt-4 text-xs font-bold hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE 6: DIGITALE VOETAFDRUK & DATA -->
+    <section id="screen-mission-6" class="screen-view hidden">
+      <div class="bg-slate-950 border border-slate-800 rounded-3xl p-5 sm:p-7 shadow-xl">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-4 mb-5">
+          <div class="flex items-center space-x-3">
+            <span class="text-2xl p-2.5 bg-blue-500/10 border border-blue-500/20 text-blue-400 rounded-xl">👣</span>
+            <div>
+              <span class="text-[10px] uppercase font-black text-blue-400 tracking-wider">Module 6 (4 minuten)</span>
+              <h2 class="text-lg sm:text-xl font-black text-white">Jouw Digitale Voetafdruk</h2>
+            </div>
+          </div>
+          <button onclick="app.showScreen('home')" class="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white rounded-xl text-xs font-bold border border-slate-800">
+            ✕ Terug
+          </button>
+        </div>
+
+        <div class="bg-blue-950/20 border border-blue-500/30 p-4 rounded-2xl mb-5 text-xs sm:text-sm text-blue-200">
+          <strong>Jouw Digitale Schaduw:</strong> Alles wat je zoekt, liket, bekijkt of deelt laat een spoor na. Bedrijven bouwen een digitaal profiel van jou op om te voorspellen wie jij bent en wat je wil kopen.
+        </div>
+
+        <div class="max-w-2xl mx-auto bg-slate-900 border border-slate-800 rounded-2xl p-5">
+          <div class="flex justify-between items-center text-xs font-black text-slate-400 mb-3">
+            <span id="m6-card-counter">Dilemma 1 van 3</span>
+            <span class="text-blue-400" id="m6-score-label">Veilige voetafdruk: 0/3</span>
+          </div>
+
+          <div id="m6-scenario-box" class="bg-slate-950 border border-slate-800 rounded-xl p-4 sm:p-5 mb-4">
+            <!-- Dynamisch via JS -->
+          </div>
+
+          <div id="m6-choices-container" class="space-y-2.5"></div>
+          <div id="m6-feedback" class="mt-4 text-xs font-bold hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE 7: GAMING VALLEN & DARK PATTERNS -->
+    <section id="screen-mission-7" class="screen-view hidden">
+      <div class="bg-slate-950 border border-slate-800 rounded-3xl p-5 sm:p-7 shadow-xl">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-4 mb-5">
+          <div class="flex items-center space-x-3">
+            <span class="text-2xl p-2.5 bg-yellow-500/10 border border-yellow-500/20 text-yellow-400 rounded-xl">🕹️</span>
+            <div>
+              <span class="text-[10px] uppercase font-black text-yellow-400 tracking-wider">Module 7 (4 minuten)</span>
+              <h2 class="text-lg sm:text-xl font-black text-white">Gaming Vallen & Dark Patterns</h2>
+            </div>
+          </div>
+          <button onclick="app.showScreen('home')" class="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white rounded-xl text-xs font-bold border border-slate-800">
+            ✕ Terug
+          </button>
+        </div>
+
+        <div class="bg-yellow-950/20 border border-yellow-500/30 p-4 rounded-2xl mb-5 text-xs sm:text-sm text-yellow-200">
+          <strong>Wat zijn 'Dark Patterns' in videogames?</strong> Dat zijn psychologische trucjes van gamebedrijven om jou geld te laten uitgeven: aftellende timers ('Nog maar 10 minuten!'), lootboxes (verkapte gokspelletjes) en verwarrende edelstenen/munten waardoor je niet beseft hoeveel échte euro's iets kost.
+        </div>
+
+        <div class="max-w-2xl mx-auto bg-slate-900 border border-slate-800 rounded-2xl p-5">
+          <div class="flex justify-between items-center text-xs font-black text-slate-400 mb-3">
+            <span id="m7-item-counter">Spelsituatie 1 van 3</span>
+            <span class="text-yellow-400" id="m7-score-label">Score: 0/3</span>
+          </div>
+
+          <div id="m7-game-box" class="bg-slate-950 border border-slate-800 rounded-xl p-4 sm:p-5 mb-4">
+            <!-- Dynamisch via JS -->
+          </div>
+
+          <div id="m7-options-container" class="space-y-2.5"></div>
+          <div id="m7-feedback" class="mt-4 text-xs font-bold hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE 8: MASTER BOSS FINALE BATTLE -->
+    <section id="screen-mission-8" class="screen-view hidden">
+      <div class="bg-slate-950 border border-slate-800 rounded-3xl p-5 sm:p-7 shadow-xl">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-4 mb-5">
+          <div class="flex items-center space-x-3">
+            <span class="text-2xl p-2.5 bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 rounded-xl">👑</span>
+            <div>
+              <span class="text-[10px] uppercase font-black text-indigo-400 tracking-wider">Module 8 (Finale Quiz - 5 minuten)</span>
+              <h2 class="text-lg sm:text-xl font-black text-white">De Finale Master Battle</h2>
+            </div>
+          </div>
+          <button onclick="app.showScreen('home')" class="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white rounded-xl text-xs font-bold border border-slate-800">
+            ✕ Terug
+          </button>
+        </div>
+
+        <!-- Boss Bar -->
+        <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-purple-950 border border-indigo-500/40 rounded-2xl p-4 mb-5 flex items-center justify-between shadow-xl">
+          <div class="flex items-center space-x-3.5">
+            <div class="text-4xl animate-pulse" id="boss-avatar">🤖</div>
+            <div>
+              <span class="text-[10px] font-black uppercase text-indigo-400">Algoritmische AI-Eindbaas</span>
+              <h4 class="text-base font-black text-white">De Manipulatieve Data-Titan</h4>
+            </div>
+          </div>
+          <div class="w-1/3 text-right">
+            <span class="text-[11px] font-mono font-bold text-indigo-300 block mb-1" id="boss-hp-label">Schild: 100%</span>
+            <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
+              <div id="boss-hp-bar" class="h-full bg-gradient-to-r from-rose-500 to-indigo-500 rounded-full w-full transition-all duration-300"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="max-w-2xl mx-auto bg-slate-900 border border-slate-800 rounded-2xl p-5">
+          <div class="text-[10px] font-black uppercase text-indigo-400 mb-1" id="m8-question-index">Boss Vraag 1 van 5</div>
+          <h3 id="m8-question-text" class="text-sm sm:text-base font-bold text-white mb-3">Vraagtekst</h3>
+          <div id="m8-answers-box" class="space-y-2.5"></div>
+          <div id="m8-feedback" class="mt-4 text-xs font-bold hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCHERM: HET OFFICIËLE MASTER CERTIFICAAT (3E GRAAD) -->
+    <section id="screen-certificate" class="screen-view hidden max-w-3xl mx-auto w-full">
+      <div class="bg-slate-950 rounded-3xl p-6 sm:p-9 shadow-2xl border-4 border-indigo-500 relative overflow-hidden">
+        <div class="absolute -right-14 -top-14 w-40 h-40 bg-indigo-600 rotate-45 flex items-end justify-center pb-2 text-[10px] font-black uppercase text-white shadow-lg">
+          Master 3e Graad
+        </div>
+
+        <div class="text-center mb-6">
+          <div class="inline-block p-3.5 bg-indigo-500/10 border border-indigo-400/30 rounded-2xl text-4xl mb-3 shadow-inner">
+            🎓
+          </div>
+          <span class="text-[10px] uppercase font-black tracking-widest text-cyan-400 block mb-1">De Schaal van M • Mediawijs & Ketnet</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-white">Officieel Mediawijs Master Certificaat</h2>
+          <p class="text-slate-400 text-xs font-medium">3e Graad Lager Onderwijs (5e & 6e leerjaar)</p>
+        </div>
+
+        <div class="border-2 border-indigo-500/40 rounded-2xl p-6 bg-slate-900/90 text-center mb-6 backdrop-blur-sm">
+          <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Hiermee wordt gecertificeerd dat</p>
+          <div id="cert-player-name" class="text-2xl sm:text-3xl font-black text-cyan-300 my-3 font-heading">
+            🛡️ Expert Learner
+          </div>
+          <p class="text-xs sm:text-sm text-slate-300 max-w-xl mx-auto mb-4 leading-relaxed">
+            met succes alle <strong>8 geavanceerde mediawijze dossiers</strong> heeft onderzocht. De leerling beheerst kritisch denken rond generatieve AI, portretrecht, phishing & 2FA, online burgerschap, algoritmes, factchecking en gaming dark patterns!
+          </p>
+
+          <!-- 8 Badges Grid -->
+          <div class="grid grid-cols-4 sm:grid-cols-8 gap-2.5 max-w-lg mx-auto my-4 text-xl">
+            <span title="AI & Deepfakes" class="p-2 bg-slate-950 rounded-xl border border-cyan-500/40">🤖</span>
+            <span title="Phishing & 2FA" class="p-2 bg-slate-950 rounded-xl border border-violet-500/40">🛡️</span>
+            <span title="Burgerschap & Petities" class="p-2 bg-slate-950 rounded-xl border border-emerald-500/40">🗳️</span>
+            <span title="Algoritmes & Bubbels" class="p-2 bg-slate-950 rounded-xl border border-amber-500/40">🧮</span>
+            <span title="Factcheck Lab" class="p-2 bg-slate-950 rounded-xl border border-rose-500/40">🔍</span>
+            <span title="Digitale Voetafdruk" class="p-2 bg-slate-950 rounded-xl border border-blue-500/40">👣</span>
+            <span title="Gaming Dark Patterns" class="p-2 bg-slate-950 rounded-xl border border-yellow-500/40">🕹️</span>
+            <span title="Master Boss" class="p-2 bg-slate-950 rounded-xl border border-indigo-500/40">👑</span>
+          </div>
+
+          <div class="flex justify-between items-center text-[10px] font-bold text-slate-400 pt-3 border-t border-slate-800">
+            <span>Datum: <span id="cert-date" class="text-slate-300">17 oktober 2026</span></span>
+            <span>Verificatie: <em class="text-cyan-400">De Schaal van M Klascoach</em> ✍️</span>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3">
+          <button onclick="window.print()" class="flex-1 py-3 bg-gradient-to-r from-cyan-400 via-indigo-500 to-violet-600 hover:opacity-90 text-white font-black rounded-xl btn-action text-xs flex items-center justify-center space-x-2 uppercase tracking-wider">
+            <span>🖨️ Print / Download Certificaat (PDF)</span>
+          </button>
+          <button onclick="app.showScreen('home')" class="py-3 px-5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold rounded-xl text-xs">
+            Overzicht
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL: LEERKRACHTENHANDLEIDING 3E GRAAD -->
+  <div id="teacher-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-2xl w-full p-6 sm:p-7 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-start border-b border-slate-800 pb-3 mb-4">
+        <div>
+          <span class="text-[10px] font-black uppercase text-indigo-400 tracking-wider">Handleiding 3e Graad (5e & 6e leerjaar)</span>
+          <h3 class="text-lg font-black text-white">Lesopbouw & Leerdoelen (~35 minuten)</h3>
+        </div>
+        <button onclick="app.toggleTeacherModal(false)" class="text-2xl text-slate-400 hover:text-white font-bold leading-none">✕</button>
+      </div>
+
+      <div class="space-y-3.5 text-xs font-normal text-slate-300 leading-relaxed">
+        <p>
+          Deze toepassing is inhoudelijk 1-op-1 afgestemd op de <strong>Handleiding van De Schaal van M (3e graad)</strong>, de <em>Vlaamse Leerlijn Mediawijsheid</em> en de thema's van de jaarlijkse Ketnet/Mediawijs klaswedstrijd.
+        </p>
+
+        <div class="bg-slate-950 border border-slate-800 p-4 rounded-2xl">
+          <h4 class="font-black text-cyan-400 text-xs mb-2">⏱️ Aanbevolen Timetable (~35 minuten):</h4>
+          <ul class="list-disc pl-4 space-y-1.5 text-slate-300 text-[11px]">
+            <li><strong>Introductie & Alias:</strong> ~2 min</li>
+            <li><strong>Module 1 (AI, Deepfakes & Portretrecht):</strong> ~4 min</li>
+            <li><strong>Module 2 (Phishing & Tweetrapsverificatie 2FA):</strong> ~4 min</li>
+            <li><strong>Module 3 (Online Petities & Democratisch Burgerschap):</strong> ~5 min</li>
+            <li><strong>Module 4 (Algoritmes & De 'For You' Bubbel):</strong> ~4 min</li>
+            <li><strong>Module 5 (Factchecking & Bronnenonderzoek):</strong> ~5 min</li>
+            <li><strong>Module 6 (Digitale Voetafdruk & Reputatie):</strong> ~4 min</li>
+            <li><strong>Module 7 (Gaming Dark Patterns & Microtransacties):</strong> ~4 min</li>
+            <li><strong>Module 8 (Boss Battle & Master Certificaat):</strong> ~3 min</li>
+          </ul>
+        </div>
+
+        <p class="text-slate-400 text-[11px]">
+          <strong>Didactische tip:</strong> Laat leerlingen in duo's spelen en na elk "💡 Woordje uitleg" even kort overleggen waarom dit in hun eigen online leefwereld (TikTok, WhatsApp-klasgroepen, Brawl Stars of Roblox) van toepassing is.
+        </p>
+
+        <div class="pt-3 flex justify-between items-center border-t border-slate-800">
+          <button onclick="app.resetClassProgress()" class="text-[11px] text-rose-400 hover:text-rose-300 font-bold underline">
+            ⚠️ Voortgang resetten voor nieuwe leerling
+          </button>
+          <button onclick="app.toggleTeacherModal(false)" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-black rounded-xl text-xs">
+            Sluiten
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Dialog Modal (No alert()) -->
+  <div id="custom-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-slate-900 border border-indigo-500/50 rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl">
+      <div id="custom-modal-icon" class="text-4xl mb-3">⭐</div>
+      <h3 id="custom-modal-title" class="text-base font-black text-white mb-2 font-heading">Geweldig!</h3>
+      <p id="custom-modal-message" class="text-xs text-slate-300 mb-5 leading-relaxed"></p>
+      <button onclick="app.closeCustomModal()" class="w-full py-2.5 bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-black rounded-xl text-xs btn-action uppercase tracking-wider">
+        Begrepen! 🚀
+      </button>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-slate-950 border-t border-slate-800/80 py-3.5 px-4 text-center text-[11px] font-medium text-slate-500">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-1.5">
+      <div>De Schaal van M • Educatief programma van Mediawijs, Ketnet & Vlaamse Overheid</div>
+      <div>3e Graad Lager Onderwijs (10-12 jaar)</div>
+    </div>
+  </footer>
+
+  <script>
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+      }
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) this.ctx = new AudioContext();
+        }
+      }
+      playTone(freq, type, duration, delay = 0) {
+        if (!this.enabled) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          if (this.ctx.state === 'suspended') this.ctx.resume();
+
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+          gain.gain.setValueAtTime(0.08, this.ctx.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(this.ctx.currentTime + delay);
+          osc.stop(this.ctx.currentTime + delay + duration);
+        } catch (e) {}
+      }
+      playSuccess() {
+        this.playTone(523.25, 'sine', 0.1, 0);
+        this.playTone(659.25, 'sine', 0.1, 0.08);
+        this.playTone(783.99, 'triangle', 0.2, 0.16);
+      }
+      playPop() { this.playTone(480, 'sine', 0.05); }
+      playStar() {
+        this.playTone(587.33, 'triangle', 0.08, 0);
+        this.playTone(739.99, 'triangle', 0.08, 0.08);
+        this.playTone(880.00, 'triangle', 0.08, 0.16);
+        this.playTone(1174.66, 'triangle', 0.3, 0.24);
+      }
+      playFail() {
+        this.playTone(220, 'sawtooth', 0.12, 0);
+        this.playTone(160, 'sawtooth', 0.18, 0.1);
+      }
+    }
+
+    const app = {
+      sound: new SoundEngine(),
+      sessionSeconds: 0,
+      timerInterval: null,
+      player: {
+        name: 'Media-Expert',
+        avatar: '🛡️',
+        completedMissions: [false, false, false, false, false, false, false, false]
+      },
+      avatars: ['🛡️', '🤖', '⚡', '🧠', '🦉', '🚀', '🦊', '🧑‍💻', '🎮', '🛰️', '🕵️‍♂️', '💎'],
+
+      /* =========================================================================
+         MODULE 1: AI, DEEPFAKES & PORTRETRECHT
+         ========================================================================= */
+      m1Cases: [
+        {
+          scenario: "Klasgenoot Warre wil niet dat zijn foto gebruikt wordt in een petitie. Selma gebruikt een AI-app om Warre's gezicht op een dansende gorilla te plakken en post het in de klasgroep.",
+          question: "Mag Selma dit wettelijk en mediawijs gezien doen?",
+          choices: [
+            {
+              text: "Nee! Volgens het portretrecht heb je ALTIJD toestemming nodig om iemands gezicht te gebruiken of bewerken.",
+              correct: true,
+              why: "Iedereen bezit het exclusieve portretrecht op zijn eigen gezicht. Zelfs als het met AI bewerkt is als een grap, is het zonder toestemming verboden en kan het tellen als online smaad of cyberpesten."
+            },
+            {
+              text: "Ja, want het is overduidelijk AI en iedereen ziet dat het een grapje is.",
+              correct: false,
+              why: "Ook al ziet het er grappig of nep uit: als de persoon op de foto 'nee' zegt, mag je zijn beeltenis nooit verspreiden. Respect en toestemming gaan altijd voor op humor."
+            }
+          ]
+        },
+        {
+          scenario: "Je ziet een video op TikTok waarin de eerste minister zegt dat alle scholen in Vlaanderen morgen voor altijd moeten sluiten. De mond beweegt houterig en de stem klinkt metaalachtig.",
+          question: "Wat is dit hoogstwaarschijnlijk en wat doe je?",
+          choices: [
+            {
+              text: "Dit is een AI-deepfake video. Ik geloof het niet en check direct de officiële nieuwsdienst (zoals VRT NWS / Karrewiet).",
+              correct: true,
+              why: "Met deepfake-technologie kunnen gezichten en stemmen van bekende personen nagebootst worden. Controleer bij sensationele uitspraken altijd of betrouwbare nieuwsbronnen dit ook melden!"
+            },
+            {
+              text: "Meteen delen in alle groepen zodat niemand morgen naar school gaat!",
+              correct: false,
+              why: "Zomaar onbevestigde video's delen zorgt voor paniek en verspreidt desinformatie. Altijd eerst factchecken!"
+            }
+          ]
+        },
+        {
+          scenario: "Een gratis AI-website vraagt je: 'Upload 10 duidelijke foto's van je gezicht om een superhelden-avatar te genereren'. In de kleine lettertjes staat dat de app jouw foto's mag opslaan en verkopen.",
+          question: "Wat is hier het grootste privacyrisico?",
+          choices: [
+            {
+              text: "De app kan jouw biometrische gezichtsdata opslaan in een commerciële database zonder dat je het weet.",
+              correct: true,
+              why: "Biometrische gegevens (je gezicht, vingerafdruk) zijn uniek. Als je die uploadt naar dubieuze apps, verlies je de controle over wie jouw gezicht gebruikt om AI-modellen te trainen."
+            },
+            {
+              text: "Geen risico, want avatars zijn leuk en iedereen doet het.",
+              correct: false,
+              why: "Gratis apps bestaan niet: als je niet betaalt met geld, betaal je met jouw privégegevens en foto's!"
+            }
+          ]
+        }
+      ],
+      m1Index: 0,
+      m1Score: 0,
+
+      /* =========================================================================
+         MODULE 2: PHISHING & 2FA
+         ========================================================================= */
+      m2Cases: [
+        {
+          title: "SMS van 'Bpost'",
+          sender: "+32 470 00 00 00",
+          body: "Bpost: Uw pakketje met trackcode #9921 kan niet worden geleverd wegens ontbrekende douanekosten (€1,85). Betaal binnen 2 uur via: http://bpost-levering-veilig-betalen.cc/login",
+          isPhishing: true,
+          why: "Let op de link! Echte websites van Bpost eindigen op 'bpost.be', niet op vage extensies zoals '.cc' met woorden als 'veilig-betalen'. Ook proberen oplichters haast te creëren ('binnen 2 uur')."
+        },
+        {
+          title: "Officiële melding van Brawl Stars / Supercell",
+          sender: "noreply@id.supercell.com",
+          body: "Hier is je 6-cijferige verificatiecode om in te loggen op je Supercell ID: 492 108. Geef deze code aan niemand door.",
+          isPhishing: false,
+          why: "Dit is een legitieme beveiligingsmail (2FA) afkomstig van het echte officiële domein 'supercell.com'. Ze vragen je niet om op een rare link te klikken, maar tonen enkel een cijfercode."
+        },
+        {
+          title: "Discord / Roblox privébericht",
+          sender: "Roblox_Support_Team_Admin",
+          body: "WAARSCHUWING! Je account wordt binnen 24 uur verwijderd wegens verdachte activiteit! Bevestig je account en wachtwoord onmiddellijk via deze link om sluiting te vermijden.",
+          isPhishing: true,
+          why: "Echte spellenmakers of admins zullen NOOIT via een chatbericht om je wachtwoord vragen, en ze dreigen niet met plotse verwijdering binnen 24 uur. Dit is 100% phishing!"
+        }
+      ],
+      m2Index: 0,
+      m2Score: 0,
+
+      /* =========================================================================
+         MODULE 3: ONLINE BURGERSCHAP & PETITIES (DSVM THEMA)
+         ========================================================================= */
+      m3Cases: [
+        {
+          title: "De Strijd om het Nieuwe Schoollogo",
+          desc: "Warre start een petitie voor het nieuwe logo, maar Loubna is tegen. Loubna wil een tegenpetitie starten.",
+          question: "Hoe voert Loubna op een mediawijze en democratische manier actie?",
+          choices: [
+            {
+              text: "Ze legt met duidelijke argumenten uit waarom het oude logo mooier is en nodigt iedereen uit om beleefd mee te praten.",
+              correct: true,
+              why: "Online burgerschap draait om meningsuiting met respect voor andermans standpunt. Goede argumenten overtuigen mensen zonder ruzie of haat."
+            },
+            {
+              text: "Ze scheldt Warre online uit en roept haar volgers op om Warre's account massaal te rapporteren.",
+              correct: false,
+              why: "Dat is 'trollen' en intimidatie. Rapporteren is bedoeld voor gevaarlijke inhoud, niet om iemand met een andere mening het zwijgen op te leggen."
+            }
+          ]
+        },
+        {
+          title: "Doxing in de reacties",
+          desc: "Iemand plaatst in de reacties onder de schoolpetitie: 'Wie tegen ons is, is stom! Hier is het telefoonnummer van Warre zodat jullie hem kunnen bestoken!'",
+          question: "Wat is dit en hoe reageer je als verantwoordelijke online burger?",
+          choices: [
+            {
+              text: "Dit heet 'doxing' (privégegevens lekken). Ik rapporteer de reactie meteen bij de moderator/leerkracht zodat deze gewist wordt.",
+              correct: true,
+              why: "Doxing is strafbaar en brengt iemands fysieke en mentale veiligheid in gevaar. Als mediawijze burger grijp je in door te melden en het niet verder te verspreiden."
+            },
+            {
+              text: "Ik sla het nummer op om Warre zelf ook een boos berichtje te sturen.",
+              correct: false,
+              why: "Meedoen aan pesterijen maakt de situatie alleen maar erger en kan zware gevolgen hebben."
+            }
+          ]
+        },
+        {
+          title: "Online petities ondertekenen",
+          desc: "Je ziet een petitie: 'Teken hier als je wil dat pizza elke dag gratis is op school! Vul je naam, geboortedatum en adres in.'",
+          question: "Is deze petitie betrouwbaar om te ondertekenen?",
+          choices: [
+            {
+              text: "Nee, de belofte is onrealistisch en de website vraagt veel te veel gevoelige privégegevens (adres, geboortedatum).",
+              correct: true,
+              why: "Veel neppetities worden enkel gemaakt als 'data-harvesting' valstrik om gegevens van kinderen te verzamelen voor reclamebedrijven."
+            },
+            {
+              text: "Ja, want gratis pizza is het beste idee ooit!",
+              correct: false,
+              why: "Denk altijd logisch na: wie organiseert de petitie en hebben zij de macht om dit waar te maken?"
+            }
+          ]
+        }
+      ],
+      m3Index: 0,
+      m3Score: 0,
+
+      /* =========================================================================
+         MODULE 4: ALGORITMES & DE 'FOR YOU' BUBBEL
+         ========================================================================= */
+      m4Cases: [
+        {
+          title: "Waarom zie jij andere video's dan je beste vriend?",
+          desc: "Jij en je klasgenoot openen tegelijk dezelfde app (bv. YouTube Shorts of TikTok). Toch ziet niemand dezelfde video's.",
+          question: "Hoe komt dit?",
+          choices: [
+            {
+              text: "Het aanbevelingsalgoritme analyseert jouw kijktijd, likes en zoekopdrachten en bouwt een unieke 'filterbubbel' voor jou.",
+              correct: true,
+              why: "Algoritmes houden je kijkgedrag tot op de milliseconde bij. Ze tonen video's die jouw aandacht vasthouden, waardoor je in een bubbel belandt van onderwerpen waar je al naar keek."
+            },
+            {
+              text: "Het is puur willekeurig toeval en geluk.",
+              correct: false,
+              why: "Niets op grote sociale mediaplatformen is toeval: miljarden berekeningen bepalen exact welke video jou op het scherm houdt."
+            }
+          ]
+        },
+        {
+          title: "De Echokamer",
+          desc: "Als je één video bekijkt over een complottheorie of een extreme mening, toont de app je plots tientallen gelijkaardige video's.",
+          question: "Wat is het gevaar van zo'n digitale echokamer?",
+          choices: [
+            {
+              text: "Je gaat denken dat de hele wereld er zo over denkt, omdat je geen tegenstemmen of genuanceerde feiten meer te zien krijgt.",
+              correct: true,
+              why: "Een 'echokamer' versterkt één enkel perspectief. Daarom is het essentieel om bewust verschillende bronnen te raadplegen om een compleet beeld te vormen."
+            },
+            {
+              text: "Geen enkel gevaar, want het algoritme weet altijd wat het beste is voor jou.",
+              correct: false,
+              why: "Het algoritme kiest niet wat goed of waar is voor jou, maar wat jou het langst boeit voor advertentie-inkomsten."
+            }
+          ]
+        },
+        {
+          title: "Hoe reset of beïnvloed je jouw algoritme?",
+          desc: "Je merkt dat je tijdlijn vol staat met video's waar je onrustig of boos van wordt.",
+          question: "Wat is de slimste mediawijze actie?",
+          choices: [
+            {
+              text: "Klik op 'Niet geïnteresseerd' (of verberg het kanaal) en zoek bewust naar positieve of educatieve onderwerpen.",
+              correct: true,
+              why: "Jij traint het algoritme met jouw interacties! Door niet meer te klikken op boosmakende inhoud en 'niet geïnteresseerd' te selecteren, breek je de negatieve spiraal."
+            },
+            {
+              text: "Onder elke video boze reacties typen.",
+              correct: false,
+              why: "Als je reageert — zelfs met boze commentaren — denkt het algoritme: 'Aha, deze video roept sterke emoties op!' en toont het je er juist méér van!"
+            }
+          ]
+        }
+      ],
+      m4Index: 0,
+      m4Score: 0,
+
+      /* =========================================================================
+         MODULE 5: FACTCHECK & FAKE NEWS LAB
+         ========================================================================= */
+      m5Cases: [
+        {
+          headline: "Sensatie op Snapchat: 'Directeur beslist: alle toetsen en huiswerk per direct afgeschaft door nieuwe Europese wet!'",
+          source: "Account: @SchoolGossip_999 • Geen link naar officiële bron • Foto met felrode letters 'BREAKING'",
+          isFake: true,
+          why: "Anonieme roddelaccounts zonder bronvermelding verspreiden vaak clickbait om snel volgers te verzamelen. Controleer altijd officiële onderwijssites!"
+        },
+        {
+          headline: "VRT NWS / Karrewiet: 'Vlaamse overheid investeert in meer natuur op speelplaatsen'",
+          source: "Officiële journalistieke website (vrtnws.be) • Naam van journalist vermeld • Citaat van bevoegde minister",
+          isFake: false,
+          why: "Dit bericht bevat een erkende bron, transparante journalistieke vermelding en controleerbare feiten. Dit is betrouwbaar nieuws."
+        },
+        {
+          headline: "Virale TikTok-foto: 'Levende dinosaurus gespot in het Zoniënwoud nabij Brussel!'",
+          source: "Video met 2 miljoen views • Beeld toont wazige randen, 6 vingers aan de hand van de wandelaar en onnatuurlijk licht",
+          isFake: true,
+          why: "Vervormde handen, wazige texturen en onnatuurlijke belichting zijn typische kenmerken van AI-gegenereerde beelden. Geloof nooit sensationele beelden zonder wetenschappelijke bevestiging!"
+        }
+      ],
+      m5Index: 0,
+      m5Score: 0,
+
+      /* =========================================================================
+         MODULE 6: DIGITALE VOETAFDRUK & DATA
+         ========================================================================= */
+      m6Cases: [
+        {
+          scenario: "Je plaatst een grappige video waarin je een klasgenoot nadoet die struikelde. Jullie lachen er allebei mee. Iemand downloadt de video en plaatst hem op een openbaar kanaal.",
+          question: "Wat gebeurt er met jouw digitale voetafdruk?",
+          choices: [
+            {
+              text: "Die video staat nu permanent online en kan later door een toekomstige werkgever, sportclub of familieleden teruggevonden worden.",
+              correct: true,
+              why: "Wat eenmaal op het internet staat, raak je bijna nooit meer kwijt. Screenshots en downloads kunnen jaren later opnieuw opduiken en een verkeerd beeld van jou schetsen."
+            },
+            {
+              text: "Als je de video op je eigen telefoon wist, verdwijnt hij automatisch overal ter wereld van internet.",
+              correct: false,
+              why: "Wissen op jouw telefoon wist niet de kopieën die anderen hebben gemaakt of die op buitenlandse servers staan opgeslagen."
+            }
+          ]
+        },
+        {
+          scenario: "Een mobiele rekenmachine-app vraagt toestemming voor: 'Toegang tot je locatie (GPS), je contactenlijst en je microfoon'.",
+          question: "Waarom vraagt een rekenmachine dit?",
+          choices: [
+            {
+              text: "Om jouw locatie- en contactgegevens door te verkopen aan datahandelaars voor gerichte reclame.",
+              correct: true,
+              why: "Een rekenmachine heeft puur wiskundige functies nodig, géén microfoon of GPS. Wees altijd kritisch voor app-toestemmingen die nergens op slaan!"
+            },
+            {
+              text: "Omdat de rekenmachine anders niet kan optellen en aftrekken.",
+              correct: false,
+              why: "Wiskunde werkt prima zonder internet of locatiegegevens."
+            }
+          ]
+        },
+        {
+          scenario: "Je zoekt op Google naar een specifiek paar sportschoenen. Vijf minuten later zie je op Instagram en YouTube advertenties van precies die schoenen.",
+          question: "Hoe weten die apps dit van elkaar?",
+          choices: [
+            {
+              text: "Via tracking-cookies en jouw advertentie-ID delen reclamenetwerken jouw zoekgeschiedenis tussen verschillende apps.",
+              correct: true,
+              why: "Bedrijven als Google en Meta beheren advertentienetwerken die jouw digitale voetafdruk volgen over duizenden verschillende websites en apps heen."
+            },
+            {
+              text: "Ze luisteren stiekem je gedachten af via de camera.",
+              correct: false,
+              why: "Het zijn geen magische krachten, maar slimme tracking-cookies en data-koppelingen tussen bedrijven."
+            }
+          ]
+        }
+      ],
+      m6Index: 0,
+      m6Score: 0,
+
+      /* =========================================================================
+         MODULE 7: GAMING VALLEN & DARK PATTERNS
+         ========================================================================= */
+      m7Cases: [
+        {
+          title: "De 'Lootbox' Verleiding",
+          desc: "In een voetbal- of schietspel kun je een 'Mystery Kist' kopen voor €2,99. Je weet niet welke speler of skin erin zit: er is 99% kans op een waardeloze sticker en 1% kans op een superster.",
+          question: "Waarom waarschuwen experts en de wetgeving tegen lootboxen?",
+          choices: [
+            {
+              text: "Omdat het precies hetzelfde werkt als gokken: je betaalt echt geld voor een kansspel dat ontworpen is om verslavend te zijn.",
+              correct: true,
+              why: "In België zijn veel lootboxen zelfs verboden omdat ze inspelen op het beloningscentrum in je hersenen, net als een speelautomaat in een casino."
+            },
+            {
+              text: "Omdat de kisten te zwaar zijn voor de virtuele server.",
+              correct: false,
+              why: "Het gaat puur om de oneerlijke psychologische verleiding van kansspelen bij jongeren."
+            }
+          ]
+        },
+        {
+          title: "Valse Haast (FOMO: Fear Of Missing Out)",
+          desc: "In de game-winkel staat een knipperende klok: 'NOG MAAR 14 MINUTEN! Daarna verdwijnt deze skin voor ALTIJD! Koop nu!'",
+          question: "Waarom gebruikt de spelmaker deze tikkende klok?",
+          choices: [
+            {
+              text: "Het is een 'dark pattern' om jou onder tijdsdruk te zetten, zodat je impulsief geld uitgeeft zonder na te denken.",
+              correct: true,
+              why: "Tijdsdruk schakelt ons nuchtere verstand uit. Vaak komt diezelfde skin een paar weken later gewoon weer terug in de winkel."
+            },
+            {
+              text: "Omdat de servers om klokslag middernacht leeglopen.",
+              correct: false,
+              why: "Digitale skins kunnen oneindig gekopieerd worden; de schaarste is volledig verzonnen door de makers."
+            }
+          ]
+        },
+        {
+          title: "Verwarrende Spelvaluta (Robux, V-Bucks, Gems)",
+          desc: "Waarom kun je in spellen bijna nooit direct met euro's betalen, maar moet je eerst euro's omwisselen in diamanten of munten?",
+          question: "Wat is de psychologische truc?",
+          choices: [
+            {
+              text: "Door edelstenen te gebruiken verlies je het gevoel van échte waarde, waardoor 500 diamanten minder duur voelt dan €10.",
+              correct: true,
+              why: "Spelmakers maskeren de echte kostprijs. Ook verkopen ze bundels (bv. 1000 munten) terwijl het item 800 munten kost, zodat je altijd 'restwaarde' hebt en opnieuw koopt."
+            },
+            {
+              text: "Omdat een computer geen euro-tekens kan lezen.",
+              correct: false,
+              why: "Computers verwerken alle valuta ter wereld; het is een bewuste marketingtruc."
+            }
+          ]
+        }
+      ],
+      m7Index: 0,
+      m7Score: 0,
+
+      /* =========================================================================
+         MODULE 8: DE FINALE MASTER BOSS BATTLE
+         ========================================================================= */
+      m8Questions: [
+        {
+          q: "Mag je een foto van een klasgenoot zomaar bewerken met AI en online delen als het als grap bedoeld is?",
+          whyCorrect: "Volgens het portretrecht heb je altijd uitdrukkelijke toestemming nodig van de persoon op de foto. Zonder toestemming is het illegaal en kan het tellen als cyberpesten.",
+          answers: [
+            { t: "Nee, het portretrecht vereist altijd duidelijke toestemming van die persoon.", c: true },
+            { t: "Ja, zolang het maar grappig bedoeld is.", c: false },
+            { t: "Ja, want alles op het internet is openbaar bezit.", c: false }
+          ]
+        },
+        {
+          q: "Wat is het grootste voordeel van Tweetrapsverificatie (2FA)?",
+          whyCorrect: "Omdat er een tweede, willekeurige code nodig is die alleen naar jouw apparaat gestuurd wordt, kan een hacker zelfs met je wachtwoord niet inbreken.",
+          answers: [
+            { t: "Dat je nooit meer een wachtwoord hoeft in te typen.", c: false },
+            { t: "Dat hackers buitengesloten blijven, zelfs als ze jouw wachtwoord kennen.", c: true },
+            { t: "Dat je games dubbel zo snel laden.", c: false }
+          ]
+        },
+        {
+          q: "Waarom toont een algoritme op sociale media jou vooral video's die jouw eigen mening bevestigen?",
+          whyCorrect: "Algoritmes zijn ontworpen om engagement en kijktijd te maximaliseren voor advertentie-inkomsten. Ze bouwen een filterbubbel rond jouw voorkeuren.",
+          answers: [
+            { t: "Omdat het algoritme wil dat je zoveel mogelijk tijd op de app blijft om advertenties te zien.", c: true },
+            { t: "Omdat andere video's verboden zijn in jouw land.", c: false },
+            { t: "Omdat de computer toevallig geen andere onderwerpen kent.", c: false }
+          ]
+        },
+        {
+          q: "Wat doe je als eerste bij een sensationeel nieuwsbericht op sociale media?",
+          whyCorrect: "Eerst de bron onderzoeken, het doel achterhalen en nagaan of erkende journalisten (zoals Karrewiet/VRT NWS) het ook melden vóór je het deelt.",
+          answers: [
+            { t: "Meteen delen in alle WhatsApp-groepen.", c: false },
+            { t: "De bron checken en controleren of betrouwbare nieuwsdiensten het ook melden.", c: true },
+            { t: "Gaan slapen en hopen dat het weggaat.", c: false }
+          ]
+        },
+        {
+          q: "Waarom zijn 'lootboxen' en aftellende klokken in games riskant?",
+          whyCorrect: "Het zijn 'dark patterns' die psychologische trucs en gokelementen inzetten om jongeren impulsief geld te laten uitgeven.",
+          answers: [
+            { t: "Omdat ze inspelen op gokgedrag en valse tijdsdruk om geld uit te geven.", c: true },
+            { t: "Omdat ze je batterij sneller leegmaken.", c: false },
+            { t: "Omdat de spelmakers vergeten zijn de timer uit te zetten.", c: false }
+          ]
+        }
+      ],
+      m8Index: 0,
+      bossHP: 100,
+
+      /* =========================================================================
+         INITIALISATIE & ENGINE
+         ========================================================================= */
+      init() {
+        this.loadProgress();
+        this.renderAvatarsGrid();
+        this.updateUI();
+        this.setTodayDate();
+        this.startSessionTimer();
+        this.startLive2FACode();
+
+        window.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            this.toggleTeacherModal(false);
+            this.closeCustomModal();
+          }
+        });
+      },
+
+      startLive2FACode() {
+        setInterval(() => {
+          const codeEl = document.getElementById('m2-live-code');
+          if (codeEl) {
+            const randomCode = Math.floor(100000 + Math.random() * 900000);
+            const str = String(randomCode);
+            codeEl.textContent = `${str.slice(0, 3)} ${str.slice(3)}`;
+          }
+        }, 15000);
+      },
+
+      startSessionTimer() {
+        if (this.timerInterval) clearInterval(this.timerInterval);
+        this.timerInterval = setInterval(() => {
+          this.sessionSeconds++;
+          const mins = Math.floor(this.sessionSeconds / 60);
+          const secs = this.sessionSeconds % 60;
+          const display = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+          const el = document.getElementById('session-timer');
+          if (el) el.textContent = display;
+        }, 1000);
+      },
+
+      setTodayDate() {
+        try {
+          const dateElem = document.getElementById('cert-date');
+          const options = { year: 'numeric', month: 'long', day: 'numeric' };
+          dateElem.textContent = new Date().toLocaleDateString('nl-BE', options);
+        } catch(e) {}
+      },
+
+      loadProgress() {
+        try {
+          const saved = localStorage.getItem('dsvm_3e_graad_master_v1');
+          if (saved) {
+            const data = JSON.parse(saved);
+            this.player.name = data.name || 'Media-Expert';
+            this.player.avatar = data.avatar || '🛡️';
+            this.player.completedMissions = data.completedMissions || [false, false, false, false, false, false, false, false];
+          }
+        } catch (e) {}
+      },
+
+      saveProgress() {
+        try {
+          localStorage.setItem('dsvm_3e_graad_master_v1', JSON.stringify({
+            name: this.player.name,
+            avatar: this.player.avatar,
+            completedMissions: this.player.completedMissions
+          }));
+        } catch (e) {}
+        this.updateUI();
+      },
+
+      resetClassProgress() {
+        this.showCustomModal(
+          "Voortgang Resetten?",
+          "Wil je alle behaalde badges wissen zodat een nieuwe leerling helemaal opnieuw kan starten met de 3e-graads expeditie?",
+          "⚠️"
+        );
+        const modal = document.getElementById('custom-modal');
+        const btn = modal.querySelector('button');
+        btn.textContent = "Ja, wis alles en herstart!";
+        btn.onclick = () => {
+          this.player.completedMissions = [false, false, false, false, false, false, false, false];
+          this.sessionSeconds = 0;
+          this.saveProgress();
+          this.toggleTeacherModal(false);
+          this.closeCustomModal();
+          this.showScreen('home');
+          this.sound.playPop();
+        };
+      },
+
+      showCustomModal(title, message, icon = '💡') {
+        const modal = document.getElementById('custom-modal');
+        document.getElementById('custom-modal-title').textContent = title;
+        document.getElementById('custom-modal-message').textContent = message;
+        document.getElementById('custom-modal-icon').textContent = icon;
+        const btn = modal.querySelector('button');
+        btn.textContent = "Begrepen! 🚀";
+        btn.onclick = () => this.closeCustomModal();
+        modal.classList.remove('hidden');
+      },
+
+      closeCustomModal() {
+        document.getElementById('custom-modal').classList.add('hidden');
+      },
+
+      toggleSound() {
+        this.sound.enabled = !this.sound.enabled;
+        const btn = document.getElementById('sound-toggle-btn');
+        btn.textContent = this.sound.enabled ? '🔊' : '🔇';
+        if (this.sound.enabled) this.sound.playPop();
+      },
+
+      toggleTeacherModal(show) {
+        const modal = document.getElementById('teacher-modal');
+        if (show) modal.classList.remove('hidden');
+        else modal.classList.add('hidden');
+      },
+
+      showScreen(screenId) {
+        document.querySelectorAll('.screen-view').forEach(view => view.classList.add('hidden'));
+        const target = document.getElementById(`screen-${screenId}`);
+        if (target) {
+          target.classList.remove('hidden');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      },
+
+      startNextIncompleteMission() {
+        const nextIndex = this.player.completedMissions.findIndex(m => m === false);
+        if (nextIndex !== -1) {
+          this.openMission(nextIndex + 1);
+        } else {
+          this.showScreen('certificate');
+          this.triggerConfetti();
+        }
+      },
+
+      openMission(num) {
+        this.sound.playPop();
+        if (num === 1) this.startMission1();
+        else if (num === 2) this.startMission2();
+        else if (num === 3) this.startMission3();
+        else if (num === 4) this.startMission4();
+        else if (num === 5) this.startMission5();
+        else if (num === 6) this.startMission6();
+        else if (num === 7) this.startMission7();
+        else if (num === 8) this.startMission8();
+      },
+
+      updateUI() {
+        document.getElementById('player-name-preview').textContent = this.player.name;
+        document.getElementById('player-avatar-preview').textContent = this.player.avatar;
+        document.getElementById('cert-player-name').textContent = `${this.player.avatar} ${this.player.name}`;
+
+        const completedCount = this.player.completedMissions.filter(Boolean).length;
+        document.getElementById('star-count').textContent = completedCount;
+        
+        const pct = Math.round((completedCount / 8) * 100);
+        document.getElementById('progress-percentage').textContent = `${pct}% voltooid`;
+        document.getElementById('overall-progress-bar').style.width = `${pct}%`;
+        const estMin = Math.round((completedCount / 8) * 35);
+        document.getElementById('badge-summary').textContent = `${completedCount} van de 8 modules behaald (~${estMin} / 35 min)`;
+
+        for (let i = 1; i <= 8; i++) {
+          const isDone = this.player.completedMissions[i - 1];
+          const badgeElem = document.getElementById(`m${i}-badge-status`);
+          if (badgeElem) {
+            if (isDone) {
+              badgeElem.textContent = '⭐ Behaald!';
+              badgeElem.className = 'absolute top-3.5 right-3.5 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-black px-2 py-0.5 rounded-md uppercase badge-pop';
+            } else {
+              badgeElem.textContent = 'Nog open';
+              badgeElem.className = 'absolute top-3.5 right-3.5 bg-slate-800 text-slate-400 text-[10px] font-black px-2 py-0.5 rounded-md uppercase';
+            }
+          }
+        }
+
+        const certBtn = document.getElementById('cert-nav-btn');
+        if (completedCount === 8) {
+          certBtn.classList.remove('hidden');
+          certBtn.classList.add('inline-flex');
+        } else {
+          certBtn.classList.add('hidden');
+          certBtn.classList.remove('inline-flex');
+        }
+      },
+
+      renderAvatarsGrid() {
+        const grid = document.getElementById('avatar-options-grid');
+        grid.innerHTML = '';
+        this.avatars.forEach(emoji => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `p-2.5 rounded-xl border transition ${this.player.avatar === emoji ? 'border-cyan-400 bg-cyan-500/20 scale-105 shadow-md' : 'border-slate-800 bg-slate-900 hover:bg-slate-800'}`;
+          btn.textContent = emoji;
+          btn.onclick = () => {
+            this.player.avatar = emoji;
+            this.renderAvatarsGrid();
+            this.sound.playPop();
+          };
+          grid.appendChild(btn);
+        });
+        document.getElementById('avatar-input-name').value = this.player.name;
+      },
+
+      saveProfile() {
+        const val = document.getElementById('avatar-input-name').value.trim();
+        if (val.length > 0) this.player.name = val;
+        this.saveProgress();
+        this.sound.playSuccess();
+        this.showScreen('home');
+      },
+
+      completeMission(num) {
+        this.player.completedMissions[num - 1] = true;
+        this.saveProgress();
+        this.sound.playStar();
+        this.triggerConfetti();
+
+        const completedCount = this.player.completedMissions.filter(Boolean).length;
+        this.showCustomModal(
+          `Module ${num} Voltooid! 🎉`,
+          `Schitterend gedaan ${this.player.name}! Je hebt de badge voor Module ${num} behaald. Je staat nu op ${completedCount} van de 8 badges!`,
+          "⭐"
+        );
+
+        const modal = document.getElementById('custom-modal');
+        const btn = modal.querySelector('button');
+        btn.onclick = () => {
+          this.closeCustomModal();
+          if (completedCount === 8) {
+            this.showScreen('certificate');
+          } else {
+            this.showScreen('home');
+          }
+        };
+      },
+
+      triggerConfetti() {
+        if (typeof confetti === 'function') {
+          confetti({ particleCount: 75, spread: 70, origin: { y: 0.6 } });
+        }
+      },
+
+      /* --- MODULE 1: AI & PORTRETRECHT --- */
+      startMission1() {
+        this.m1Index = 0;
+        this.m1Score = 0;
+        this.showScreen('mission-1');
+        this.renderM1();
+      },
+      renderM1() {
+        const item = this.m1Cases[this.m1Index];
+        document.getElementById('m1-case-counter').textContent = `Dilemma ${this.m1Index + 1} van ${this.m1Cases.length}`;
+        document.getElementById('m1-score-counter').textContent = `Correct: ${this.m1Score} / ${this.m1Cases.length}`;
+        
+        const card = document.getElementById('m1-case-card');
+        card.innerHTML = `
+          <div class="text-xs uppercase font-bold text-cyan-400 mb-1">Casus:</div>
+          <p class="text-slate-200 text-xs sm:text-sm font-semibold mb-3 leading-relaxed">"${item.scenario}"</p>
+          <div class="text-xs font-black text-white border-t border-slate-800 pt-2">${item.question}</div>
+        `;
+
+        const choicesBox = document.getElementById('m1-choices');
+        choicesBox.innerHTML = '';
+        const fb = document.getElementById('m1-feedback');
+        fb.classList.add('hidden');
+
+        item.choices.forEach(ch => {
+          const btn = document.createElement('button');
+          btn.className = 'w-full text-left p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-cyan-400/50 hover:bg-slate-900 text-xs font-semibold text-slate-200 transition';
+          btn.textContent = ch.text;
+          btn.onclick = () => {
+            fb.classList.remove('hidden');
+            if (ch.correct) {
+              this.sound.playSuccess();
+              this.m1Score++;
+              fb.className = 'mt-4 p-3.5 rounded-xl bg-emerald-950/40 border border-emerald-500/40 text-emerald-200 text-xs font-medium';
+              fb.innerHTML = `
+                <div class="font-black text-emerald-400 mb-1">🎯 Uitstekend gezien!</div>
+                <div><span class="font-black">💡 Woordje uitleg:</span> ${ch.why}</div>
+              `;
+              setTimeout(() => {
+                this.m1Index++;
+                if (this.m1Index < this.m1Cases.length) this.renderM1();
+                else this.completeMission(1);
+              }, 2800);
+            } else {
+              this.sound.playFail();
+              fb.className = 'mt-4 p-3.5 rounded-xl bg-rose-950/40 border border-rose-500/40 text-rose-200 text-xs font-medium';
+              fb.innerHTML = `
+                <div class="font-black text-rose-400 mb-1">⚠️ Denk even kritisch na:</div>
+                <div><span class="font-black">💡 Woordje uitleg:</span> ${ch.why}</div>
+              `;
+            }
+          };
+          choicesBox.appendChild(btn);
+        });
+      },
+
+      /* --- MODULE 2: PHISHING & 2FA --- */
+      startMission2() {
+        this.m2Index = 0;
+        this.m2Score = 0;
+        this.showScreen('mission-2');
+        this.renderM2();
+      },
+      renderM2() {
+        const item = this.m2Cases[this.m2Index];
+        document.getElementById('m2-case-num').textContent = `Onderzoek ${this.m2Index + 1} van ${this.m2Cases.length}`;
+        document.getElementById('m2-score').textContent = this.m2Score;
+
+        const box = document.getElementById('m2-message-box');
+        box.innerHTML = `
+          <div class="border-b border-slate-800 pb-2 mb-2 text-slate-400 text-[11px]">
+            <div><strong>Onderwerp:</strong> ${item.title}</div>
+            <div><strong>Afzender:</strong> <span class="text-cyan-400">${item.sender}</span></div>
+          </div>
+          <div class="text-slate-200 leading-relaxed">${item.body}</div>
+        `;
+
+        const fb = document.getElementById('m2-feedback');
+        fb.classList.add('hidden');
+      },
+      answerPhishing(guessedPhishing) {
+        const item = this.m2Cases[this.m2Index];
+        const fb = document.getElementById('m2-feedback');
+        fb.classList.remove('hidden');
+
+        if (guessedPhishing === item.isPhishing) {
+          this.sound.playSuccess();
+          this.m2Score++;
+          fb.className = 'mt-3 p-3.5 rounded-xl bg-emerald-950/40 border border-emerald-500/40 text-emerald-200 text-xs font-medium';
+          fb.innerHTML = `
+            <div class="font-black text-emerald-400 mb-1">🎯 Exact juist!</div>
+            <div><span class="font-black">💡 Woordje uitleg:</span> ${item.why}</div>
+          `;
+          setTimeout(() => {
+            this.m2Index++;
+            if (this.m2Index < this.m2Cases.length) this.renderM2();
+            else this.completeMission(2);
+          }, 2800);
+        } else {
+          this.sound.playFail();
+          fb.className = 'mt-3 p-3.5 rounded-xl bg-rose-950/40 border border-rose-500/40 text-rose-200 text-xs font-medium';
+          fb.innerHTML = `
+            <div class="font-black text-rose-400 mb-1">🧐 Oei, valkuil!</div>
+            <div><span class="font-black">💡 Woordje uitleg:</span> ${item.why}</div>
+          `;
+        }
+        document.getElementById('m2-score').textContent = this.m2Score;
+      },
+
+      /* --- MODULE 3: ONLINE BURGERSCHAP --- */
+      startMission3() {
+        this.m3Index = 0;
+        this.m3Score = 0;
+        this.showScreen('mission-3');
+        this.renderM3();
+      },
+      renderM3() {
+        const item = this.m3Cases[this.m3Index];
+        document.getElementById('m3-step-label').textContent = `Situatie ${this.m3Index + 1} van ${this.m3Cases.length}`;
+        const card = document.getElementById('m3-scenario-card');
+        card.innerHTML = `
+          <h4 class="font-black text-white text-sm mb-1">${item.title}</h4>
+          <p class="text-xs text-slate-300 font-medium mb-3 leading-relaxed">${item.desc}</p>
+          <div class="text-xs font-black text-emerald-400 border-t border-slate-800 pt-2">${item.question}</div>
+        `;
+
+        const box = document.getElementById('m3-choices-box');
+        box.innerHTML = '';
+        const fb = document.getElementById('m3-feedback');
+        fb.classList.add('hidden');
+
+        item.choices.forEach(ch => {
+          const btn = document.createElement('button');
+          btn.className = 'w-full text-left p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-emerald-500/50 hover:bg-slate-900 text-xs font-semibold text-slate-200 transition';
+          btn.textContent = ch.text;
+          btn.onclick = () => {
+            fb.classList.remove('hidden');
+            if (ch.correct) {
+              this.sound.playSuccess();
+              this.m3Score++;
+              fb.className = 'mt-4 p-3.5 rounded-xl bg-emerald-950/40 border border-emerald-500/40 text-emerald-200 text-xs font-medium';
+              fb.innerHTML = `
+                <div class="font-black text-emerald-400 mb-1">👏 Schitterend burgerschap!</div>
+                <div><span class="font-black">💡 Woordje uitleg:</span> ${ch.why}</div>
+              `;
+              setTimeout(() => {
+                this.m3Index++;
+                if (this.m3Index < this.m3Cases.length) this.renderM3();
+                else this.completeMission(3);
+              }, 2800);
+            } else {
+              this.sound.playFail();
+              fb.className = 'mt-4 p-3.5 rounded-xl bg-rose-950/40 border border-rose-500/40 text-rose-200 text-xs font-medium';
+              fb.innerHTML = `
+                <div class="font-black text-rose-400 mb-1">⚠️ Let op voor de valkuil:</div>
+                <div><span class="font-black">💡 Woordje uitleg:</span> ${ch.why}</div>
+              `;
+            }
+          };
+          box.appendChild(btn);
+        });
+      },
+
+      /* --- MODULE 4: ALGORITMES & BUBBELS --- */
+      startMission4() {
+        this.m4Index = 0;
+        this.m4Score = 0;
+        this.showScreen('mission-4');
+        this.renderM4();
+      },
+      renderM4() {
+        const item = this.m4Cases[this.m4Index];
+        document.getElementById('m4-round-title').textContent = `Simulatie ${this.m4Index + 1} van ${this.m4Cases.length}`;
+        document.getElementById('m4-score-display').textContent = `Inzicht: ${this.m4Score}/${this.m4Cases.length}`;
+
+        const card = document.getElementById('m4-case-content');
+        card.innerHTML = `
+          <h4 class="font-black text-white text-sm mb-1">${item.title}</h4>
+          <p class="text-xs text-slate-300 font-medium mb-3 leading-relaxed">${item.desc}</p>
+          <div class="text-xs font-black text-amber-400 border-t border-slate-800 pt-2">${item.question}</div>
+        `;
+
+        const box = document.getElementById('m4-choices');
+        box.innerHTML = '';
+        const fb = document.getElementById('m4-feedback');
+        fb.classList.add('hidden');
+
+        item.choices.forEach(ch => {
+          const btn = document.createElement('button');
+          btn.className = 'w-full text-left p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-amber-500/50 hover:bg-slate-900 text-xs font-semibold text-slate-200 transition';
+          btn.textContent = ch.text;
+          btn.onclick = () => {
+            fb.classList.remove('hidden');
+            if (ch.correct) {
+              this.sound.playSuccess();
+              this.m4Score++;
+              fb.className = 'mt-4 p-3.5 rounded-xl bg-emerald-950/40 border border-emerald-500/40 text-emerald-200 text-xs font-medium';
+              fb.innerHTML = `
+                <div class="font-black text-emerald-400 mb-1">🎯 Algoritme doorgrond!</div>
+                <div><span class="font-black">💡 Woordje uitleg:</span> ${ch.why}</div>
+              `;
+              setTimeout(() => {
+                this.m4Index++;
+                if (this.m4Index < this.m4Cases.length) this.renderM4();
+                else this.completeMission(4);
+              }, 2800);
+            } else {
+              this.sound.playFail();
+              fb.className = 'mt-4 p-3.5 rounded-xl bg-rose-950/40 border border-rose-500/40 text-rose-200 text-xs font-medium';
+              fb.innerHTML = `
+                <div class="font-black text-rose-400 mb-1">🧐 Niet helemaal:</div>
+                <div><span class="font-black">💡 Woordje uitleg:</span> ${ch.why}</div>
+              `;
+            }
+          };
+          box.appendChild(btn);
+        });
+      },
+
+      /* --- MODULE 5: FACTCHECK LAB --- */
+      startMission5() {
+        this.m5Index = 0;
+        this.m5Score = 0;
+        this.showScreen('mission-5');
+        this.renderM5();
+      },
+      renderM5() {
+        const item = this.m5Cases[this.m5Index];
+        document.getElementById('m5-case-num').textContent = `Dossier ${this.m5Index + 1} van ${this.m5Cases.length}`;
+        document.getElementById('m5-score-box').textContent = `Opgelost: ${this.m5Score}/${this.m5Cases.length}`;
+
+        const box = document.getElementById('m5-article-box');
+        box.innerHTML = `
+          <div class="text-xs uppercase font-mono font-bold text-rose-400 mb-1">Bericht te onderzoeken:</div>
+          <h4 class="text-sm sm:text-base font-black text-white mb-2 leading-snug">"${item.headline}"</h4>
+          <div class="text-[11px] text-slate-400 bg-slate-900 p-2.5 rounded-lg border border-slate-800">
+            <strong>Oorsprong:</strong> ${item.source}
+          </div>
+        `;
+
+        const fb = document.getElementById('m5-feedback');
+        fb.classList.add('hidden');
+      },
+      answerFactcheck(guessedFake) {
+        const item = this.m5Cases[this.m5Index];
+        const fb = document.getElementById('m5-feedback');
+        fb.classList.remove('hidden');
+
+        if (guessedFake === item.isFake) {
+          this.sound.playSuccess();
+          this.m5Score++;
+          fb.className = 'mt-3 p-3.5 rounded-xl bg-emerald-950/40 border border-emerald-500/40 text-emerald-200 text-xs font-medium';
+          fb.innerHTML = `
+            <div class="font-black text-emerald-400 mb-1">🔎 Scherpe factcheck!</div>
+            <div><span class="font-black">💡 Woordje uitleg:</span> ${item.why}</div>
+          `;
+          setTimeout(() => {
+            this.m5Index++;
+            if (this.m5Index < this.m5Cases.length) this.renderM5();
+            else this.completeMission(5);
+          }, 2800);
+        } else {
+          this.sound.playFail();
+          fb.className = 'mt-3 p-3.5 rounded-xl bg-amber-950/40 border border-amber-500/40 text-amber-200 text-xs font-medium';
+          fb.innerHTML = `
+            <div class="font-black text-amber-400 mb-1">⚠️ Pas op met foute info:</div>
+            <div><span class="font-black">💡 Woordje uitleg:</span> ${item.why}</div>
+          `;
+        }
+        document.getElementById('m5-score-box').textContent = `Opgelost: ${this.m5Score}/${this.m5Cases.length}`;
+      },
+
+      /* --- MODULE 6: DIGITALE VOETAFDRUK --- */
+      startMission6() {
+        this.m6Index = 0;
+        this.m6Score = 0;
+        this.showScreen('mission-6');
+        this.renderM6();
+      },
+      renderM6() {
+        const item = this.m6Cases[this.m6Index];
+        document.getElementById('m6-card-counter').textContent = `Dilemma ${this.m6Index + 1} van ${this.m6Cases.length}`;
+        document.getElementById('m6-score-label').textContent = `Score: ${this.m6Score}/${this.m6Cases.length}`;
+
+        const box = document.getElementById('m6-scenario-box');
+        box.innerHTML = `
+          <div class="text-xs uppercase font-bold text-blue-400 mb-1">Situatie:</div>
+          <p class="text-slate-200 text-xs sm:text-sm font-semibold mb-3 leading-relaxed">"${item.scenario}"</p>
+          <div class="text-xs font-black text-white border-t border-slate-800 pt-2">${item.question}</div>
+        `;
+
+        const choicesBox = document.getElementById('m6-choices-container');
+        choicesBox.innerHTML = '';
+        const fb = document.getElementById('m6-feedback');
+        fb.classList.add('hidden');
+
+        item.choices.forEach(ch => {
+          const btn = document.createElement('button');
+          btn.className = 'w-full text-left p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-blue-500/50 hover:bg-slate-900 text-xs font-semibold text-slate-200 transition';
+          btn.textContent = ch.text;
+          btn.onclick = () => {
+            fb.classList.remove('hidden');
+            if (ch.correct) {
+              this.sound.playSuccess();
+              this.m6Score++;
+              fb.className = 'mt-4 p-3.5 rounded-xl bg-emerald-950/40 border border-emerald-500/40 text-emerald-200 text-xs font-medium';
+              fb.innerHTML = `
+                <div class="font-black text-emerald-400 mb-1">🛡️ Verstandige data-bescherming!</div>
+                <div><span class="font-black">💡 Woordje uitleg:</span> ${ch.why}</div>
+              `;
+              setTimeout(() => {
+                this.m6Index++;
+                if (this.m6Index < this.m6Cases.length) this.renderM6();
+                else this.completeMission(6);
+              }, 2800);
+            } else {
+              this.sound.playFail();
+              fb.className = 'mt-4 p-3.5 rounded-xl bg-rose-950/40 border border-rose-500/40 text-rose-200 text-xs font-medium';
+              fb.innerHTML = `
+                <div class="font-black text-rose-400 mb-1">👣 Pas op met je sporen:</div>
+                <div><span class="font-black">💡 Woordje uitleg:</span> ${ch.why}</div>
+              `;
+            }
+          };
+          choicesBox.appendChild(btn);
+        });
+      },
+
+      /* --- MODULE 7: GAMING DARK PATTERNS --- */
+      startMission7() {
+        this.m7Index = 0;
+        this.m7Score = 0;
+        this.showScreen('mission-7');
+        this.renderM7();
+      },
+      renderM7() {
+        const item = this.m7Cases[this.m7Index];
+        document.getElementById('m7-item-counter').textContent = `Spelsituatie ${this.m7Index + 1} van ${this.m7Cases.length}`;
+        document.getElementById('m7-score-label').textContent = `Score: ${this.m7Score}/${this.m7Cases.length}`;
+
+        const box = document.getElementById('m7-game-box');
+        box.innerHTML = `
+          <h4 class="font-black text-white text-sm mb-1">${item.title}</h4>
+          <p class="text-xs text-slate-300 font-medium mb-3 leading-relaxed">${item.desc}</p>
+          <div class="text-xs font-black text-yellow-400 border-t border-slate-800 pt-2">${item.question}</div>
+        `;
+
+        const choicesBox = document.getElementById('m7-options-container');
+        choicesBox.innerHTML = '';
+        const fb = document.getElementById('m7-feedback');
+        fb.classList.add('hidden');
+
+        item.choices.forEach(ch => {
+          const btn = document.createElement('button');
+          btn.className = 'w-full text-left p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-yellow-500/50 hover:bg-slate-900 text-xs font-semibold text-slate-200 transition';
+          btn.textContent = ch.text;
+          btn.onclick = () => {
+            fb.classList.remove('hidden');
+            if (ch.correct) {
+              this.sound.playSuccess();
+              this.m7Score++;
+              fb.className = 'mt-4 p-3.5 rounded-xl bg-emerald-950/40 border border-emerald-500/40 text-emerald-200 text-xs font-medium';
+              fb.innerHTML = `
+                <div class="font-black text-emerald-400 mb-1">🎮 Truc ontmaskerd!</div>
+                <div><span class="font-black">💡 Woordje uitleg:</span> ${ch.why}</div>
+              `;
+              setTimeout(() => {
+                this.m7Index++;
+                if (this.m7Index < this.m7Cases.length) this.renderM7();
+                else this.completeMission(7);
+              }, 2800);
+            } else {
+              this.sound.playFail();
+              fb.className = 'mt-4 p-3.5 rounded-xl bg-rose-950/40 border border-rose-500/40 text-rose-200 text-xs font-medium';
+              fb.innerHTML = `
+                <div class="font-black text-rose-400 mb-1">⚠️ Trap er niet in:</div>
+                <div><span class="font-black">💡 Woordje uitleg:</span> ${ch.why}</div>
+              `;
+            }
+          };
+          choicesBox.appendChild(btn);
+        });
+      },
+
+      /* --- MODULE 8: BOSS CHALLENGE --- */
+      startMission8() {
+        this.m8Index = 0;
+        this.bossHP = 100;
+        this.showScreen('mission-8');
+        this.renderM8();
+      },
+      renderM8() {
+        const item = this.m8Questions[this.m8Index];
+        document.getElementById('m8-question-index').textContent = `Boss Vraag ${this.m8Index + 1} van ${this.m8Questions.length}`;
+        document.getElementById('m8-question-text').textContent = item.q;
+
+        const hpBar = document.getElementById('boss-hp-bar');
+        const hpLabel = document.getElementById('boss-hp-label');
+        hpBar.style.width = `${this.bossHP}%`;
+        hpLabel.textContent = `Schild: ${this.bossHP}%`;
+
+        const box = document.getElementById('m8-answers-box');
+        box.innerHTML = '';
+        const fb = document.getElementById('m8-feedback');
+        fb.classList.add('hidden');
+
+        item.answers.forEach(ans => {
+          const btn = document.createElement('button');
+          btn.className = 'w-full text-left p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-indigo-400/50 hover:bg-slate-900 text-xs font-semibold text-slate-200 transition shadow-sm';
+          btn.textContent = ans.t;
+          btn.onclick = () => {
+            fb.classList.remove('hidden');
+            if (ans.c) {
+              this.sound.playSuccess();
+              this.bossHP = Math.max(0, this.bossHP - 20);
+              hpBar.style.width = `${this.bossHP}%`;
+              hpLabel.textContent = `Schild: ${this.bossHP}%`;
+              fb.className = 'mt-4 p-3.5 rounded-xl bg-emerald-950/40 border border-emerald-500/40 text-emerald-200 text-xs font-medium';
+              fb.innerHTML = `
+                <div class="font-black text-emerald-400 mb-1">💥 VOLTREFFER! Juist beantwoord!</div>
+                <div><span class="font-black">💡 Woordje uitleg:</span> ${item.whyCorrect}</div>
+              `;
+              setTimeout(() => {
+                this.m8Index++;
+                if (this.m8Index < this.m8Questions.length) {
+                  this.renderM8();
+                } else {
+                  document.getElementById('boss-avatar').textContent = '💫';
+                  this.completeMission(8);
+                }
+              }, 2800);
+            } else {
+              this.sound.playFail();
+              fb.className = 'mt-4 p-3 rounded-xl bg-rose-950/40 border border-rose-500/40 text-rose-300 text-xs font-bold';
+              fb.textContent = '🛡️ Het schild van de Data-Titan blokkeert je aanval! Denk logisch na en kies opnieuw!';
+            }
+          };
+          box.appendChild(btn);
+        });
+      }
+    };
+
+    window.onload = function() {
+      app.init();
+    };
+  </script>
+</body>
+</html>

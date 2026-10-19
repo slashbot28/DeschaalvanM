@@ -1,0 +1,22 @@
+{
+  "name": "schaal-van-m",
+  "version": "1.0.0",
+  "description": "Interactief Mediawijs Leerplatform voor kinderen (1e, 2e en 3e graad) - De Schaal van M",
+  "scripts": {
+    "start": "npx -y serve . -p 5000",
+    "serve": "npx -y firebase-tools emulators:start --only hosting",
+    "login": "npx -y firebase-tools login",
+    "use": "npx -y firebase-tools use",
+    "deploy": "npx -y firebase-tools deploy --only hosting"
+  },
+  "keywords": [
+    "mediawijsheid",
+    "onderwijs",
+    "spelletjes",
+    "de-schaal-van-m",
+    "basisonderwijs",
+    "firebase"
+  ],
+  "author": "",
+  "license": "MIT"
+}

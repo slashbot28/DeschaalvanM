@@ -1,0 +1,2137 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>De Schaal van M - Mega Mediawijs Avontuur (2e Graad - 35 Min Expeditie)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Quicksand:wght@500;600;700;800&display=swap" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            fredoka: ['Fredoka', 'cursive', 'sans-serif'],
+            quicksand: ['Quicksand', 'sans-serif'],
+          },
+          colors: {
+            dsvm: {
+              yellow: '#FFDE59',
+              orange: '#FF914D',
+              blue: '#00B4D8',
+              navy: '#03045E',
+              green: '#70E000',
+              pink: '#FF5480',
+              purple: '#7209B7',
+              teal: '#06D6A0'
+            }
+          },
+          animation: {
+            'bounce-gentle': 'bounceGentle 2s infinite',
+            'wiggle': 'wiggle 1s ease-in-out infinite',
+            'pulse-glow': 'pulseGlow 2s infinite',
+          },
+          keyframes: {
+            bounceGentle: {
+              '0%, 100%': { transform: 'translateY(-5%)' },
+              '50%': { transform: 'translateY(0)' },
+            },
+            wiggle: {
+              '0%, 100%': { transform: 'rotate(-4deg)' },
+              '50%': { transform: 'rotate(4deg)' },
+            },
+            pulseGlow: {
+              '0%, 100%': { opacity: '1', transform: 'scale(1)' },
+              '50%': { opacity: '0.85', transform: 'scale(1.03)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Quicksand', sans-serif;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    h1, h2, h3, h4, .badge-font {
+      font-family: 'Fredoka', cursive, sans-serif;
+    }
+    .game-card-shadow {
+      box-shadow: 0 8px 0 0 rgba(0, 0, 0, 0.08);
+      transition: all 0.15s ease-in-out;
+    }
+    .game-card-shadow:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 0 0 rgba(0, 0, 0, 0.08);
+    }
+    .game-card-shadow:active {
+      transform: translateY(3px);
+      box-shadow: 0 4px 0 0 rgba(0, 0, 0, 0.08);
+    }
+    .btn-3d {
+      box-shadow: 0 5px 0 0 rgba(0,0,0,0.2);
+      transition: all 0.1s ease;
+    }
+    .btn-3d:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 0 rgba(0,0,0,0.2);
+    }
+    .badge-pop {
+      animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.3) rotate(-15deg); opacity: 0; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #E2E8F0;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #38BDF8;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-[#EFF6FF] text-slate-800 min-h-screen flex flex-col justify-between selection:bg-yellow-200">
+
+  <!-- Header met timers, sterren en leerkrachtenspoor -->
+  <header class="bg-white border-b-4 border-yellow-400 sticky top-0 z-40 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-2.5 flex items-center justify-between">
+      
+      <!-- Logo & Home knop -->
+      <div class="flex items-center space-x-3 cursor-pointer" onclick="app.showScreen('home')">
+        <div class="w-11 h-11 bg-gradient-to-tr from-yellow-400 to-orange-400 rounded-2xl flex items-center justify-center text-2xl shadow border-2 border-white transform hover:rotate-6 transition">
+          🚀
+        </div>
+        <div>
+          <div class="flex items-center space-x-1.5">
+            <span class="text-[10px] uppercase font-black tracking-wider bg-yellow-300 text-yellow-900 px-2 py-0.5 rounded-full">2e Graad</span>
+            <span class="text-xs text-sky-600 font-extrabold hidden sm:inline">De Schaal van M</span>
+          </div>
+          <h1 class="text-lg sm:text-xl font-black text-slate-800 leading-tight">Mega Mediawijs Expeditie</h1>
+        </div>
+      </div>
+
+      <!-- Speler status, speeltijd & sterren -->
+      <div class="flex items-center space-x-2 sm:space-x-3">
+        <!-- Terug naar Hoofdportaal -->
+        <a href="index.html" class="p-2 bg-sky-100 hover:bg-sky-200 border-2 border-sky-300 rounded-xl text-xs font-bold text-sky-900 transition flex items-center space-x-1 shadow-sm" title="Terug naar overzicht van alle graden">
+          <span>🏠</span>
+          <span class="hidden md:inline">Alle Graden</span>
+        </a>
+
+        <!-- Klaslestijd (35 min adviesindicator) -->
+        <div class="hidden sm:flex items-center space-x-1 bg-sky-50 border border-sky-200 px-2.5 py-1.5 rounded-xl text-xs font-bold text-sky-800" title="Speeltijd in deze les">
+          <span>⏱️</span>
+          <span id="session-timer">00:00</span>
+          <span class="text-[10px] text-sky-500 font-medium hidden md:inline">/ ~35m</span>
+        </div>
+
+        <!-- Sterrenteller (8 sterren) -->
+        <div class="flex items-center space-x-1 bg-amber-50 border-2 border-amber-300 px-2.5 py-1 rounded-full shadow-inner">
+          <span class="text-lg animate-bounce-gentle">⭐</span>
+          <span id="star-count" class="font-black text-amber-700 text-base">0</span>
+          <span class="text-xs text-amber-600 font-bold hidden md:inline">/ 8</span>
+        </div>
+
+        <!-- Geluidsknop -->
+        <button id="sound-toggle-btn" onclick="app.toggleSound()" class="p-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl transition border border-slate-200 text-sm" title="Geluidseffecten aan/uit">
+          🔊
+        </button>
+
+        <!-- Diploma knop bij afronding -->
+        <button id="diploma-nav-btn" onclick="app.showScreen('diploma')" class="hidden bg-gradient-to-r from-pink-500 to-rose-500 text-white font-black px-3 py-1.5 rounded-xl shadow btn-3d text-xs items-center space-x-1 animate-pulse-glow">
+          <span>🎓</span>
+          <span class="hidden sm:inline">Klasdiploma</span>
+        </button>
+
+        <!-- Info voor leerkracht -->
+        <button onclick="app.toggleTeacherModal(true)" class="text-xs font-black bg-sky-100 hover:bg-sky-200 text-sky-800 px-2.5 py-1.5 rounded-xl transition border border-sky-300">
+          👩‍🏫 <span class="hidden lg:inline">Leerkracht</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-grow max-w-6xl w-full mx-auto p-4 md:p-6 flex flex-col justify-start">
+
+    <!-- SCHERM 1: HOME KAART / EXPEDITIE OVERZICHT (8 MISSIES VOOR 35 MIN) -->
+    <section id="screen-home" class="screen-view">
+      <!-- Welkom banner met voortgang en avatar -->
+      <div class="relative bg-gradient-to-r from-sky-500 via-indigo-600 to-purple-600 rounded-3xl p-6 md:p-8 text-white shadow-xl mb-6 overflow-hidden">
+        <div class="absolute -right-6 -bottom-6 text-8xl md:text-9xl opacity-15 pointer-events-none">🌐</div>
+        <div class="relative z-10 max-w-2xl">
+          <div class="inline-flex items-center space-x-2 bg-white/20 backdrop-blur-md px-3 py-1 rounded-full text-xs font-black uppercase tracking-wide mb-3">
+            <span>🎮 35 Minuten Klas-Avontuur</span>
+            <span class="bg-yellow-400 text-slate-900 px-2 py-0.2 rounded-full text-[10px]">8 Uitdagingen</span>
+          </div>
+          <h2 class="text-2xl md:text-4xl font-black mb-2">Word een Onverslaanbare Mediawijs Master!</h2>
+          <p class="text-sky-100 text-xs md:text-sm mb-4 font-semibold leading-relaxed">
+            Welkom bij de interactieve uitbreiding van <strong>De Schaal van M</strong>! Ga langs 8 gevarieerde missies over wachtwoorden, cookies, privacy, online groepen, betrouwbaar zoeken, reclame en gezonde schermbalans. Verzamel alle 8 sterren en print je persoonlijke klascertificaat!
+          </p>
+          <div class="flex flex-wrap items-center gap-3">
+            <button onclick="app.startNextIncompleteMission()" class="bg-yellow-400 hover:bg-yellow-300 text-slate-900 font-black px-5 py-2.5 rounded-2xl shadow btn-3d flex items-center space-x-2 text-sm">
+              <span>🚀 Ga Naar Volgende Missie</span>
+              <span>➔</span>
+            </button>
+            <button onclick="app.showScreen('avatar-setup')" class="bg-white/20 hover:bg-white/30 text-white font-bold px-3.5 py-2.5 rounded-2xl backdrop-blur-sm transition border border-white/30 text-xs flex items-center space-x-1.5">
+              <span id="player-avatar-preview">🧑‍🚀</span>
+              <span id="player-name-preview">Kies Avatar</span>
+            </button>
+            <button onclick="app.showCustomModal('Hoe werkt het?', 'Speel rustig alle 8 missies door. Elk spel duurt ongeveer 3 tot 5 minuten. Lees de tips goed en help elkaar als je vastzit!')" class="bg-white/10 hover:bg-white/20 text-sky-100 font-bold px-3 py-2.5 rounded-2xl text-xs">
+              ❓ Spelregels
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Algemene lesvoortgangsbalk -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 mb-6">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center space-x-2">
+            <span class="text-sm font-black text-slate-700">🗺️ Totale Lesvoortgang:</span>
+            <span id="progress-percentage" class="text-sky-600 font-black text-sm">0% voltooid</span>
+          </div>
+          <span class="text-xs font-bold text-slate-500" id="badge-summary">0 van de 8 badges ontgrendeld (~0 / 35 min)</span>
+        </div>
+        <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden p-0.5 border border-slate-200">
+          <div id="overall-progress-bar" class="h-full bg-gradient-to-r from-yellow-400 via-sky-400 to-green-500 rounded-full w-0 transition-all duration-700 ease-out"></div>
+        </div>
+      </div>
+
+      <!-- 8 Missies Grid (Gespreid over ca. 35 minuten inhoud) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5 mb-8">
+        
+        <!-- Missie 1: Wachtwoord-Fort -->
+        <div class="bg-white rounded-3xl p-4.5 border-2 border-slate-200 hover:border-blue-400 game-card-shadow flex flex-col justify-between relative group">
+          <div id="m1-badge-status" class="absolute top-3.5 right-3.5 bg-slate-100 text-slate-400 text-[11px] font-black px-2 py-0.5 rounded-full uppercase">
+            Nog open
+          </div>
+          <div>
+            <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center text-2xl mb-3 group-hover:scale-110 transition">
+              🔐
+            </div>
+            <span class="text-[10px] font-black text-blue-600 uppercase tracking-wider">Missie 1 • ~4 min</span>
+            <h3 class="text-base font-black text-slate-800 mb-1">Het Wachtwoord-Fort</h3>
+            <p class="text-slate-600 text-xs font-medium leading-relaxed mb-3">
+              Kraak de code van slimme hackers en bouw een onverslaanbare digitale kasteelmuur met de 4 sleutels!
+            </p>
+          </div>
+          <button onclick="app.openMission(1)" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-black py-2 px-3 rounded-xl btn-3d flex items-center justify-center space-x-1.5 text-xs">
+            <span>Speel Missie</span>
+            <span>➔</span>
+          </button>
+        </div>
+
+        <!-- Missie 2: Privacy Speurneus -->
+        <div class="bg-white rounded-3xl p-4.5 border-2 border-slate-200 hover:border-pink-400 game-card-shadow flex flex-col justify-between relative group">
+          <div id="m2-badge-status" class="absolute top-3.5 right-3.5 bg-slate-100 text-slate-400 text-[11px] font-black px-2 py-0.5 rounded-full uppercase">
+            Nog open
+          </div>
+          <div>
+            <div class="w-12 h-12 bg-pink-100 text-pink-600 rounded-2xl flex items-center justify-center text-2xl mb-3 group-hover:scale-110 transition">
+              🎭
+            </div>
+            <span class="text-[10px] font-black text-pink-600 uppercase tracking-wider">Missie 2 • ~4 min</span>
+            <h3 class="text-base font-black text-slate-800 mb-1">Privacy Speurneus</h3>
+            <p class="text-slate-600 text-xs font-medium leading-relaxed mb-3">
+              Beslis over 10 herkenbare gegevens: wat mag de hele wereld weten en wat houd je strikt privé?
+            </p>
+          </div>
+          <button onclick="app.openMission(2)" class="w-full bg-pink-500 hover:bg-pink-600 text-white font-black py-2 px-3 rounded-xl btn-3d flex items-center justify-center space-x-1.5 text-xs">
+            <span>Speel Missie</span>
+            <span>➔</span>
+          </button>
+        </div>
+
+        <!-- Missie 3: Cyberheld Chat -->
+        <div class="bg-white rounded-3xl p-4.5 border-2 border-slate-200 hover:border-amber-400 game-card-shadow flex flex-col justify-between relative group">
+          <div id="m3-badge-status" class="absolute top-3.5 right-3.5 bg-slate-100 text-slate-400 text-[11px] font-black px-2 py-0.5 rounded-full uppercase">
+            Nog open
+          </div>
+          <div>
+            <div class="w-12 h-12 bg-amber-100 text-amber-600 rounded-2xl flex items-center justify-center text-2xl mb-3 group-hover:scale-110 transition">
+              🤝
+            </div>
+            <span class="text-[10px] font-black text-amber-600 uppercase tracking-wider">Missie 3 • ~5 min</span>
+            <h3 class="text-base font-black text-slate-800 mb-1">De Cyberheld Chat</h3>
+            <p class="text-slate-600 text-xs font-medium leading-relaxed mb-3">
+              Reageer in 3 lastige situaties in de klasgroep: buitensluiten, nare foto's en valse beloftes.
+            </p>
+          </div>
+          <button onclick="app.openMission(3)" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-black py-2 px-3 rounded-xl btn-3d flex items-center justify-center space-x-1.5 text-xs">
+            <span>Speel Missie</span>
+            <span>➔</span>
+          </button>
+        </div>
+
+        <!-- Missie 4: Reclame-Detective -->
+        <div class="bg-white rounded-3xl p-4.5 border-2 border-slate-200 hover:border-purple-400 game-card-shadow flex flex-col justify-between relative group">
+          <div id="m4-badge-status" class="absolute top-3.5 right-3.5 bg-slate-100 text-slate-400 text-[11px] font-black px-2 py-0.5 rounded-full uppercase">
+            Nog open
+          </div>
+          <div>
+            <div class="w-12 h-12 bg-purple-100 text-purple-600 rounded-2xl flex items-center justify-center text-2xl mb-3 group-hover:scale-110 transition">
+              ✨
+            </div>
+            <span class="text-[10px] font-black text-purple-600 uppercase tracking-wider">Missie 4 • ~4 min</span>
+            <h3 class="text-base font-black text-slate-800 mb-1">Reclame-Detective</h3>
+            <p class="text-slate-600 text-xs font-medium leading-relaxed mb-3">
+              Is het gewoon een leuk filmpje of een stiekeme sponsor (#ad)? Ontmasker sluwe verkooptrucs!
+            </p>
+          </div>
+          <button onclick="app.openMission(4)" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-black py-2 px-3 rounded-xl btn-3d flex items-center justify-center space-x-1.5 text-xs">
+            <span>Speel Missie</span>
+            <span>➔</span>
+          </button>
+        </div>
+
+        <!-- Missie 5: Balans Meester -->
+        <div class="bg-white rounded-3xl p-4.5 border-2 border-slate-200 hover:border-emerald-400 game-card-shadow flex flex-col justify-between relative group">
+          <div id="m5-badge-status" class="absolute top-3.5 right-3.5 bg-slate-100 text-slate-400 text-[11px] font-black px-2 py-0.5 rounded-full uppercase">
+            Nog open
+          </div>
+          <div>
+            <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center text-2xl mb-3 group-hover:scale-110 transition">
+              ⚖️
+            </div>
+            <span class="text-[10px] font-black text-emerald-600 uppercase tracking-wider">Missie 5 • ~4 min</span>
+            <h3 class="text-base font-black text-slate-800 mb-1">De Schaal van Balans</h3>
+            <p class="text-slate-600 text-xs font-medium leading-relaxed mb-3">
+              Gamen is top, maar buiten spelen en slapen ook! Breng de dag van Maya perfect in evenwicht.
+            </p>
+          </div>
+          <button onclick="app.openMission(5)" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-2 px-3 rounded-xl btn-3d flex items-center justify-center space-x-1.5 text-xs">
+            <span>Speel Missie</span>
+            <span>➔</span>
+          </button>
+        </div>
+
+        <!-- Missie 6: Cookie Monster Pop-up (NIEUW) -->
+        <div class="bg-white rounded-3xl p-4.5 border-2 border-slate-200 hover:border-orange-400 game-card-shadow flex flex-col justify-between relative group">
+          <div id="m6-badge-status" class="absolute top-3.5 right-3.5 bg-slate-100 text-slate-400 text-[11px] font-black px-2 py-0.5 rounded-full uppercase">
+            Nog open
+          </div>
+          <div>
+            <div class="w-12 h-12 bg-orange-100 text-orange-600 rounded-2xl flex items-center justify-center text-2xl mb-3 group-hover:scale-110 transition">
+              🍪
+            </div>
+            <span class="text-[10px] font-black text-orange-600 uppercase tracking-wider">Missie 6 • ~4 min</span>
+            <h3 class="text-base font-black text-slate-800 mb-1">Cookie & Pop-up Trap</h3>
+            <p class="text-slate-600 text-xs font-medium leading-relaxed mb-3">
+              Niet alle koekjes zijn lekker! Leer welke websites jou volgen en hoe je veilig op kruisjes klikt.
+            </p>
+          </div>
+          <button onclick="app.openMission(6)" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-black py-2 px-3 rounded-xl btn-3d flex items-center justify-center space-x-1.5 text-xs">
+            <span>Speel Missie</span>
+            <span>➔</span>
+          </button>
+        </div>
+
+        <!-- Missie 7: De Slimme Zoektocht (NIEUW) -->
+        <div class="bg-white rounded-3xl p-4.5 border-2 border-slate-200 hover:border-teal-400 game-card-shadow flex flex-col justify-between relative group">
+          <div id="m7-badge-status" class="absolute top-3.5 right-3.5 bg-slate-100 text-slate-400 text-[11px] font-black px-2 py-0.5 rounded-full uppercase">
+            Nog open
+          </div>
+          <div>
+            <div class="w-12 h-12 bg-teal-100 text-teal-600 rounded-2xl flex items-center justify-center text-2xl mb-3 group-hover:scale-110 transition">
+              🔎
+            </div>
+            <span class="text-[10px] font-black text-teal-600 uppercase tracking-wider">Missie 7 • ~5 min</span>
+            <h3 class="text-base font-black text-slate-800 mb-1">Slimme Zoekrobot</h3>
+            <p class="text-slate-600 text-xs font-medium leading-relaxed mb-3">
+              Hoe vind je échte feiten voor een spreekbeurt zonder in nepnieuws of spam te trappen?
+            </p>
+          </div>
+          <button onclick="app.openMission(7)" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-black py-2 px-3 rounded-xl btn-3d flex items-center justify-center space-x-1.5 text-xs">
+            <span>Speel Missie</span>
+            <span>➔</span>
+          </button>
+        </div>
+
+        <!-- Missie 8: De Grote Boss Quiz & Diploma (NIEUW) -->
+        <div class="bg-gradient-to-br from-indigo-50 to-purple-100 rounded-3xl p-4.5 border-2 border-indigo-300 hover:border-indigo-500 game-card-shadow flex flex-col justify-between relative group">
+          <div id="m8-badge-status" class="absolute top-3.5 right-3.5 bg-slate-100 text-slate-400 text-[11px] font-black px-2 py-0.5 rounded-full uppercase">
+            Nog open
+          </div>
+          <div>
+            <div class="w-12 h-12 bg-indigo-200 text-indigo-700 rounded-2xl flex items-center justify-center text-2xl mb-3 group-hover:scale-110 transition">
+              👑
+            </div>
+            <span class="text-[10px] font-black text-indigo-600 uppercase tracking-wider">Missie 8 • Finale ~5 min</span>
+            <h3 class="text-base font-black text-slate-800 mb-1">De Finale Master Quiz</h3>
+            <p class="text-slate-600 text-xs font-medium leading-relaxed mb-3">
+              Versla de Cyber-Draak met jouw kennis over alle thema's en haal je gouden bekroning binnen!
+            </p>
+          </div>
+          <button onclick="app.openMission(8)" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-black py-2 px-3 rounded-xl btn-3d flex items-center justify-center space-x-1.5 text-xs">
+            <span>Start Finale</span>
+            <span>➔</span>
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SCHERM: AVATAR KIEZEN -->
+    <section id="screen-avatar-setup" class="screen-view hidden max-w-xl mx-auto w-full">
+      <div class="bg-white rounded-3xl p-6 md:p-8 shadow-lg border-2 border-slate-100">
+        <h2 class="text-2xl font-black text-slate-800 text-center mb-1">Wie ben jij? 🚀</h2>
+        <p class="text-slate-500 text-center text-xs font-semibold mb-5">Kies je geheime media-codenaam en je favoriete astronaut!</p>
+        
+        <div class="mb-4">
+          <label class="block text-xs font-black uppercase text-slate-600 mb-1.5">Jouw voornaam of spionnen-naam:</label>
+          <input type="text" id="avatar-input-name" maxlength="18" placeholder="bv. Laura of CyberSam" class="w-full text-base font-bold px-4 py-2.5 rounded-xl border-2 border-slate-300 focus:border-sky-500 focus:outline-none bg-slate-50">
+        </div>
+
+        <div class="mb-5">
+          <label class="block text-xs font-black uppercase text-slate-600 mb-2">Kies jouw Avatar:</label>
+          <div class="grid grid-cols-4 sm:grid-cols-6 gap-2.5 text-2xl" id="avatar-options-grid"></div>
+        </div>
+
+        <div class="flex space-x-3">
+          <button onclick="app.showScreen('home')" class="w-1/2 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold rounded-xl text-xs">
+            Annuleren
+          </button>
+          <button onclick="app.saveProfile()" class="w-1/2 py-2.5 bg-sky-500 hover:bg-sky-600 text-white font-black rounded-xl btn-3d text-xs">
+            Opslaan & Verder 💾
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MISSIE 1: HET WACHTWOORD-FORT -->
+    <section id="screen-mission-1" class="screen-view hidden">
+      <div class="bg-white rounded-3xl p-5 md:p-7 shadow-md border-2 border-blue-200">
+        <div class="flex items-center justify-between border-b pb-3 mb-5">
+          <div class="flex items-center space-x-3">
+            <span class="text-3xl p-2 bg-blue-100 rounded-2xl">🔐</span>
+            <div>
+              <span class="text-[10px] uppercase font-black text-blue-600 tracking-wider">Missie 1 (4 minuten)</span>
+              <h2 class="text-xl md:text-2xl font-black text-slate-800">Het Wachtwoord-Fort</h2>
+            </div>
+          </div>
+          <button onclick="app.showScreen('home')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-black">
+            ✕ Terug
+          </button>
+        </div>
+
+        <div class="bg-blue-50 border-l-4 border-blue-500 p-3.5 rounded-r-xl mb-5 flex items-start space-x-3">
+          <span class="text-2xl">🏰</span>
+          <p class="text-xs sm:text-sm font-semibold text-blue-900 leading-snug">
+            <strong>Opdracht uit De Schaal van M:</strong> Korte wachtwoorden zoals <em>123456</em> of <em>welkom</em> kraakt een robot binnen 1 seconde! Bouw een sterk kasteel van minstens <strong>8 tekens</strong>, met minstens één <strong>hoofdletter</strong>, één <strong>cijfer</strong> en een <strong>leesteken (! of ?)</strong>.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
+          <div class="bg-slate-50 p-4.5 rounded-2xl border border-slate-200">
+            <label class="block text-xs font-black text-slate-700 mb-1">Typ of bouw je geheime wachtwoord:</label>
+            <input type="text" id="m1-password-input" oninput="app.evaluatePassword(this.value)" placeholder="bv. VliegendeKat99!" class="w-full text-base font-mono font-bold px-3.5 py-2.5 rounded-xl border-2 border-slate-300 focus:border-blue-500 focus:outline-none mb-3">
+
+            <p class="text-[11px] font-bold text-slate-500 mb-1.5">Klik om bouwstenen toe te voegen:</p>
+            <div class="flex flex-wrap gap-1.5 mb-3">
+              <button onclick="app.appendPasswordSnippet('Dolfijn')" class="text-[11px] font-bold bg-white border border-slate-300 hover:bg-yellow-50 px-2.5 py-1 rounded-lg">+ 'Dolfijn'</button>
+              <button onclick="app.appendPasswordSnippet('Pizza')" class="text-[11px] font-bold bg-white border border-slate-300 hover:bg-yellow-50 px-2.5 py-1 rounded-lg">+ 'Pizza'</button>
+              <button onclick="app.appendPasswordSnippet('88')" class="text-[11px] font-bold bg-white border border-slate-300 hover:bg-blue-50 px-2.5 py-1 rounded-lg">+ '88'</button>
+              <button onclick="app.appendPasswordSnippet('!?')" class="text-[11px] font-bold bg-white border border-slate-300 hover:bg-purple-50 px-2.5 py-1 rounded-lg">+ '!?'</button>
+              <button onclick="app.clearPasswordInput()" class="text-[11px] font-bold text-rose-500 bg-rose-50 px-2 py-1 rounded-lg ml-auto">Wis</button>
+            </div>
+
+            <!-- Sterktemeter -->
+            <div class="border-t pt-3">
+              <div class="flex justify-between items-center mb-1">
+                <span class="text-[11px] font-black uppercase text-slate-500">Muursterkte:</span>
+                <span id="m1-strength-label" class="text-xs font-black text-slate-400">Typ maar...</span>
+              </div>
+              <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
+                <div id="m1-strength-bar" class="h-full w-0 transition-all duration-300 bg-rose-500"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-blue-50/70 p-4.5 rounded-2xl border border-blue-200 flex flex-col justify-between">
+            <div>
+              <h4 class="font-black text-blue-900 mb-2.5 text-sm flex items-center gap-1.5">
+                <span>🛡️</span> De 4 Kasteelsleutels:
+              </h4>
+              <ul class="space-y-2 text-xs font-semibold">
+                <li id="rule-length" class="flex items-center space-x-2 text-slate-400">
+                  <span class="rule-icon text-sm">⚪</span>
+                  <span>Minstens 8 tekens lang</span>
+                </li>
+                <li id="rule-upper" class="flex items-center space-x-2 text-slate-400">
+                  <span class="rule-icon text-sm">⚪</span>
+                  <span>Een grote HOOFDLETTER (A-Z)</span>
+                </li>
+                <li id="rule-number" class="flex items-center space-x-2 text-slate-400">
+                  <span class="rule-icon text-sm">⚪</span>
+                  <span>Minstens één cijfer (0-9)</span>
+                </li>
+                <li id="rule-special" class="flex items-center space-x-2 text-slate-400">
+                  <span class="rule-icon text-sm">⚪</span>
+                  <span>Een speciaal teken (! of ?)</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-blue-200">
+              <p id="m1-feedback-text" class="text-[11px] font-bold text-blue-800 mb-2.5">
+                Vul alle 4 de sleutels om het kasteel onkraakbaar te maken!
+              </p>
+              <!-- Woordje uitleg voor kinderen over wachtwoorden -->
+              <div id="m1-explainer-card" class="hidden mb-3 p-3 bg-white rounded-xl border border-blue-200 text-[11px] text-blue-950 shadow-sm leading-relaxed">
+                <span class="font-black text-blue-700 block mb-1">💡 Waarom werkt dit zo goed?</span>
+                <span id="m1-explainer-text">Slimme computers proberen duizenden bekende woorden per seconde. Door cijfers en tekens door elkaar te husselen, snapt de computer het patroon niet meer!</span>
+              </div>
+              <button id="m1-complete-btn" disabled onclick="app.completeMission(1)" class="w-full py-2.5 bg-slate-300 text-slate-500 font-black rounded-xl text-xs transition cursor-not-allowed">
+                🔒 Nog niet sterk genoeg
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MISSIE 2: DE PRIVACY SPEURNEUS (10 DILEMMA'S) -->
+    <section id="screen-mission-2" class="screen-view hidden">
+      <div class="bg-white rounded-3xl p-5 md:p-7 shadow-md border-2 border-pink-200">
+        <div class="flex items-center justify-between border-b pb-3 mb-4">
+          <div class="flex items-center space-x-3">
+            <span class="text-3xl p-2 bg-pink-100 rounded-2xl">🎭</span>
+            <div>
+              <span class="text-[10px] uppercase font-black text-pink-600 tracking-wider">Missie 2 (4 minuten)</span>
+              <h2 class="text-xl md:text-2xl font-black text-slate-800">De Privacy Speurneus</h2>
+            </div>
+          </div>
+          <button onclick="app.showScreen('home')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-black">
+            ✕ Terug
+          </button>
+        </div>
+
+        <p class="text-xs sm:text-sm font-semibold text-slate-600 mb-4">
+          Je vult je profiel in voor een game of sociale app. Mag je dit <strong>zomaar openbaar delen</strong> of houd je het <strong>strikt privé</strong> voor je eigen bescherming?
+        </p>
+
+        <div class="bg-pink-50/60 p-5 rounded-3xl border border-pink-200 mb-4">
+          <div class="max-w-md mx-auto text-center">
+            <div class="flex justify-between items-center text-xs font-black text-pink-600 uppercase mb-2">
+              <span id="m2-card-counter">Kaart 1 van 10</span>
+              <span id="m2-score-counter">Score: 0 / 10</span>
+            </div>
+            
+            <div id="m2-current-card" class="bg-white p-5 rounded-2xl shadow border-2 border-pink-200 mb-4 transition transform">
+              <div id="m2-card-icon" class="text-4xl mb-2">🏠</div>
+              <h4 id="m2-card-title" class="text-lg font-black text-slate-800 mb-1">Mijn Straatnaam en Huisnummer</h4>
+              <p id="m2-card-desc" class="text-xs text-slate-500 font-semibold">bv. Eikenlaan 14</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <button onclick="app.answerPrivacyCard('prive')" class="py-2.5 px-3 bg-rose-500 hover:bg-rose-600 text-white font-black rounded-xl btn-3d text-xs flex items-center justify-center space-x-1">
+                <span>🛡️ GEHEIM (Privé)</span>
+              </button>
+              <button onclick="app.answerPrivacyCard('openbaar')" class="py-2.5 px-3 bg-emerald-500 hover:bg-emerald-600 text-white font-black rounded-xl btn-3d text-xs flex items-center justify-center space-x-1">
+                <span>✨ MAG IEDEREEN ZIEN</span>
+              </button>
+            </div>
+            <div id="m2-card-feedback" class="mt-3 text-xs font-bold min-h-[3rem]"></div>
+            <div id="m2-card-why" class="mt-2 text-[11px] p-2.5 bg-white/90 rounded-xl border border-pink-200 text-slate-700 hidden text-left font-semibold"></div>
+          </div>
+        </div>
+
+        <div class="text-center text-xs font-bold text-slate-400">
+          Behaal minstens 8 van de 10 kaarten juist voor je gouden Privacy-ster!
+        </div>
+      </div>
+    </section>
+
+    <!-- MISSIE 3: CYBERHELD CHAT -->
+    <section id="screen-mission-3" class="screen-view hidden">
+      <div class="bg-white rounded-3xl p-5 md:p-7 shadow-md border-2 border-amber-200">
+        <div class="flex items-center justify-between border-b pb-3 mb-4">
+          <div class="flex items-center space-x-3">
+            <span class="text-3xl p-2 bg-amber-100 rounded-2xl">🤝</span>
+            <div>
+              <span class="text-[10px] uppercase font-black text-amber-600 tracking-wider">Missie 3 (5 minuten)</span>
+              <h2 class="text-xl md:text-2xl font-black text-slate-800">De Cyberheld Chat</h2>
+            </div>
+          </div>
+          <button onclick="app.showScreen('home')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-black">
+            ✕ Terug
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Gesimuleerde Chatbox -->
+          <div class="lg:col-span-7 bg-slate-100 rounded-2xl p-4 border-2 border-slate-300 flex flex-col h-[380px]">
+            <div class="flex items-center space-x-2 pb-2 border-b border-slate-200">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span class="font-black text-xs text-slate-700">📱 Klasgroep 3B/4A (16 leerlingen)</span>
+            </div>
+            <div id="chat-messages" class="flex-grow overflow-y-auto py-3 space-y-2.5 pr-1 text-xs sm:text-sm"></div>
+            <div class="bg-white rounded-xl p-2 text-[11px] text-slate-400 italic text-center border border-slate-200">
+              Jij bent online. Maak de juiste keuze om de sfeer te redden!
+            </div>
+          </div>
+
+          <!-- Scenario info en keuzes -->
+          <div class="lg:col-span-5 flex flex-col justify-between bg-amber-50/70 p-4 rounded-2xl border border-amber-200">
+            <div>
+              <div class="flex items-center space-x-1.5 mb-1.5">
+                <span class="text-base">📢</span>
+                <span class="text-[10px] font-black uppercase text-amber-800" id="m3-step-indicator">Situatie 1 van 3</span>
+              </div>
+              <h4 id="m3-scenario-title" class="font-black text-slate-800 text-sm mb-1">Buitensluiten in het spel</h4>
+              <p id="m3-scenario-prompt" class="text-xs font-semibold text-slate-600 mb-3"></p>
+              <div id="m3-choices-container" class="space-y-2"></div>
+            </div>
+            <div id="m3-feedback-box" class="mt-3 p-2.5 rounded-xl bg-white text-xs font-bold text-slate-700 border border-amber-200 hidden"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MISSIE 4: RECLAME-DETECTIVE -->
+    <section id="screen-mission-4" class="screen-view hidden">
+      <div class="bg-white rounded-3xl p-5 md:p-7 shadow-md border-2 border-purple-200">
+        <div class="flex items-center justify-between border-b pb-3 mb-4">
+          <div class="flex items-center space-x-3">
+            <span class="text-3xl p-2 bg-purple-100 rounded-2xl">✨</span>
+            <div>
+              <span class="text-[10px] uppercase font-black text-purple-600 tracking-wider">Missie 4 (4 minuten)</span>
+              <h2 class="text-xl md:text-2xl font-black text-slate-800">Reclame-Detective</h2>
+            </div>
+          </div>
+          <button onclick="app.showScreen('home')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-black">
+            ✕ Terug
+          </button>
+        </div>
+
+        <div class="bg-purple-50 p-3.5 rounded-2xl border-l-4 border-purple-500 mb-4 text-xs sm:text-sm font-semibold text-purple-950">
+          <strong>Speurtip:</strong> Reclame wil jou overtuigen om geld uit te geven. Kijk naar hashtags zoals <em>#ad</em>, gratis cadeautjes van merken of overdreven enthousiaste kreten.
+        </div>
+
+        <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 md:p-5 mb-4">
+          <div class="flex items-center justify-between mb-3 text-xs font-black">
+            <span class="uppercase text-purple-600" id="m4-case-number">Onderzoek 1 van 4</span>
+            <span class="text-slate-400">Score: <span id="m4-score-display">0</span>/4</span>
+          </div>
+
+          <div id="m4-mock-post" class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm max-w-lg mx-auto mb-4"></div>
+
+          <div class="max-w-lg mx-auto text-center">
+            <p class="font-extrabold text-slate-700 text-sm mb-2.5">Is dit bericht sluikreclame of een gewone oprechte mening?</p>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button onclick="app.answerAdDetective(true)" class="py-2.5 px-3 bg-purple-600 hover:bg-purple-700 text-white font-black rounded-xl btn-3d text-xs">
+                📢 JA, DIT IS RECLAME!
+              </button>
+              <button onclick="app.answerAdDetective(false)" class="py-2.5 px-3 bg-slate-600 hover:bg-slate-700 text-white font-black rounded-xl btn-3d text-xs">
+                🎮 NEE, GEWOON VOOR DE LEUT
+              </button>
+            </div>
+            <div id="m4-case-feedback" class="mt-3 p-2.5 rounded-xl text-xs font-bold hidden"></div>
+          </div>
+        </div>
+
+        <div class="flex justify-between items-center text-xs font-bold text-slate-400">
+          <span>Onderzoek alle 4 de berichten!</span>
+          <button id="m4-next-btn" class="hidden px-3.5 py-1.5 bg-purple-600 text-white font-black rounded-xl" onclick="app.nextAdCase()">Volgende Case ➔</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MISSIE 5: SCHERMTIJD & BALANS -->
+    <section id="screen-mission-5" class="screen-view hidden">
+      <div class="bg-white rounded-3xl p-5 md:p-7 shadow-md border-2 border-emerald-200">
+        <div class="flex items-center justify-between border-b pb-3 mb-4">
+          <div class="flex items-center space-x-3">
+            <span class="text-3xl p-2 bg-emerald-100 rounded-2xl">⚖️</span>
+            <div>
+              <span class="text-[10px] uppercase font-black text-emerald-600 tracking-wider">Missie 5 (4 minuten)</span>
+              <h2 class="text-xl md:text-2xl font-black text-slate-800">De Schaal van Balans</h2>
+            </div>
+          </div>
+          <button onclick="app.showScreen('home')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-black">
+            ✕ Terug
+          </button>
+        </div>
+
+        <p class="text-xs sm:text-sm font-semibold text-slate-600 mb-4">
+          Een gezonde dag heeft een goed evenwicht: schermtijd (gamen, filmpjes) én echte wereld (buitenspelen, bewegen, slaap en familie). Stel Maya's dag in evenwicht!
+        </p>
+
+        <div class="bg-gradient-to-b from-sky-50 to-emerald-50 rounded-2xl p-5 border border-emerald-200 mb-4">
+          <!-- Weegschaal visual -->
+          <div class="flex justify-around items-end h-28 mb-3 relative">
+            <div class="text-center w-1/3">
+              <div id="scale-screen-weight" class="text-3xl mb-1 transition-transform duration-300">📱</div>
+              <div class="h-3.5 bg-sky-300 rounded-full w-full"></div>
+              <span class="text-[10px] font-black text-sky-800 uppercase mt-0.5 inline-block">Online tijd</span>
+              <div id="count-online-hours" class="text-[11px] font-bold text-slate-500">2 activiteiten</div>
+            </div>
+
+            <div class="text-center pb-2">
+              <div class="w-8 h-8 bg-amber-400 rounded-full mx-auto flex items-center justify-center font-black text-slate-900 shadow">
+                M
+              </div>
+              <span class="text-[9px] font-black text-slate-400 uppercase">Balans</span>
+            </div>
+
+            <div class="text-center w-1/3">
+              <div id="scale-offline-weight" class="text-3xl mb-1 transition-transform duration-300">⚽</div>
+              <div class="h-3.5 bg-emerald-400 rounded-full w-full"></div>
+              <span class="text-[10px] font-black text-emerald-800 uppercase mt-0.5 inline-block">Offline tijd</span>
+              <div id="count-offline-hours" class="text-[11px] font-bold text-slate-500">2 activiteiten</div>
+            </div>
+          </div>
+
+          <div id="balance-status-banner" class="text-center py-2 px-3 rounded-xl font-black text-xs mb-3 bg-emerald-100 text-emerald-800 border border-emerald-300">
+            ⚖️ Perfect in balans!
+          </div>
+
+          <!-- Kindvriendelijke uitlegbalk voor Balans -->
+          <div id="m5-explainer-banner" class="mb-3 p-2.5 bg-white rounded-xl border border-emerald-200 text-[11px] font-semibold text-emerald-950 flex items-center gap-2">
+            <span>🧠</span>
+            <span id="m5-explainer-text"><strong>Waarom dit belangrijk is:</strong> Als je hersenen de hele dag op een scherm staren, worden je ogen moe en kan je 's avonds moeilijk in slaap vallen. Buiten rennen maakt je weer fris en vrolijk!</span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="balance-activities-grid"></div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row justify-between items-center gap-2">
+          <p class="text-[11px] font-bold text-slate-500">
+            Doel: Minstens 3 offline activiteiten en maximaal 2 schermactiviteiten!
+          </p>
+          <button onclick="app.checkBalanceGoal()" class="w-full sm:w-auto py-2 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-xl btn-3d text-xs">
+            Controleer mijn Balans 🎯
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MISSIE 6: COOKIE MONSTER & POP-UP TRAP (NIEUW) -->
+    <section id="screen-mission-6" class="screen-view hidden">
+      <div class="bg-white rounded-3xl p-5 md:p-7 shadow-md border-2 border-orange-200">
+        <div class="flex items-center justify-between border-b pb-3 mb-4">
+          <div class="flex items-center space-x-3">
+            <span class="text-3xl p-2 bg-orange-100 rounded-2xl">🍪</span>
+            <div>
+              <span class="text-[10px] uppercase font-black text-orange-600 tracking-wider">Missie 6 (4 minuten)</span>
+              <h2 class="text-xl md:text-2xl font-black text-slate-800">Cookie & Pop-up Trap</h2>
+            </div>
+          </div>
+          <button onclick="app.showScreen('home')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-black">
+            ✕ Terug
+          </button>
+        </div>
+
+        <div class="bg-orange-50 border-l-4 border-orange-400 p-3 rounded-r-xl mb-4 text-xs sm:text-sm font-semibold text-orange-950">
+          <strong>Wat zijn internetcookies?</strong> Cookies zijn digitale kruimels die onthouden wat je doet. Noodzakelijke cookies houden een website werkend, maar <em>tracking-cookies</em> bespioneren je surfgedrag om reclame te tonen! Klik altijd op de veiligste knop.
+        </div>
+
+        <!-- Cookie Pop-up simulatie arena -->
+        <div class="bg-slate-100 p-4 rounded-2xl border-2 border-slate-300 max-w-xl mx-auto mb-4">
+          <div class="flex justify-between items-center text-xs font-black text-slate-500 mb-2">
+            <span id="m6-stage-counter">Uitdaging 1 van 3</span>
+            <span id="m6-score-counter">Veilige keuzes: 0</span>
+          </div>
+
+          <!-- Gesimuleerd venster -->
+          <div class="bg-white rounded-2xl p-4 shadow-md border border-slate-200 text-center relative" id="m6-popup-box">
+            <!-- Dynamisch gevuld door JS -->
+          </div>
+          <div id="m6-feedback" class="mt-3 text-center text-xs font-bold min-h-[2rem]"></div>
+        </div>
+
+        <div class="text-center text-xs font-bold text-slate-400">
+          Trap niet in misleidende rode knoppen of neppe downloadpijlen!
+        </div>
+      </div>
+    </section>
+
+    <!-- MISSIE 7: SLIMME ZOEKROBOT & FACTCHECK (NIEUW) -->
+    <section id="screen-mission-7" class="screen-view hidden">
+      <div class="bg-white rounded-3xl p-5 md:p-7 shadow-md border-2 border-teal-200">
+        <div class="flex items-center justify-between border-b pb-3 mb-4">
+          <div class="flex items-center space-x-3">
+            <span class="text-3xl p-2 bg-teal-100 rounded-2xl">🔎</span>
+            <div>
+              <span class="text-[10px] uppercase font-black text-teal-600 tracking-wider">Missie 7 (5 minuten)</span>
+              <h2 class="text-xl md:text-2xl font-black text-slate-800">Slimme Zoekrobot & Feiten</h2>
+            </div>
+          </div>
+          <button onclick="app.showScreen('home')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-black">
+            ✕ Terug
+          </button>
+        </div>
+
+        <p class="text-xs sm:text-sm font-semibold text-slate-600 mb-4">
+          Je maakt een spreekbeurt voor de klas. Welke trefwoorden en websites geven betrouwbare informatie, en wat is onzin of nepnieuws?
+        </p>
+
+        <div class="bg-teal-50/60 p-4 rounded-2xl border border-teal-200 max-w-xl mx-auto mb-4">
+          <div class="flex justify-between items-center text-xs font-black text-teal-800 mb-3">
+            <span id="m7-question-count">Onderzoek 1 van 3</span>
+            <span id="m7-points-count">Punten: 0</span>
+          </div>
+
+          <!-- Gesimuleerde zoekbalk -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 mb-3">
+            <label class="block text-[11px] font-black uppercase text-slate-500 mb-1" id="m7-task-desc">Vraagstuk...</label>
+            <div id="m7-options-list" class="space-y-2 mt-2"></div>
+          </div>
+          <div id="m7-feedback" class="text-xs font-bold text-center min-h-[2rem]"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MISSIE 8: DE FINALE MASTER QUIZ (NIEUW) -->
+    <section id="screen-mission-8" class="screen-view hidden">
+      <div class="bg-white rounded-3xl p-5 md:p-7 shadow-md border-2 border-indigo-200">
+        <div class="flex items-center justify-between border-b pb-3 mb-4">
+          <div class="flex items-center space-x-3">
+            <span class="text-3xl p-2 bg-indigo-100 rounded-2xl">👑</span>
+            <div>
+              <span class="text-[10px] uppercase font-black text-indigo-600 tracking-wider">Missie 8 (Finale Quiz - 5 minuten)</span>
+              <h2 class="text-xl md:text-2xl font-black text-slate-800">De Grote Boss Challenge</h2>
+            </div>
+          </div>
+          <button onclick="app.showScreen('home')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-black">
+            ✕ Terug
+          </button>
+        </div>
+
+        <!-- Boss Monster Battle Bar -->
+        <div class="bg-gradient-to-r from-indigo-900 to-purple-900 text-white rounded-2xl p-4 mb-4 flex items-center justify-between shadow-md">
+          <div class="flex items-center space-x-3">
+            <div class="text-4xl animate-bounce-gentle" id="boss-avatar">👾</div>
+            <div>
+              <span class="text-[10px] font-black uppercase text-indigo-300">Eindbaas van de Digitale Wereld</span>
+              <h4 class="text-base font-black">De Verwarrende Cyber-Trol</h4>
+            </div>
+          </div>
+          <div class="w-1/3 text-right">
+            <span class="text-[10px] font-bold text-indigo-200 block mb-0.5" id="boss-hp-label">Levens: 100%</span>
+            <div class="w-full h-3 bg-white/20 rounded-full overflow-hidden">
+              <div id="boss-hp-bar" class="h-full bg-rose-500 rounded-full w-full transition-all duration-300"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-indigo-50/50 p-4 rounded-2xl border border-indigo-200 max-w-xl mx-auto">
+          <div class="text-[11px] font-black uppercase text-indigo-700 mb-1" id="m8-question-index">Vraag 1 van 5</div>
+          <h3 id="m8-question-text" class="text-sm sm:text-base font-black text-slate-800 mb-3">Vraagtekst</h3>
+          <div id="m8-answers-box" class="space-y-2"></div>
+          <div id="m8-feedback" class="mt-3 text-xs font-bold text-center min-h-[2rem]"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCHERM: HET MEGA MEDIAWIJS DIPLOMA -->
+    <section id="screen-diploma" class="screen-view hidden max-w-2xl mx-auto w-full">
+      <div class="bg-white rounded-3xl p-6 md:p-8 shadow-xl border-4 border-yellow-400 relative overflow-hidden">
+        <div class="absolute -right-12 -top-12 w-36 h-36 bg-yellow-400 rotate-45 flex items-end justify-center pb-2 text-[10px] font-black uppercase shadow">
+          Meestergraad
+        </div>
+
+        <div class="text-center mb-5">
+          <div class="inline-block p-3 bg-yellow-100 rounded-full text-4xl mb-2 shadow-inner">
+            🎓
+          </div>
+          <span class="text-[10px] uppercase font-black tracking-widest text-sky-600 block">De Schaal van M & Mediawijs</span>
+          <h2 class="text-2xl md:text-3xl font-black text-slate-800">Officieel Klasdiploma 2e Graad</h2>
+          <p class="text-slate-500 text-xs font-semibold">Voor volwaardig mediawijze speurneuzen (3e & 4e leerjaar)</p>
+        </div>
+
+        <div class="border-4 border-double border-amber-300 rounded-2xl p-5 bg-amber-50/50 text-center mb-5">
+          <p class="text-xs font-semibold text-slate-600">Hiermee verklaren we plechtig dat</p>
+          <div id="diploma-player-name" class="text-2xl font-black text-indigo-700 my-2">
+            🧑‍🚀 Media-Detective
+          </div>
+          <p class="text-xs font-semibold text-slate-600 max-w-md mx-auto mb-3">
+            alle <strong>8 digitale expedities</strong> met succes heeft afgerond en bewezen heeft een slimme, voorzichtige en respectvolle digitale held te zijn!
+          </p>
+
+          <!-- 8 Badges rij -->
+          <div class="grid grid-cols-4 sm:grid-cols-8 gap-2 max-w-md mx-auto my-3 text-xl">
+            <span title="Wachtwoord Fort" class="p-1.5 bg-white rounded-xl border border-amber-200">🔐</span>
+            <span title="Privacy Speurneus" class="p-1.5 bg-white rounded-xl border border-amber-200">🎭</span>
+            <span title="Cyberheld Chat" class="p-1.5 bg-white rounded-xl border border-amber-200">🤝</span>
+            <span title="Reclame Detective" class="p-1.5 bg-white rounded-xl border border-amber-200">✨</span>
+            <span title="Balans Meester" class="p-1.5 bg-white rounded-xl border border-amber-200">⚖️</span>
+            <span title="Cookie Puzzel" class="p-1.5 bg-white rounded-xl border border-amber-200">🍪</span>
+            <span title="Zoekrobot" class="p-1.5 bg-white rounded-xl border border-amber-200">🔎</span>
+            <span title="Boss Finale" class="p-1.5 bg-white rounded-xl border border-amber-200">👑</span>
+          </div>
+
+          <div class="flex justify-between items-center text-[10px] font-bold text-slate-500 pt-2 border-t border-amber-200">
+            <span>Datum: <span id="diploma-date">17 oktober 2026</span></span>
+            <span>Handtekening: <em>De Schaal van M Klascoach</em> ✍️</span>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <button onclick="window.print()" class="flex-1 py-2.5 bg-gradient-to-r from-amber-500 to-yellow-500 text-white font-black rounded-xl btn-3d text-xs flex items-center justify-center space-x-1.5">
+            <span>🖨️ Print / Bewaar Diploma</span>
+          </button>
+          <button onclick="app.showScreen('home')" class="py-2.5 px-4 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold rounded-xl text-xs">
+            Terug naar Overzicht
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL: LEERKRACHTENINFO -->
+  <div id="teacher-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-5 md:p-7 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-start border-b pb-3 mb-3">
+        <div>
+          <span class="text-[10px] font-black uppercase text-sky-600 tracking-wider">Leerkrachtenhandleiding 2e Graad</span>
+          <h3 class="text-xl font-black text-slate-800">Lesplanning (~35 minuten)</h3>
+        </div>
+        <button onclick="app.toggleTeacherModal(false)" class="text-2xl text-slate-400 hover:text-slate-600 font-bold leading-none">✕</button>
+      </div>
+
+      <div class="space-y-3.5 text-xs font-medium text-slate-600 leading-relaxed">
+        <p>
+          Deze webapp is ontworpen om een volledige les mediawijsheid van <strong>ongeveer 35 minuten</strong> zelfstandig, in duo's of via het digibord te doorlopen. De inhoud sluit 1-op-1 aan bij de <em>Handleiding 2e graad van De Schaal van M</em> en de <em>Vlaamse Leerlijn Mediawijsheid</em>.
+        </p>
+
+        <div class="bg-sky-50 p-3 rounded-2xl border border-sky-150">
+          <h4 class="font-black text-sky-900 text-xs mb-1.5">⏱️ Tijdsindicatie per onderdeel:</h4>
+          <ul class="list-disc pl-4 space-y-1 text-[11px] text-sky-950">
+            <li><strong>Intro & Avatar instellen:</strong> ~2 min</li>
+            <li><strong>Missie 1 (Wachtwoorden & Kasteel):</strong> ~4 min</li>
+            <li><strong>Missie 2 (Privacy Speurneus - 10 dilemma's):</strong> ~4 min</li>
+            <li><strong>Missie 3 (Cyberheld Chat & Empathie):</strong> ~5 min</li>
+            <li><strong>Missie 4 (Reclame-Detective & Influencers):</strong> ~4 min</li>
+            <li><strong>Missie 5 (De Schaal van Balans):</strong> ~4 min</li>
+            <li><strong>Missie 6 (Cookies, Toestemming & Pop-up vallen):</strong> ~4 min</li>
+            <li><strong>Missie 7 (Slimme Zoekrobot & Feiten checken):</strong> ~4 min</li>
+            <li><strong>Missie 8 (Finale Boss Quiz & Klasdiploma):</strong> ~4 min</li>
+          </ul>
+        </div>
+
+        <div class="pt-2 flex justify-between items-center">
+          <button onclick="app.resetClassProgress()" class="text-[11px] text-rose-500 hover:text-rose-700 font-bold underline">
+            ⚠️ Voortgang resetten voor nieuwe leerling
+          </button>
+          <button onclick="app.toggleTeacherModal(false)" class="px-4 py-2 bg-sky-500 text-white font-black rounded-xl btn-3d text-xs">
+            Sluiten
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom kindvriendelijke Dialog / Messagebox (geen alert()) -->
+  <div id="custom-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 text-center shadow-2xl border-2 border-yellow-400">
+      <div id="custom-modal-icon" class="text-4xl mb-2">⭐</div>
+      <h3 id="custom-modal-title" class="text-lg font-black text-slate-800 mb-1">Geweldig!</h3>
+      <p id="custom-modal-message" class="text-xs font-semibold text-slate-600 mb-4"></p>
+      <button onclick="app.closeCustomModal()" class="w-full py-2 bg-yellow-400 hover:bg-yellow-500 text-slate-900 font-black rounded-xl text-xs btn-3d">
+        Oké, begrepen! 🚀
+      </button>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-3 px-4 text-center text-[11px] font-semibold text-slate-500">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-1">
+      <div>De Schaal van M • Educatief project van Mediawijs & Ketnet</div>
+      <div>Afgestemd op 2e graad lager onderwijs (8-10 jaar)</div>
+    </div>
+  </footer>
+
+  <script>
+    /*
+      ========================================================================
+      MEGA MEDIAWIJS APPLICATIE (8 MISSIES - 35 MINUTEN EXPEDITIE)
+      100% Web Audio Synthesizer, Local Storage en kindvriendelijke animaties.
+      ========================================================================
+    */
+
+    class SoundEffects {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+      }
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) this.ctx = new AudioContext();
+        }
+      }
+      playTone(freq, type, duration, delay = 0) {
+        if (!this.enabled) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          if (this.ctx.state === 'suspended') this.ctx.resume();
+
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+          gain.gain.setValueAtTime(0.1, this.ctx.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(this.ctx.currentTime + delay);
+          osc.stop(this.ctx.currentTime + delay + duration);
+        } catch (e) {}
+      }
+      playSuccess() {
+        this.playTone(440, 'sine', 0.12, 0);
+        this.playTone(554.37, 'sine', 0.12, 0.08);
+        this.playTone(659.25, 'triangle', 0.25, 0.16);
+      }
+      playPop() { this.playTone(550, 'sine', 0.06); }
+      playStar() {
+        this.playTone(523.25, 'triangle', 0.08, 0);
+        this.playTone(659.25, 'triangle', 0.08, 0.08);
+        this.playTone(783.99, 'triangle', 0.08, 0.16);
+        this.playTone(1046.50, 'triangle', 0.3, 0.24);
+      }
+      playFail() {
+        this.playTone(240, 'sawtooth', 0.15, 0);
+        this.playTone(180, 'sawtooth', 0.2, 0.12);
+      }
+    }
+
+    const app = {
+      sound: new SoundEffects(),
+      sessionSeconds: 0,
+      timerInterval: null,
+      player: {
+        name: 'Media-Detective',
+        avatar: '🧑‍🚀',
+        completedMissions: [false, false, false, false, false, false, false, false]
+      },
+      avatars: ['🧑‍🚀', '🦸', '🐱', '🦊', '🤖', '🦄', '🦁', '🦉', '🧙‍♂️', '🐼', '🦖', '🐬'],
+
+      /* Missie 2: 10 Privacy Cards */
+      m2Cards: [
+        { icon: '🏠', title: 'Mijn Straatnaam en Huisnummer', desc: 'bv. Eikenlaan 14', safe: 'prive', feedback: 'Goed! Je adres houd je altijd privé.', why: 'Waarom? Als iedereen op het internet weet waar jouw bed staat, kunnen vreemden of dieven zomaar naar je huis komen. Dat is niet veilig!' },
+        { icon: '🍕', title: 'Mijn lievelingseten en lievelingskleur', desc: 'bv. Pizza margherita & blauw', safe: 'openbaar', feedback: 'Prima! Je favoriete pizza mag iedereen weten.', why: 'Waarom? Niemand kan inbreken op jouw tablet of jou opsporen enkel omdat ze weten dat je dol bent op pizza!' },
+        { icon: '🏫', title: 'De naam van mijn school & klasfoto', desc: 'Foto met het logo van jouw school', safe: 'prive', feedback: 'Verstandig! Nooit tonen op welke school je zit.', why: 'Waarom? Onbekenden weten dan precies waar jij elke dag om 15.30 uur buitenkomt. Hou dat liever voor jezelf en je vrienden.' },
+        { icon: '🔑', title: 'Mijn geheim Roblox wachtwoord', desc: 'Het geheime codewoord van je account', safe: 'prive', feedback: 'Top! Wachtwoorden deel je met niemand.', why: 'Waarom? Je wachtwoord is zoals de huissleutel van jouw spel. Als iemand die heeft, kunnen ze al je skins en robux stelen!' },
+        { icon: '🎮', title: 'Mijn coole bijnaam in Minecraft', desc: 'bv. MegaBouwer2026', safe: 'openbaar', feedback: 'Super! Een bijnaam beschermt je identiteit.', why: 'Waarom? Een verzonnen avatar-naam is juist heel slim: andere spelers weten zo niet jouw echte voor- en achternaam.' },
+        { icon: '📞', title: 'Telefoonnummer van mama of papa', desc: 'Gsm-nummer voor noodgevallen', safe: 'prive', feedback: 'Heel goed! Telefoonnummers horen alleen bij bekenden.', why: 'Waarom? Vreemden of bedrijven kunnen anders rare berichtjes sturen, bellen met reclame of proberen geld af te troggelen.' },
+        { icon: '🎨', title: 'Een tekening van een ruimteschip', desc: 'Zelf getekend in de klas', safe: 'openbaar', feedback: 'Leuk! Jouw kunstwerk mag iedereen zien.', why: 'Waarom? Een mooie tekening toont jouw creativiteit zonder privégegevens prijs te geven. Let wel op dat je achternaam er niet op staat!' },
+        { icon: '💳', title: 'De bankkaart van je ouders', desc: 'Nummers om online iets te kopen', safe: 'prive', feedback: 'Super belangrijk! Nooit bankgegevens delen.', why: 'Waarom? Als dieven die cijfers hebben, kunnen ze de bankrekening van je ouders leegkopen voor spullen die je niet eens wou.' },
+        { icon: '🐶', title: 'De naam van je huisdier', desc: 'bv. "Mijn hondje heet Rakker"', safe: 'openbaar', feedback: 'Geen probleem!', why: 'Waarom? De naam van je hond vertelt niks geheims. Tip: gebruik de naam van je huisdier wél nooit als wachtwoord, want dat raden vrienden te snel!' },
+        { icon: '🏖️', title: '"We zijn 2 weken weg naar Spanje!"', desc: 'Met datum en foto van een leeg huis', safe: 'prive', feedback: 'Heel slim! Post dit pas als je weer thuis bent.', why: 'Waarom? Als je online vertelt dat je hele familie 2 weken naar Spanje is, weten inbrekers dat je huis leegstaat.' }
+      ],
+      m2Index: 0,
+      m2Score: 0,
+
+      /* Missie 3: Chat Scenarios */
+      m3Scenarios: [
+        {
+          title: "Buitensluiten in het spel",
+          prompt: "Lowie stuurt in de klasgroep: 'Wie komt bouwen? Alleen de beste spelers! Milan mag niet mee, hij is een noob 😂'. Milan stuurt een huilende emoji 😢.",
+          messages: [
+            { sender: "Lowie", text: "Wie komt bouwen op Minecraft? Milan mag NIET meedoen haha!" },
+            { sender: "Milan", text: "😢 ..." }
+          ],
+          choices: [
+            {
+              text: "Sturen: 'Kom Milan, we spelen gewoon samen! Iedereen mag meedoen.'",
+              correct: true,
+              feedback: "Superheld! Je sluit niemand buiten.",
+              why: "Waarom is dit de beste keuze? Online voelt gepest of buitengesloten worden nóg harder, omdat de hele klas meeleest. Als jij opkomt voor een ander, voelt die zich direct gesteund en durven anderen ook aardig te zijn!",
+              reply: "Kom Milan, we spelen gewoon samen! Iedereen mag meedoen 👍"
+            },
+            {
+              text: "Meelachen met Lowie: 'Hahaha ja Milan kan er echt niks van!'",
+              correct: false,
+              feedback: "Oei! Meelachen maakt het pesten alleen erger.",
+              why: "Waarom niet? Als je meelacht doe je mee aan digitaal pesten (cyberpesten). Milan voelt zich daardoor heel verdrietig en onveilig in de klas.",
+              reply: "Haha ja echt"
+            },
+            {
+              text: "Gewoon zwijgen en doen alsof je niks ziet.",
+              correct: false,
+              feedback: "Als je niks zegt, voelt Milan zich alleen.",
+              why: "Waarom niet? Niets zeggen lijkt veilig, maar voor Milan lijkt het alsof de hele klas akkoord gaat met het pesten. Een echte cyberheld zegt er vriendelijk iets van!",
+              reply: "..."
+            }
+          ]
+        },
+        {
+          title: "Een gekke foto posten?",
+          prompt: "Noor stuurt stiekem een foto waarop Emma per ongeluk viel tijdens de turnles. 'Zal ik dit op TikTok zetten?' Emma vraagt om het te wissen.",
+          messages: [
+            { sender: "Noor", text: "Kijk hoe raar Emma viel vandaag haha! 📸 Zal ik dit op TikTok gooien?" },
+            { sender: "Emma", text: "Nee alsjeblieft niet Noor, ik vind dat echt niet leuk..." }
+          ],
+          choices: [
+            {
+              text: "Sturen: 'Noor, wis die foto direct. Zonder toestemming mag je NOOIT foto's van anderen posten.'",
+              correct: true,
+              feedback: "Geweldig! Toestemming vragen is dé gouden regel.",
+              why: "Waarom is dit juist? De wet en de beleefdheidsregels zeggen: 'Mijn lichaam, mijn foto, mijn beslissing!' Als iemand 'nee' zegt, móét je dat altijd respecteren.",
+              reply: "Noor wis die foto aub. Als Emma het niet wil, mag je dat NOOIT posten!"
+            },
+            {
+              text: "Sturen: 'Ja posten, keiveel likes gegarandeerd!'",
+              correct: false,
+              feedback: "Likes zijn nooit belangrijker dan gevoelens.",
+              why: "Waarom niet? Een foto die eenmaal op internet staat, raak je nooit meer kwijt. Anderen kunnen Emma ermee uitlachen op straat of op school.",
+              reply: "Ja post maar, kei grappig!"
+            }
+          ]
+        },
+        {
+          title: "Verdacht cadeau in een game",
+          prompt: "Een onbekende speler stuurt je in Fortnite/Roblox: 'Geef me je e-mail en wachtwoord, dan geef ik jou gratis 10.000 muntjes!'",
+          messages: [
+            { sender: "OnbekendeSpeler77", text: "Hey! Geef me snel je inlogcode, dan zet ik gratis 10.000 munten op je account! 🎁" }
+          ],
+          choices: [
+            {
+              text: "Melden, blokkeren en vertellen aan de juf/meester of ouders. Gratis munten van vreemden bestaan niet!",
+              correct: true,
+              feedback: "Voltreffer! Dit is een truc om je account te stelen.",
+              why: "Waarom is dit slim? Dit heet 'phishing' (hengelen). Oplichters beloven cadeautjes om jouw gegevens te vissen en je account af te pakken. Echte spelmakers vragen nóóit achter je wachtwoord!",
+              reply: "Nee, ik geef mijn gegevens nooit. Ik ga je blokkeren!"
+            },
+            {
+              text: "Wachtwoord geven, want gratis munten zijn superleuk!",
+              correct: false,
+              feedback: "Gevaarlijk! De vreemde pikt je account in.",
+              why: "Waarom niet? Zodra je het wachtwoord geeft, verandert die speler meteen jouw code. Je geraakt nooit meer in je eigen account!",
+              reply: "Oké mijn wachtwoord is..."
+            }
+          ]
+        }
+      ],
+      m3Index: 0,
+
+      /* Missie 4: Reclame-Detective */
+      m4Cases: [
+        {
+          channel: "GamersNL 🎮",
+          creator: "Stan de YouTuber",
+          content: "Vandaag speel ik een gloednieuwe monsterrace game! Met dank aan SuperGames voor de gesponsorde headset. Download snel via mijn link!",
+          hasTag: true,
+          tagText: "#spon #ad",
+          isAd: true,
+          why: "Stan vermeldt een sponsordeal en er staat #ad bij. Hij krijgt geld of cadeaus om dit spel aan te prijzen."
+        },
+        {
+          channel: "Knutselpret met Lotte ✂️",
+          creator: "Lotte (9 jaar)",
+          content: "Kijk eens wat ik vanmiddag zelf heb geknutseld met een oude eierdoos en verf! Een ruimteschip voor mijn knuffelbeer.",
+          hasTag: false,
+          tagText: "Hobbyvideo",
+          isAd: false,
+          why: "Lotte toont puur haar eigen knutselwerkje zonder koopknop of merk."
+        },
+        {
+          channel: "MegaToyReviews 🍬",
+          creator: "Speelgoed Kanaal",
+          content: "OMG deze nieuwe GlowPop Fidget is het BESTE speelgoed ooit! Iedereen in jouw klas MOET dit hebben. Klik nu op 'Koop Direct'!",
+          hasTag: true,
+          tagText: "Verkooptruc",
+          isAd: true,
+          why: "Ze gebruiken overdreven verkooptaal ('iedereen MOET dit hebben') en plaatsen een directe aankooplink."
+        },
+        {
+          channel: "Dierenweetjes 🐾",
+          creator: "Natuurmuseum",
+          content: "Wist je dat zeehonden tot wel 30 minuten onder water kunnen blijven zonder adem te halen? Ontdek hier gratis foto's van babizeehondjes.",
+          hasTag: false,
+          tagText: "Weetje",
+          isAd: false,
+          why: "Dit is leerzame informatie van een museum, geen advertentie om iets te kopen."
+        }
+      ],
+      m4Index: 0,
+      m4Score: 0,
+
+      /* Missie 5: Schermtijd Balans */
+      m5Activities: [
+        { id: 'buiten', name: 'Voetballen / Buiten spelen', type: 'offline', icon: '⚽', active: true },
+        { id: 'huiswerk', name: 'Huiswerk & Lezen', type: 'offline', icon: '📚', active: true },
+        { id: 'switch', name: 'Gamen op de console', type: 'online', icon: '🎮', active: true },
+        { id: 'familie', name: 'Samen eten & praten', type: 'offline', icon: '🍲', active: false },
+        { id: 'tablet', name: 'Filmpjes kijken op tablet', type: 'online', icon: '📱', active: true },
+        { id: 'slapen', name: 'Goeie nachtrust (9-10 uur)', type: 'offline', icon: '🌙', active: false },
+        { id: 'fietsen', name: 'Rondje skeeleren of fietsen', type: 'offline', icon: '🚲', active: false },
+        { id: 'chatten', name: 'Laat in bed nog chatten', type: 'online', icon: '💬', active: false },
+      ],
+
+      /* Missie 6: Cookie Pop-up Traps */
+      m6Stages: [
+        {
+          title: "Nieuwe Speelwebsite geopend!",
+          desc: "Er verschijnt plots een grote pop-up over 'Cookies'. Welke knop kies je om je privacy te beschermen?",
+          buttons: [
+            { text: "🍪 Accepteer ALLE tracking & verkoop mijn data", safe: false, fb: "Oei! Nu mag de website jouw surfgedrag volgen voor gerichte reclame." },
+            { text: "🛡️ Alleen NOODZAKELIJKE cookies toestaan", safe: true, fb: "Super verstandig! De website werkt prima, zonder jou te bespioneren." }
+          ]
+        },
+        {
+          title: "Je wil een game downloaden!",
+          desc: "Je ziet 3 grote knoppen op het scherm. Welke is de ECHTE veilige knop en welke zijn misleidende advertenties?",
+          buttons: [
+            { text: "⚠️ GROTE GROENE KNOP: 'DOWNLOAD NU GRATIS SNEL!'", safe: false, fb: "Pas op! Dit is een nepadvertentie die reclamesoftware installeert." },
+            { text: "✅ Kleine officiële knop: 'Spel starten in browser'", safe: true, fb: "Spot on! Echte knoppen schreeuwen niet met knipperende reclames." }
+          ]
+        },
+        {
+          title: "De 'Rad van Fortuin' Pop-up",
+          desc: "Er springt een scherm in beeld: 'Gefeliciteerd! Je bent de 1.000.000e bezoeker! Draai aan het rad voor een gratis iPhone!'",
+          buttons: [
+            { text: "🎁 Aan het rad draaien!", safe: false, fb: "Trap er niet in! Niemand geeft zomaar gratis telefoons weg op internet. Dit is een phishing-val." },
+            { text: "✕ Gewoon op het kruisje klikken of venster sluiten", safe: true, fb: "Top detective! Valse pop-ups klik je altijd meteen weg." }
+          ]
+        }
+      ],
+      m6Index: 0,
+      m6Score: 0,
+
+      /* Missie 7: Zoekmachine Slimmerik */
+      m7Stages: [
+        {
+          task: "Je zoekt voor een spreekbeurt hoelang een kameel zonder water kan. Welke zoekterm typt een slimme onderzoeker in Google?",
+          options: [
+            { text: "hallo computer hoeveel dagen drinkt een kameel niet dank u wel", correct: false, fb: "Een computer begrijpt hele volzinnen minder goed. Gebruik kernwoorden!" },
+            { text: "kameel dagen zonder water overleven feiten", correct: true, fb: "Uitstekend! Korte, duidelijke kernwoorden geven direct de beste encyclopedie-resultaten." },
+            { text: "kamelen zijn super grappig haha", correct: false, fb: "Zo vind je alleen grappige filmpjes, geen wetenschappelijke feiten." }
+          ]
+        },
+        {
+          task: "Je leest een artikel: 'Wetenschappers ontdekken vliegende pinguïns in Antwerpen!'. Wat doe je om te checken of dit waar is?",
+          options: [
+            { text: "Meteen geloven en vertellen aan de hele klas!", correct: false, fb: "Pas op voor 1 april-grappen of nepnieuws!" },
+            { text: "Controleren op een echte nieuwssite (zoals VRT NWS / Karrewiet) of het daar ook staat.", correct: true, fb: "Schitterend! Een feit dubbelchecken op een betrouwbare bron noem je factchecken." }
+          ]
+        },
+        {
+          task: "Bovenaan je zoekresultaten staat een link met een klein vetgedrukt woordje 'Gesponsord' of 'Ad'. Wat betekent dit?",
+          options: [
+            { text: "Dit is het allerbeste en meest betrouwbare resultaat.", correct: false, fb: "Nee, een bedrijf heeft betaald om helemaal bovenaan te staan!" },
+            { text: "Dit is een betaalde advertentie van een winkel of bedrijf.", correct: true, fb: "Heel scherp! Gesponsorde links willen jou iets verkopen." }
+          ]
+        }
+      ],
+      /* MISSIE 8: Boss Challenge Final Quiz */
+      m8Questions: [
+        {
+          q: "Waarom gebruik je beter geen wachtwoord zoals 'hallo123'?",
+          whyCorrect: "Waarom? 'hallo123' staat in de top 10 van meest geraden wachtwoorden ter wereld. Een computerprogramma raadt zo'n wachtwoord in minder dan 0,1 seconde!",
+          answers: [
+            { t: "Omdat computers en hackers dit binnen 1 seconde raden.", c: true },
+            { t: "Omdat het te moeilijk is om te onthouden.", c: false },
+            { t: "Omdat de spatiebalk dan kapot gaat.", c: false }
+          ]
+        },
+        {
+          q: "Mag je een foto van een klasgenoot zomaar op Instagram of TikTok zetten?",
+          whyCorrect: "Waarom? Iedereen heeft het 'recht op afbeelding'. Je mag pas een foto van iemand anders delen als die persoon zélf heel duidelijk 'Ja, dat is goed' heeft gezegd.",
+          answers: [
+            { t: "Ja, als het een grappige foto is mag alles.", c: false },
+            { t: "Alleen als die klasgenoot éérst duidelijk 'Ja, dat mag!' heeft gezegd.", c: true },
+            { t: "Ja, zolang je zijn naam er niet bij zet.", c: false }
+          ]
+        },
+        {
+          q: "Wat doe je als iemand in de klasgroep gemeen wordt behandeld?",
+          whyCorrect: "Waarom? Door rustig en vriendelijk voor die persoon op te komen, stop je de pester en voelt je klasgenoot zich niet meer eenzaam in de groep.",
+          answers: [
+            { t: "Meelachen zodat de pester jou niet aanpakt.", c: false },
+            { t: "Zwijgen en niks doen.", c: false },
+            { t: "Voor die persoon opkomen en het eventueel aan de juf of meester vertellen.", c: true }
+          ]
+        },
+        {
+          q: "Wat betekent het als een YouTuber '#ad' of 'betaalde samenwerking' vermeldt?",
+          whyCorrect: "Waarom? Het is verplicht volgens de reclamewet! Als een maker geld of een gratis pakket speelgoed krijgt van een bedrijf, moet die dat eerlijk vertellen aan de kijkers.",
+          answers: [
+            { t: "Dat de YouTuber geld of gratis spullen kreeg om reclame te maken.", c: true },
+            { t: "Dat het filmpje verboden is voor kinderen.", c: false },
+            { t: "Dat de video met een speciale camera is gefilmd.", c: false }
+          ]
+        },
+        {
+          q: "Wat is een gezonde digitale balans?",
+          whyCorrect: "Waarom? Schermen zijn superleuk en leerzaam, maar je lichaam en hersenen hebben ook frisse lucht, sport, gezellig kletsen en slaap nodig om te groeien!",
+          answers: [
+            { t: "Hele dagen gamen zonder pauze.", c: false },
+            { t: "Een fijne afwisseling tussen gamen/tablettijd, buitenspelen, slapen en huiswerk.", c: true },
+            { t: "Nooit meer een scherm aanraken.", c: false }
+          ]
+        }
+      ],
+      m8Index: 0,
+      bossHP: 100,
+
+      init() {
+        this.loadProgress();
+        this.renderAvatarsGrid();
+        this.updateUI();
+        this.setTodayDate();
+        this.startSessionTimer();
+
+        window.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            this.toggleTeacherModal(false);
+            this.closeCustomModal();
+          }
+        });
+      },
+
+      startSessionTimer() {
+        if (this.timerInterval) clearInterval(this.timerInterval);
+        this.timerInterval = setInterval(() => {
+          this.sessionSeconds++;
+          const mins = Math.floor(this.sessionSeconds / 60);
+          const secs = this.sessionSeconds % 60;
+          const display = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+          const el = document.getElementById('session-timer');
+          if (el) el.textContent = display;
+        }, 1000);
+      },
+
+      setTodayDate() {
+        try {
+          const dateElem = document.getElementById('diploma-date');
+          const options = { year: 'numeric', month: 'long', day: 'numeric' };
+          dateElem.textContent = new Date().toLocaleDateString('nl-BE', options);
+        } catch(e) {}
+      },
+
+      loadProgress() {
+        try {
+          const saved = localStorage.getItem('dsvm_2e_graad_35min_v2');
+          if (saved) {
+            const data = JSON.parse(saved);
+            this.player.name = data.name || 'Media-Detective';
+            this.player.avatar = data.avatar || '🧑‍🚀';
+            this.player.completedMissions = data.completedMissions || [false, false, false, false, false, false, false, false];
+          }
+        } catch (e) {}
+      },
+
+      saveProgress() {
+        try {
+          localStorage.setItem('dsvm_2e_graad_35min_v2', JSON.stringify({
+            name: this.player.name,
+            avatar: this.player.avatar,
+            completedMissions: this.player.completedMissions
+          }));
+        } catch (e) {}
+        this.updateUI();
+      },
+
+      resetClassProgress() {
+        this.showCustomModal(
+          "Voortgang Resetten?",
+          "Wil je alle verdiende sterren wissen zodat een nieuwe leerling helemaal opnieuw kan beginnen met de 35-minuten expeditie?"
+        );
+        const modal = document.getElementById('custom-modal');
+        const btn = modal.querySelector('button');
+        btn.textContent = "Ja, wis alles en herstart!";
+        btn.onclick = () => {
+          this.player.completedMissions = [false, false, false, false, false, false, false, false];
+          this.sessionSeconds = 0;
+          this.saveProgress();
+          this.toggleTeacherModal(false);
+          this.closeCustomModal();
+          this.showScreen('home');
+          this.sound.playPop();
+        };
+      },
+
+      showCustomModal(title, message, icon = '💡') {
+        const modal = document.getElementById('custom-modal');
+        document.getElementById('custom-modal-title').textContent = title;
+        document.getElementById('custom-modal-message').textContent = message;
+        document.getElementById('custom-modal-icon').textContent = icon;
+        const btn = modal.querySelector('button');
+        btn.textContent = "Begrepen! 🚀";
+        btn.onclick = () => this.closeCustomModal();
+        modal.classList.remove('hidden');
+      },
+
+      closeCustomModal() {
+        document.getElementById('custom-modal').classList.add('hidden');
+      },
+
+      toggleSound() {
+        this.sound.enabled = !this.sound.enabled;
+        const btn = document.getElementById('sound-toggle-btn');
+        btn.textContent = this.sound.enabled ? '🔊' : '🔇';
+        if (this.sound.enabled) this.sound.playPop();
+      },
+
+      toggleTeacherModal(show) {
+        const modal = document.getElementById('teacher-modal');
+        if (show) modal.classList.remove('hidden');
+        else modal.classList.add('hidden');
+      },
+
+      showScreen(screenId) {
+        document.querySelectorAll('.screen-view').forEach(view => view.classList.add('hidden'));
+        const target = document.getElementById(`screen-${screenId}`);
+        if (target) {
+          target.classList.remove('hidden');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      },
+
+      startNextIncompleteMission() {
+        const nextIndex = this.player.completedMissions.findIndex(m => m === false);
+        if (nextIndex !== -1) {
+          this.openMission(nextIndex + 1);
+        } else {
+          this.showScreen('diploma');
+          this.triggerConfetti();
+        }
+      },
+
+      openMission(num) {
+        this.sound.playPop();
+        if (num === 1) this.showScreen('mission-1');
+        else if (num === 2) this.startMission2();
+        else if (num === 3) this.startMission3();
+        else if (num === 4) this.startMission4();
+        else if (num === 5) this.startMission5();
+        else if (num === 6) this.startMission6();
+        else if (num === 7) this.startMission7();
+        else if (num === 8) this.startMission8();
+      },
+
+      updateUI() {
+        document.getElementById('player-name-preview').textContent = this.player.name;
+        document.getElementById('player-avatar-preview').textContent = this.player.avatar;
+        document.getElementById('diploma-player-name').textContent = `${this.player.avatar} ${this.player.name}`;
+
+        const completedCount = this.player.completedMissions.filter(Boolean).length;
+        document.getElementById('star-count').textContent = completedCount;
+        
+        const pct = Math.round((completedCount / 8) * 100);
+        document.getElementById('progress-percentage').textContent = `${pct}% voltooid`;
+        document.getElementById('overall-progress-bar').style.width = `${pct}%`;
+        const estMin = Math.round((completedCount / 8) * 35);
+        document.getElementById('badge-summary').textContent = `${completedCount} van de 8 badges ontgrendeld (~${estMin} / 35 min)`;
+
+        for (let i = 1; i <= 8; i++) {
+          const isDone = this.player.completedMissions[i - 1];
+          const badgeElem = document.getElementById(`m${i}-badge-status`);
+          if (badgeElem) {
+            if (isDone) {
+              badgeElem.textContent = '⭐ Behaald!';
+              badgeElem.className = 'absolute top-3.5 right-3.5 bg-yellow-400 text-yellow-950 text-[11px] font-black px-2 py-0.5 rounded-full uppercase shadow-sm badge-pop';
+            } else {
+              badgeElem.textContent = 'Nog open';
+              badgeElem.className = 'absolute top-3.5 right-3.5 bg-slate-100 text-slate-400 text-[11px] font-black px-2 py-0.5 rounded-full uppercase';
+            }
+          }
+        }
+
+        const diplomaBtn = document.getElementById('diploma-nav-btn');
+        if (completedCount === 8) {
+          diplomaBtn.classList.remove('hidden');
+          diplomaBtn.classList.add('inline-flex');
+        } else {
+          diplomaBtn.classList.add('hidden');
+          diplomaBtn.classList.remove('inline-flex');
+        }
+      },
+
+      renderAvatarsGrid() {
+        const grid = document.getElementById('avatar-options-grid');
+        grid.innerHTML = '';
+        this.avatars.forEach(emoji => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `p-2.5 rounded-2xl border-2 transition ${this.player.avatar === emoji ? 'border-sky-500 bg-sky-50 scale-105 shadow-sm' : 'border-slate-200 hover:bg-slate-50'}`;
+          btn.textContent = emoji;
+          btn.onclick = () => {
+            this.player.avatar = emoji;
+            this.renderAvatarsGrid();
+            this.sound.playPop();
+          };
+          grid.appendChild(btn);
+        });
+        document.getElementById('avatar-input-name').value = this.player.name;
+      },
+
+      saveProfile() {
+        const val = document.getElementById('avatar-input-name').value.trim();
+        if (val.length > 0) this.player.name = val;
+        this.saveProgress();
+        this.sound.playSuccess();
+        this.showScreen('home');
+      },
+
+      completeMission(num) {
+        this.player.completedMissions[num - 1] = true;
+        this.saveProgress();
+        this.sound.playStar();
+        this.triggerConfetti();
+
+        const completedCount = this.player.completedMissions.filter(Boolean).length;
+        this.showCustomModal(
+          `Missie ${num} Voltooid! 🎉`,
+          `Gefeliciteerd ${this.player.name}! Je hebt de gouden ster voor Missie ${num} verdiend. Je hebt nu ${completedCount} van de 8 sterren verzameld!`
+        );
+
+        const modal = document.getElementById('custom-modal');
+        const btn = modal.querySelector('button');
+        btn.onclick = () => {
+          this.closeCustomModal();
+          if (completedCount === 8) {
+            this.showScreen('diploma');
+          } else {
+            this.showScreen('home');
+          }
+        };
+      },
+
+      triggerConfetti() {
+        if (typeof confetti === 'function') {
+          confetti({ particleCount: 70, spread: 65, origin: { y: 0.6 } });
+        }
+      },
+
+      /* MISSIE 1: WACHTWOORDEN */
+      clearPasswordInput() {
+        const input = document.getElementById('m1-password-input');
+        input.value = '';
+        this.evaluatePassword('');
+      },
+
+      appendPasswordSnippet(snippet) {
+        const input = document.getElementById('m1-password-input');
+        input.value = (input.value + snippet).trim();
+        this.evaluatePassword(input.value);
+        this.sound.playPop();
+      },
+
+      evaluatePassword(val) {
+        const hasLength = val.length >= 8;
+        const hasUpper = /[A-Z]/.test(val);
+        const hasNumber = /[0-9]/.test(val);
+        const hasSpecial = /[^A-Za-z0-9]/.test(val);
+
+        const updateRule = (elemId, pass) => {
+          const el = document.getElementById(elemId);
+          const icon = el.querySelector('.rule-icon');
+          if (pass) {
+            el.className = 'flex items-center space-x-2 text-emerald-700 font-bold';
+            icon.textContent = '✅';
+          } else {
+            el.className = 'flex items-center space-x-2 text-slate-400';
+            icon.textContent = '⚪';
+          }
+        };
+
+        updateRule('rule-length', hasLength);
+        updateRule('rule-upper', hasUpper);
+        updateRule('rule-number', hasNumber);
+        updateRule('rule-special', hasSpecial);
+
+        const passedCount = [hasLength, hasUpper, hasNumber, hasSpecial].filter(Boolean).length;
+        const bar = document.getElementById('m1-strength-bar');
+        const label = document.getElementById('m1-strength-label');
+        const completeBtn = document.getElementById('m1-complete-btn');
+
+        if (val.length === 0) {
+          bar.style.width = '0%';
+          label.textContent = 'Nog leeg';
+          label.className = 'text-xs font-bold text-slate-400';
+          completeBtn.disabled = true;
+          completeBtn.className = 'w-full py-2.5 bg-slate-300 text-slate-500 font-black rounded-xl text-xs transition cursor-not-allowed';
+          completeBtn.textContent = '🔒 Typ een wachtwoord';
+          return;
+        }
+
+        if (passedCount <= 1) {
+          bar.style.width = '25%';
+          bar.className = 'h-full transition-all duration-300 bg-rose-500';
+          label.textContent = 'Zwak (Hout - 1 sec kraaktijd)';
+          label.className = 'text-xs font-bold text-rose-600';
+        } else if (passedCount === 2) {
+          bar.style.width = '50%';
+          bar.className = 'h-full transition-all duration-300 bg-amber-500';
+          label.textContent = 'Matig (Steen - paar minuten)';
+          label.className = 'text-xs font-bold text-amber-600';
+        } else if (passedCount === 3) {
+          bar.style.width = '75%';
+          bar.className = 'h-full transition-all duration-300 bg-sky-500';
+          label.textContent = 'Sterk (Ijzer - enkele maanden)';
+          label.className = 'text-xs font-bold text-sky-600';
+        } else {
+          bar.style.width = '100%';
+          bar.className = 'h-full transition-all duration-300 bg-emerald-500';
+          label.textContent = 'ONKRAAKBAAR DIAMANTEN FORT! 💎';
+          label.className = 'text-xs font-bold text-emerald-700';
+        }
+
+        if (passedCount === 4) {
+          completeBtn.disabled = false;
+          completeBtn.className = 'w-full py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white font-black rounded-xl text-xs btn-3d shadow transition';
+          completeBtn.textContent = '🌟 Kasteel voltooid! Pak je gouden ster';
+          document.getElementById('m1-feedback-text').textContent = 'Schitterend! Een hacker zou hier meer dan 200 jaar over doen!';
+          
+          /* Toon kindvriendelijke uitleg */
+          const explainer = document.getElementById('m1-explainer-card');
+          if (explainer) {
+            explainer.classList.remove('hidden');
+            document.getElementById('m1-explainer-text').textContent = 
+              `Waarom is dit zo veilig? Omdat je minstens 8 tekens combineert met hoofdletters, cijfers en leestekens! Zelfs de allersnelste supercomputers kunnen deze combinatie niet zomaar gokken.`;
+          }
+        } else {
+          completeBtn.disabled = true;
+          completeBtn.className = 'w-full py-2.5 bg-slate-300 text-slate-500 font-black rounded-xl text-xs transition cursor-not-allowed';
+          completeBtn.textContent = `Nog ${4 - passedCount} sleutel(s) nodig`;
+          document.getElementById('m1-feedback-text').textContent = 'Kijk naar de grijze bolletjes en voeg ontbrekende ingrediënten toe.';
+          const explainer = document.getElementById('m1-explainer-card');
+          if (explainer) explainer.classList.add('hidden');
+        }
+      },
+
+      /* MISSIE 2: PRIVACY SPEURNEUS (10 DILEMMA'S) */
+      startMission2() {
+        this.m2Index = 0;
+        this.m2Score = 0;
+        this.showScreen('mission-2');
+        this.renderM2Card();
+      },
+
+      renderM2Card() {
+        const card = this.m2Cards[this.m2Index];
+        document.getElementById('m2-card-counter').textContent = `Kaart ${this.m2Index + 1} van ${this.m2Cards.length}`;
+        document.getElementById('m2-card-icon').textContent = card.icon;
+        document.getElementById('m2-card-title').textContent = card.title;
+        document.getElementById('m2-card-desc').textContent = card.desc;
+        document.getElementById('m2-card-feedback').textContent = '';
+        const whyBox = document.getElementById('m2-card-why');
+        if (whyBox) whyBox.classList.add('hidden');
+        document.getElementById('m2-score-counter').textContent = `Score: ${this.m2Score} / ${this.m2Cards.length}`;
+      },
+
+      answerPrivacyCard(chosenType) {
+        const card = this.m2Cards[this.m2Index];
+        const feedbackEl = document.getElementById('m2-card-feedback');
+        const whyBox = document.getElementById('m2-card-why');
+
+        if (chosenType === card.safe) {
+          this.sound.playSuccess();
+          this.m2Score++;
+          feedbackEl.className = 'mt-3 text-xs font-bold text-emerald-800 bg-emerald-50 p-2 rounded-xl border border-emerald-200';
+          feedbackEl.textContent = `🎉 ${card.feedback}`;
+        } else {
+          this.sound.playFail();
+          feedbackEl.className = 'mt-3 text-xs font-bold text-rose-800 bg-rose-50 p-2 rounded-xl border border-rose-200';
+          feedbackEl.textContent = `💡 Pas op: ${card.feedback}`;
+        }
+
+        if (whyBox) {
+          whyBox.classList.remove('hidden');
+          whyBox.innerHTML = `<strong>💡 Woordje uitleg:</strong> ${card.why}`;
+        }
+
+        document.getElementById('m2-score-counter').textContent = `Score: ${this.m2Score} / ${this.m2Cards.length}`;
+
+        setTimeout(() => {
+          this.m2Index++;
+          if (this.m2Index < this.m2Cards.length) {
+            this.renderM2Card();
+          } else {
+            if (this.m2Score >= 7) {
+              this.completeMission(2);
+            } else {
+              this.showCustomModal(
+                "Goed geprobeerd!",
+                `Je behaalde ${this.m2Score}/${this.m2Cards.length} punten. Om je Privacy-ster te winnen heb je minstens 7 punten nodig. Laten we het nog eens oefenen!`,
+                "🕵️"
+              );
+              this.startMission2();
+            }
+          }
+        }, 2500);
+      },
+
+      /* MISSIE 2: PRIVACY SPEURNEUS (10 DILEMMA'S) */
+      startMission2() {
+        this.m2Index = 0;
+        this.m2Score = 0;
+        this.showScreen('mission-2');
+        this.renderM2Card();
+      },
+
+      renderM2Card() {
+        const card = this.m2Cards[this.m2Index];
+        document.getElementById('m2-card-counter').textContent = `Kaart ${this.m2Index + 1} van ${this.m2Cards.length}`;
+        document.getElementById('m2-card-icon').textContent = card.icon;
+        document.getElementById('m2-card-title').textContent = card.title;
+        document.getElementById('m2-card-desc').textContent = card.desc;
+        document.getElementById('m2-card-feedback').textContent = '';
+        document.getElementById('m2-score-counter').textContent = `Score: ${this.m2Score} / ${this.m2Cards.length}`;
+      },
+
+      answerPrivacyCard(chosenType) {
+        const card = this.m2Cards[this.m2Index];
+        const feedbackEl = document.getElementById('m2-card-feedback');
+
+        if (chosenType === card.safe) {
+          this.sound.playSuccess();
+          this.m2Score++;
+          feedbackEl.className = 'mt-3 text-xs font-bold text-emerald-800 bg-emerald-50 p-2 rounded-xl border border-emerald-200';
+          feedbackEl.textContent = `🎉 ${card.feedback}`;
+        } else {
+          this.sound.playFail();
+          feedbackEl.className = 'mt-3 text-xs font-bold text-rose-800 bg-rose-50 p-2 rounded-xl border border-rose-200';
+          feedbackEl.textContent = `💡 Pas op: ${card.feedback}`;
+        }
+
+        document.getElementById('m2-score-counter').textContent = `Score: ${this.m2Score} / ${this.m2Cards.length}`;
+
+        setTimeout(() => {
+          this.m2Index++;
+          if (this.m2Index < this.m2Cards.length) {
+            this.renderM2Card();
+          } else {
+            if (this.m2Score >= 7) {
+              this.completeMission(2);
+            } else {
+              this.showCustomModal(
+                "Goed geprobeerd!",
+                `Je behaalde ${this.m2Score}/${this.m2Cards.length} punten. Om je Privacy-ster te winnen heb je minstens 7 punten nodig. Laten we het nog eens oefenen!`,
+                "🕵️"
+              );
+              this.startMission2();
+            }
+          }
+        }, 1500);
+      },
+
+      /* MISSIE 3: CYBERHELD CHAT */
+      startMission3() {
+        this.m3Index = 0;
+        this.showScreen('mission-3');
+        this.renderM3Scenario();
+      },
+
+      renderM3Scenario() {
+        const scenario = this.m3Scenarios[this.m3Index];
+        document.getElementById('m3-step-indicator').textContent = `Situatie ${this.m3Index + 1} van ${this.m3Scenarios.length}`;
+        document.getElementById('m3-scenario-title').textContent = scenario.title;
+        document.getElementById('m3-scenario-prompt').textContent = scenario.prompt;
+
+        const chatBox = document.getElementById('chat-messages');
+        chatBox.innerHTML = '';
+
+        scenario.messages.forEach(msg => {
+          const bubble = document.createElement('div');
+          bubble.className = 'max-w-[85%] rounded-2xl p-2.5 bg-white text-slate-800 shadow-sm border border-slate-200';
+          bubble.innerHTML = `<span class="block text-[10px] font-black text-indigo-600 mb-0.5">${msg.sender}</span><span>${msg.text}</span>`;
+          chatBox.appendChild(bubble);
+        });
+
+        const choicesContainer = document.getElementById('m3-choices-container');
+        choicesContainer.innerHTML = '';
+        const feedbackBox = document.getElementById('m3-feedback-box');
+        feedbackBox.classList.add('hidden');
+
+        scenario.choices.forEach(choice => {
+          const btn = document.createElement('button');
+          btn.className = 'w-full text-left p-2.5 rounded-xl bg-white border-2 border-amber-200 hover:border-amber-400 hover:bg-amber-50 text-xs font-bold text-slate-800 transition shadow-sm';
+          btn.textContent = choice.text;
+          btn.onclick = () => this.handleM3Choice(choice);
+          choicesContainer.appendChild(btn);
+        });
+      },
+
+      handleM3Choice(choice) {
+        const chatBox = document.getElementById('chat-messages');
+        const myBubble = document.createElement('div');
+        myBubble.className = 'max-w-[85%] rounded-2xl p-2.5 bg-indigo-600 text-white shadow-sm ml-auto text-right';
+        myBubble.innerHTML = `<span class="block text-[10px] font-bold text-indigo-200 mb-0.5">Jij (${this.player.name})</span><span>${choice.reply}</span>`;
+        chatBox.appendChild(myBubble);
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+        const feedbackBox = document.getElementById('m3-feedback-box');
+        feedbackBox.classList.remove('hidden');
+
+        if (choice.correct) {
+          this.sound.playSuccess();
+          feedbackBox.className = 'mt-3 p-3 rounded-xl bg-emerald-100 text-emerald-950 border border-emerald-300 text-xs font-medium space-y-1';
+          feedbackBox.innerHTML = `
+            <div class="font-black text-emerald-900">👏 ${choice.feedback}</div>
+            <div class="text-[11px] leading-relaxed pt-1 border-t border-emerald-200 text-emerald-900 font-semibold">
+              <span class="font-black">💡 Woordje uitleg:</span> ${choice.why}
+            </div>
+          `;
+
+          setTimeout(() => {
+            this.m3Index++;
+            if (this.m3Index < this.m3Scenarios.length) {
+              this.renderM3Scenario();
+            } else {
+              this.completeMission(3);
+            }
+          }, 3200);
+        } else {
+          this.sound.playFail();
+          feedbackBox.className = 'mt-3 p-3 rounded-xl bg-rose-100 text-rose-950 border border-rose-300 text-xs font-medium space-y-1';
+          feedbackBox.innerHTML = `
+            <div class="font-black text-rose-900">🤔 ${choice.feedback}</div>
+            <div class="text-[11px] leading-relaxed pt-1 border-t border-rose-200 text-rose-900 font-semibold">
+              <span class="font-black">💡 Woordje uitleg:</span> ${choice.why}
+            </div>
+          `;
+        }
+      },
+
+      /* MISSIE 4: RECLAME DETECTIVE */
+      startMission4() {
+        this.m4Index = 0;
+        this.m4Score = 0;
+        this.showScreen('mission-4');
+        this.renderM4Case();
+      },
+
+      renderM4Case() {
+        const item = this.m4Cases[this.m4Index];
+        document.getElementById('m4-case-number').textContent = `Onderzoek ${this.m4Index + 1} van ${this.m4Cases.length}`;
+        document.getElementById('m4-score-display').textContent = this.m4Score;
+
+        const postBox = document.getElementById('m4-mock-post');
+        postBox.innerHTML = `
+          <div class="flex items-center space-x-2.5 mb-2.5">
+            <div class="w-9 h-9 rounded-full bg-purple-200 flex items-center justify-center text-lg">🎬</div>
+            <div>
+              <h5 class="font-black text-slate-800 text-xs leading-tight">${item.channel}</h5>
+              <span class="text-[10px] text-slate-500 font-bold">${item.creator}</span>
+            </div>
+            ${item.hasTag ? `<span class="ml-auto bg-purple-100 text-purple-700 text-[9px] font-black px-2 py-0.5 rounded border border-purple-300">${item.tagText}</span>` : ''}
+          </div>
+          <div class="bg-purple-50/50 p-3 rounded-xl text-slate-700 text-xs font-semibold mb-2 border border-purple-100">
+            "${item.content}"
+          </div>
+        `;
+
+        const feedback = document.getElementById('m4-case-feedback');
+        feedback.classList.add('hidden');
+        document.getElementById('m4-next-btn').classList.add('hidden');
+      },
+
+      answerAdDetective(guessedAd) {
+        const item = this.m4Cases[this.m4Index];
+        const feedback = document.getElementById('m4-case-feedback');
+        feedback.classList.remove('hidden');
+
+        if (guessedAd === item.isAd) {
+          this.sound.playSuccess();
+          this.m4Score++;
+          feedback.className = 'mt-3 p-3 rounded-xl text-xs font-semibold bg-emerald-100 text-emerald-950 border border-emerald-300 text-left';
+          feedback.innerHTML = `
+            <div class="font-black text-emerald-900 mb-1">🎯 Goed gezien!</div>
+            <div><span class="font-black">💡 Woordje uitleg:</span> ${item.why}</div>
+          `;
+        } else {
+          this.sound.playFail();
+          feedback.className = 'mt-3 p-3 rounded-xl text-xs font-semibold bg-amber-100 text-amber-950 border border-amber-300 text-left';
+          feedback.innerHTML = `
+            <div class="font-black text-amber-900 mb-1">🧐 Pas op, even speuren:</div>
+            <div><span class="font-black">💡 Woordje uitleg:</span> ${item.why}</div>
+          `;
+        }
+
+        document.getElementById('m4-score-display').textContent = this.m4Score;
+        const nextBtn = document.getElementById('m4-next-btn');
+        nextBtn.classList.remove('hidden');
+        if (this.m4Index === this.m4Cases.length - 1) {
+          nextBtn.textContent = '🌟 Afronden & Ster Ontvangen';
+        } else {
+          nextBtn.textContent = 'Volgende Case ➔';
+        }
+      },
+
+      nextAdCase() {
+        this.m4Index++;
+        if (this.m4Index < this.m4Cases.length) {
+          this.renderM4Case();
+        } else {
+          this.completeMission(4);
+        }
+      },
+
+      /* MISSIE 5: SCHERMTIJD BALANS */
+      startMission5() {
+        this.showScreen('mission-5');
+        this.renderM5Activities();
+        this.calculateBalance();
+      },
+
+      renderM5Activities() {
+        const container = document.getElementById('balance-activities-grid');
+        container.innerHTML = '';
+
+        this.m5Activities.forEach(act => {
+          const btn = document.createElement('button');
+          const isSelected = act.active;
+          btn.className = `p-2 rounded-xl border-2 text-left font-black text-xs transition flex items-center space-x-2 ${
+            isSelected
+              ? (act.type === 'online' ? 'bg-sky-100 border-sky-400 text-sky-950 shadow-sm' : 'bg-emerald-100 border-emerald-500 text-emerald-950 shadow-sm')
+              : 'bg-white border-slate-200 text-slate-500 hover:bg-slate-50'
+          }`;
+          btn.innerHTML = `
+            <span class="text-xl">${act.icon}</span>
+            <div class="leading-tight">
+              <span>${act.name}</span>
+              <span class="block text-[9px] font-bold ${act.type === 'online' ? 'text-sky-600' : 'text-emerald-600'}">
+                ${act.type === 'online' ? '📱 Scherm' : '🌳 Echte wereld'}
+              </span>
+            </div>
+          `;
+          btn.onclick = () => {
+            act.active = !act.active;
+            this.sound.playPop();
+            this.renderM5Activities();
+            this.calculateBalance();
+          };
+          container.appendChild(btn);
+        });
+      },
+
+      calculateBalance() {
+        const activeOnline = this.m5Activities.filter(a => a.active && a.type === 'online').length;
+        const activeOffline = this.m5Activities.filter(a => a.active && a.type === 'offline').length;
+
+        document.getElementById('count-online-hours').textContent = `${activeOnline} activiteit(en)`;
+        document.getElementById('count-offline-hours').textContent = `${activeOffline} activiteit(en)`;
+
+        const screenScale = document.getElementById('scale-screen-weight');
+        const offlineScale = document.getElementById('scale-offline-weight');
+        const banner = document.getElementById('balance-status-banner');
+
+        if (activeOnline > activeOffline + 1) {
+          screenScale.style.transform = 'translateY(12px) scale(1.1)';
+          offlineScale.style.transform = 'translateY(-12px) scale(0.9)';
+          banner.className = 'text-center py-1.5 px-3 rounded-xl font-black text-xs mb-3 bg-rose-100 text-rose-800 border border-rose-300';
+          banner.textContent = '⚠️ Pas op: te veel schermtijd! Je ogen worden moe en je hebt te weinig bewogen.';
+        } else if (activeOffline > activeOnline + 2) {
+          screenScale.style.transform = 'translateY(-10px) scale(0.9)';
+          offlineScale.style.transform = 'translateY(10px) scale(1.1)';
+          banner.className = 'text-center py-1.5 px-3 rounded-xl font-black text-xs mb-3 bg-emerald-100 text-emerald-800 border border-emerald-300';
+          banner.textContent = '🌳 Heel gezond en actief! Er mag gerust nog een kort spelletje bij.';
+        } else {
+          screenScale.style.transform = 'translateY(0) scale(1)';
+          offlineScale.style.transform = 'translateY(0) scale(1)';
+          banner.className = 'text-center py-1.5 px-3 rounded-xl font-black text-xs mb-3 bg-emerald-100 text-emerald-800 border border-emerald-300';
+          banner.textContent = '⚖️ Schitterend! Een gezonde mix tussen scherm, beweging en slaap.';
+        }
+      },
+
+      checkBalanceGoal() {
+        const activeOnline = this.m5Activities.filter(a => a.active && a.type === 'online').length;
+        const activeOffline = this.m5Activities.filter(a => a.active && a.type === 'offline').length;
+
+        if (activeOffline >= 3 && activeOnline <= 2 && activeOnline >= 1) {
+          this.sound.playSuccess();
+          this.completeMission(5);
+        } else if (activeOnline > 2) {
+          this.sound.playFail();
+          this.showCustomModal("Te veel schermtijd!", "Er staan meer dan 2 schermactiviteiten aan. Zet minstens één schermactiviteit uit en kies meer buitenactiviteiten of slaap!", "📱");
+        } else if (activeOffline < 3) {
+          this.sound.playFail();
+          this.showCustomModal("Meer echte wereld nodig!", "Kies minstens 3 offline activiteiten (zoals buiten spelen, eten met familie of slapen) om Maya's lichaam fit te houden!", "⚽");
+        }
+      },
+
+      /* MISSIE 6: COOKIE & POP-UP TRAPS */
+      startMission6() {
+        this.m6Index = 0;
+        this.m6Score = 0;
+        this.showScreen('mission-6');
+        this.renderM6Stage();
+      },
+
+      renderM6Stage() {
+        const stage = this.m6Stages[this.m6Index];
+        document.getElementById('m6-stage-counter').textContent = `Uitdaging ${this.m6Index + 1} van ${this.m6Stages.length}`;
+        document.getElementById('m6-score-counter').textContent = `Veilige keuzes: ${this.m6Score}`;
+
+        const box = document.getElementById('m6-popup-box');
+        box.innerHTML = `
+          <div class="text-3xl mb-1">🍪</div>
+          <h4 class="font-black text-slate-800 text-sm mb-1">${stage.title}</h4>
+          <p class="text-xs text-slate-600 mb-3">${stage.desc}</p>
+          <div class="space-y-2" id="m6-stage-buttons"></div>
+        `;
+
+        const btnContainer = document.getElementById('m6-stage-buttons');
+        stage.buttons.forEach(btnData => {
+          const btn = document.createElement('button');
+          btn.className = `w-full py-2.5 px-3 rounded-xl font-black text-xs transition border-2 ${
+            btnData.safe
+              ? 'bg-slate-50 border-slate-300 hover:border-emerald-500 hover:bg-emerald-50 text-slate-700'
+              : 'bg-rose-50 border-rose-200 hover:border-rose-400 text-rose-800'
+          }`;
+          btn.textContent = btnData.text;
+          btn.onclick = () => this.handleM6Choice(btnData);
+          btnContainer.appendChild(btn);
+        });
+
+        document.getElementById('m6-feedback').textContent = '';
+      },
+
+      handleM6Choice(btnData) {
+        const fb = document.getElementById('m6-feedback');
+        if (btnData.safe) {
+          this.sound.playSuccess();
+          this.m6Score++;
+          fb.className = 'mt-3 text-xs font-bold text-emerald-800 bg-emerald-100 p-2 rounded-xl';
+          fb.textContent = `🎯 ${btnData.fb}`;
+          setTimeout(() => {
+            this.m6Index++;
+            if (this.m6Index < this.m6Stages.length) {
+              this.renderM6Stage();
+            } else {
+              this.completeMission(6);
+            }
+          }, 1600);
+        } else {
+          this.sound.playFail();
+          fb.className = 'mt-3 text-xs font-bold text-rose-800 bg-rose-100 p-2 rounded-xl';
+          fb.textContent = `⚠️ ${btnData.fb} Probeer de andere knop!`;
+        }
+      },
+
+      /* MISSIE 7: ZOEKROBOT EN FACTCHECK */
+      startMission7() {
+        this.m7Index = 0;
+        this.m7Score = 0;
+        this.showScreen('mission-7');
+        this.renderM7Stage();
+      },
+
+      renderM7Stage() {
+        const stage = this.m7Stages[this.m7Index];
+        document.getElementById('m7-question-count').textContent = `Onderzoek ${this.m7Index + 1} van ${this.m7Stages.length}`;
+        document.getElementById('m7-points-count').textContent = `Score: ${this.m7Score}`;
+        document.getElementById('m7-task-desc').textContent = stage.task;
+
+        const container = document.getElementById('m7-options-list');
+        container.innerHTML = '';
+        document.getElementById('m7-feedback').textContent = '';
+
+        stage.options.forEach(opt => {
+          const btn = document.createElement('button');
+          btn.className = 'w-full text-left p-2.5 rounded-xl border-2 border-teal-200 hover:border-teal-400 hover:bg-teal-50 text-xs font-bold text-slate-800 transition shadow-sm';
+          btn.textContent = opt.text;
+          btn.onclick = () => {
+            const fb = document.getElementById('m7-feedback');
+            if (opt.correct) {
+              this.sound.playSuccess();
+              this.m7Score++;
+              fb.className = 'text-xs font-bold text-emerald-800 bg-emerald-100 p-2 rounded-xl';
+              fb.textContent = `✅ ${opt.fb}`;
+              setTimeout(() => {
+                this.m7Index++;
+                if (this.m7Index < this.m7Stages.length) {
+                  this.renderM7Stage();
+                } else {
+                  this.completeMission(7);
+                }
+              }, 1600);
+            } else {
+              this.sound.playFail();
+              fb.className = 'text-xs font-bold text-rose-800 bg-rose-100 p-2 rounded-xl';
+              fb.textContent = `🧐 ${opt.fb}`;
+            }
+          };
+          container.appendChild(btn);
+        });
+      },
+
+      /* MISSIE 8: BOSS FINALE MASTER QUIZ */
+      startMission8() {
+        this.m8Index = 0;
+        this.bossHP = 100;
+        this.showScreen('mission-8');
+        this.renderM8Question();
+      },
+
+      renderM8Question() {
+        const item = this.m8Questions[this.m8Index];
+        document.getElementById('m8-question-index').textContent = `Boss Vraag ${this.m8Index + 1} van ${this.m8Questions.length}`;
+        document.getElementById('m8-question-text').textContent = item.q;
+
+        const hpBar = document.getElementById('boss-hp-bar');
+        const hpLabel = document.getElementById('boss-hp-label');
+        hpBar.style.width = `${this.bossHP}%`;
+        hpLabel.textContent = `Trol Kracht: ${this.bossHP}%`;
+
+        const box = document.getElementById('m8-answers-box');
+        box.innerHTML = '';
+        document.getElementById('m8-feedback').textContent = '';
+
+        item.answers.forEach(ans => {
+          const btn = document.createElement('button');
+          btn.className = 'w-full text-left p-2.5 rounded-xl border-2 border-indigo-200 hover:border-indigo-400 hover:bg-indigo-50 text-xs font-bold text-slate-800 transition shadow-sm';
+          btn.textContent = ans.t;
+          btn.onclick = () => {
+            const fb = document.getElementById('m8-feedback');
+            if (ans.c) {
+              this.sound.playSuccess();
+              this.bossHP = Math.max(0, this.bossHP - 20);
+              hpBar.style.width = `${this.bossHP}%`;
+              hpLabel.textContent = `Trol Kracht: ${this.bossHP}%`;
+              fb.className = 'mt-3 text-xs font-semibold text-emerald-950 bg-emerald-100 p-3 rounded-xl border border-emerald-300 text-left';
+              fb.innerHTML = `
+                <div class="font-black text-emerald-900 mb-1">💥 RAAK! Dat is het juiste antwoord!</div>
+                <div class="text-[11px] leading-relaxed"><span class="font-black">💡 Woordje uitleg:</span> ${item.whyCorrect}</div>
+              `;
+
+              setTimeout(() => {
+                this.m8Index++;
+                if (this.m8Index < this.m8Questions.length) {
+                  this.renderM8Question();
+                } else {
+                  document.getElementById('boss-avatar').textContent = '👻';
+                  this.completeMission(8);
+                }
+              }, 2500);
+            } else {
+              this.sound.playFail();
+              fb.className = 'mt-3 text-xs font-bold text-rose-800 bg-rose-100 p-2 rounded-xl border border-rose-300';
+              fb.textContent = '🛡️ De Trol weerstaat je aanval! Denk logisch na en kies opnieuw!';
+            }
+          };
+          box.appendChild(btn);
+        });
+      }
+    };
+
+    window.onload = function() {
+      app.init();
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+{
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**",
+      "README.md",
+      "package*.json"
+    ],
+    "cleanUrls": true,
+    "trailingSlash": false,
+    "redirects": [
+      {
+        "source": "/de_schaal_van_m_1e_graad_1e_2e_leerjaar.html",
+        "destination": "/1e-graad",
+        "type": 301
+      },
+      {
+        "source": "/mega_mediawijs_avontuur_dsvm_2e_graad.html",
+        "destination": "/2e-graad",
+        "type": 301
+      },
+      {
+        "source": "/de_schaal_van_m_3e_graad_5e_6e_leerjaar.html",
+        "destination": "/3e-graad",
+        "type": 301
+      },
+      {
+        "source": "/graad1",
+        "destination": "/1e-graad",
+        "type": 301
+      },
+      {
+        "source": "/graad2",
+        "destination": "/2e-graad",
+        "type": 301
+      },
+      {
+        "source": "/graad3",
+        "destination": "/3e-graad",
+        "type": 301
+      }
+    ],
+    "headers": [
+      {
+        "source": "**/*.@(jpg|jpeg|gif|png|svg|webp|ico|woff|woff2)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "max-age=7200"
+          }
+        ]
+      },
+      {
+        "source": "**/*.@(html|json)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "max-age=600, must-revalidate"
+          }
+        ]
+      }
+    ]
+  }
+}

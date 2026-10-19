@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="nl" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>De Schaal van M • Interactief Mediawijs Leerplatform voor Kinderen</title>
+  <meta name="description" content="Interactieve mediawijze spellen, missies en oefeningen voor kinderen van de 1e, 2e en 3e graad basisonderwijs.">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <!-- Google Fonts: Fredoka & Quicksand -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Quicksand:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800;900&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            fredoka: ['Fredoka', 'cursive', 'sans-serif'],
+            quicksand: ['Quicksand', 'sans-serif'],
+            jakarta: ['"Plus Jakarta Sans"', 'sans-serif']
+          },
+          colors: {
+            dsvm: {
+              yellow: '#FFDE59',
+              orange: '#FF914D',
+              blue: '#00B4D8',
+              navy: '#03045E',
+              green: '#70E000',
+              purple: '#7209B7',
+              pink: '#FF5480',
+              cyan: '#06D6A0'
+            }
+          },
+          boxShadow: {
+            'card-pop': '0 12px 0 0 rgba(0, 0, 0, 0.08)',
+            'btn-3d': '0 5px 0 0 rgba(0, 0, 0, 0.2)'
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Quicksand', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    h1, h2, h3, h4, .font-heading {
+      font-family: 'Fredoka', cursive, sans-serif;
+    }
+    .btn-3d {
+      box-shadow: 0 5px 0 0 rgba(0,0,0,0.18);
+      transition: all 0.12s ease;
+    }
+    .btn-3d:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 0 rgba(0,0,0,0.18);
+    }
+    .card-zoom {
+      transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .card-zoom:hover {
+      transform: translateY(-8px) scale(1.015);
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(3deg); }
+    }
+    .floating-icon {
+      animation: floatSlow 4s ease-in-out infinite;
+    }
+    .floating-delay {
+      animation: floatSlow 5s ease-in-out infinite 1.5s;
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-b from-amber-50 via-sky-50 to-indigo-50 text-slate-800 min-h-screen flex flex-col justify-between selection:bg-yellow-300 selection:text-slate-900">
+
+  <!-- Navigatiebalk -->
+  <header class="bg-white/90 backdrop-blur-md border-b-4 border-yellow-400 sticky top-0 z-50 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
+      
+      <!-- Brand Logo -->
+      <a href="index.html" class="flex items-center space-x-3 group">
+        <div class="w-12 h-12 bg-gradient-to-tr from-yellow-400 via-orange-400 to-amber-500 rounded-2xl flex items-center justify-center text-2xl shadow-inner border-2 border-yellow-500 transform group-hover:rotate-6 transition">
+          🐱
+        </div>
+        <div>
+          <div class="flex items-center space-x-2">
+            <span class="text-[10px] font-black uppercase tracking-wider bg-yellow-300 text-yellow-950 px-2 py-0.5 rounded-full">Interactief Portaal</span>
+            <span class="text-xs text-sky-600 font-bold hidden sm:inline">Basisonderwijs</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 font-heading">De Schaal van M</h1>
+        </div>
+      </a>
+
+      <!-- Quick Nav Buttons & Controls -->
+      <div class="flex items-center space-x-2 sm:space-x-4">
+        <!-- Quick links -->
+        <a href="#kies-graad" class="hidden md:inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl font-bold text-xs text-slate-700 hover:text-sky-600 hover:bg-slate-100 transition">
+          <span>🎮</span>
+          <span>Spellen & Graden</span>
+        </a>
+        <a href="#leerjaar-hulp" class="hidden md:inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl font-bold text-xs text-slate-700 hover:text-sky-600 hover:bg-slate-100 transition">
+          <span>🧭</span>
+          <span>Welk leerjaar?</span>
+        </a>
+        <a href="#leerkrachten" class="hidden lg:inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl font-bold text-xs text-purple-700 bg-purple-50 hover:bg-purple-100 border border-purple-200 transition">
+          <span>👩‍🏫</span>
+          <span>Voor Leerkrachten</span>
+        </a>
+
+        <!-- Sound FX Button -->
+        <button id="sound-btn" onclick="portal.toggleSound()" class="p-2 bg-slate-100 hover:bg-slate-200 border-2 border-slate-300 text-slate-700 rounded-2xl text-sm transition" title="Geluidseffecten aan/uit">
+          🔊
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="relative overflow-hidden pt-8 pb-12 sm:pt-14 sm:pb-16 px-4 sm:px-6">
+    <!-- Decoratieve speelse achtergrondelementen -->
+    <div class="absolute top-10 left-8 text-5xl opacity-30 select-none pointer-events-none floating-icon">🐱</div>
+    <div class="absolute top-20 right-12 text-6xl opacity-30 select-none pointer-events-none floating-delay">🚀</div>
+    <div class="absolute bottom-6 left-1/4 text-4xl opacity-25 select-none pointer-events-none floating-icon">⚡</div>
+    <div class="absolute bottom-10 right-1/4 text-5xl opacity-25 select-none pointer-events-none floating-delay">⭐</div>
+
+    <div class="max-w-5xl mx-auto text-center relative z-10">
+      
+      <!-- Top Pill -->
+      <div class="inline-flex items-center space-x-2 bg-white/90 border-2 border-yellow-400 shadow-sm px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold text-slate-800 mb-5 transform -rotate-1">
+        <span class="text-base">✨</span>
+        <span>Word een echte Mediawijs Kampioen!</span>
+        <span class="bg-yellow-400 text-slate-900 px-2 py-0.5 rounded-md text-[11px] font-black uppercase">1e • 2e • 3e Graad</span>
+      </div>
+
+      <!-- Hoofdtitel -->
+      <h2 class="text-3xl sm:text-5xl md:text-6xl font-black text-slate-900 tracking-tight leading-tight mb-4 font-heading">
+        Mega Mediawijs Avontuur met <br class="hidden sm:inline">
+        <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-500 via-orange-500 to-sky-600">De Schaal van M</span>
+      </h2>
+
+      <!-- Ondertitel -->
+      <p class="text-base sm:text-xl text-slate-600 font-semibold max-w-3xl mx-auto leading-relaxed mb-8">
+        Interactieve speurmissies, minigames, kluiskrakers en quizzen voor ieder leerjaar in het basisonderwijs. 
+        Leer veilig en slim omgaan met beeldschermen, reclame, nepnieuws, cyberpesten, privacy en AI!
+      </p>
+
+      <!-- Snelle Knoppen -->
+      <div class="flex flex-wrap justify-center gap-3 sm:gap-4 mb-10">
+        <a href="#kies-graad" onclick="portal.playSound('click')" class="btn-3d px-6 py-3.5 bg-yellow-400 hover:bg-yellow-500 border-2 border-yellow-500 text-slate-950 font-black rounded-2xl text-base sm:text-lg flex items-center space-x-2 shadow-md">
+          <span>🎮 Kies Jouw Graad</span>
+          <span>➔</span>
+        </a>
+        <a href="#leerjaar-hulp" onclick="portal.playSound('pop')" class="btn-3d px-6 py-3.5 bg-white hover:bg-sky-50 border-2 border-sky-300 text-sky-800 font-bold rounded-2xl text-base sm:text-lg flex items-center space-x-2 shadow-md">
+          <span>🧭 Welk Leerjaar past?</span>
+        </a>
+      </div>
+
+      <!-- Quick Highlights Bar -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 max-w-4xl mx-auto">
+        <div class="bg-white/80 border-2 border-amber-200 rounded-2xl p-3 shadow-sm flex items-center space-x-2 text-left">
+          <div class="text-2xl sm:text-3xl">🐱</div>
+          <div>
+            <div class="text-[11px] font-bold text-amber-700 uppercase">1e Graad</div>
+            <div class="text-xs font-black text-slate-800">Met Voorleesstem</div>
+          </div>
+        </div>
+
+        <div class="bg-white/80 border-2 border-sky-200 rounded-2xl p-3 shadow-sm flex items-center space-x-2 text-left">
+          <div class="text-2xl sm:text-3xl">🚀</div>
+          <div>
+            <div class="text-[11px] font-bold text-sky-700 uppercase">2e Graad</div>
+            <div class="text-xs font-black text-slate-800">Versla de Trol</div>
+          </div>
+        </div>
+
+        <div class="bg-white/80 border-2 border-indigo-200 rounded-2xl p-3 shadow-sm flex items-center space-x-2 text-left">
+          <div class="text-2xl sm:text-3xl">⚡</div>
+          <div>
+            <div class="text-[11px] font-bold text-indigo-700 uppercase">3e Graad</div>
+            <div class="text-xs font-black text-slate-800">AI & Deepfakes</div>
+          </div>
+        </div>
+
+        <div class="bg-white/80 border-2 border-emerald-200 rounded-2xl p-3 shadow-sm flex items-center space-x-2 text-left">
+          <div class="text-2xl sm:text-3xl">🏆</div>
+          <div>
+            <div class="text-[11px] font-bold text-emerald-700 uppercase">Diploma</div>
+            <div class="text-xs font-black text-slate-800">Printklaar & Geverifieerd</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- KIES JE GRAAD SECTIE -->
+  <section id="kies-graad" class="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-16">
+    
+    <div class="text-center mb-10">
+      <div class="inline-block bg-yellow-200 text-yellow-900 font-extrabold text-xs uppercase px-3 py-1 rounded-full mb-2">
+        🎯 3 Gescheiden Spelniveaus
+      </div>
+      <h3 class="text-2xl sm:text-4xl font-black text-slate-900 font-heading">
+        Kies de Graad van jouw Klas
+      </h3>
+      <p class="text-slate-600 font-medium text-sm sm:text-base max-w-2xl mx-auto mt-2">
+        Elke graad heeft een eigen op maat gemaakte interactieve speelwereld met aangepaste teksten, moeilijkheidsgraad en lesdoelen.
+      </p>
+    </div>
+
+    <!-- 3 Grote Spelkaarten -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8 items-stretch">
+      
+      <!-- KAART 1: 1E GRAAD -->
+      <div id="card-graad-1" class="card-zoom bg-gradient-to-b from-amber-50 to-yellow-100 border-4 border-yellow-400 rounded-3xl p-6 sm:p-7 shadow-lg flex flex-col justify-between relative overflow-hidden">
+        
+        <!-- Badge -->
+        <div class="flex items-center justify-between mb-4">
+          <span class="bg-yellow-400 text-yellow-950 font-black text-xs uppercase tracking-wider px-3 py-1 rounded-full border border-yellow-500">
+            1e & 2e Leerjaar
+          </span>
+          <span class="text-xs font-bold text-amber-800 bg-white/70 px-2.5 py-1 rounded-xl">
+            ⏱️ ~30 min • 6-8 jaar
+          </span>
+        </div>
+
+        <div>
+          <!-- Mascotte & Titel -->
+          <div class="flex items-center space-x-3 mb-4">
+            <div class="w-16 h-16 bg-white rounded-2xl flex items-center justify-center text-4xl shadow-md border-2 border-yellow-400 flex-shrink-0 animate-bounce">
+              🐱
+            </div>
+            <div>
+              <div class="text-xs font-bold text-amber-700">Met Mascotte Kritikat</div>
+              <h4 class="text-xl sm:text-2xl font-black text-slate-900 font-heading leading-tight">
+                1e Graad Speuravontuur
+              </h4>
+            </div>
+          </div>
+
+          <p class="text-xs sm:text-sm text-slate-700 font-medium leading-relaxed mb-4">
+            Speciaal gemaakt voor jonge kinderen die nog leren lezen! Met vrolijke voorleesstem, grote knoppen en speelse raadsels over de schermwereld.
+          </p>
+
+          <!-- Thema's Bullet List -->
+          <div class="bg-white/80 rounded-2xl p-3.5 border border-yellow-300 mb-6 space-y-2 text-xs">
+            <div class="font-bold text-amber-900 flex items-center space-x-1.5">
+              <span>🌟</span> <span>7 Vrolijke Speurmissies:</span>
+            </div>
+            <ul class="space-y-1.5 text-slate-700 font-semibold pl-1">
+              <li class="flex items-center space-x-2">
+                <span>⏰</span> <span>Beeldschermtijd & buitenspelen</span>
+              </li>
+              <li class="flex items-center space-x-2">
+                <span>🎨</span> <span>Echt of getekend (animatie vs werkelijkheid)</span>
+              </li>
+              <li class="flex items-center space-x-2">
+                <span>📸</span> <span>Foto's & geheimen (wat mag online?)</span>
+              </li>
+              <li class="flex items-center space-x-2">
+                <span>❤️</span> <span>Aardig zijn & duimpjes omhoog</span>
+              </li>
+              <li class="flex items-center space-x-2">
+                <span>🎈</span> <span>Reclame ontdekken (de fopballon!)</span>
+              </li>
+              <li class="flex items-center space-x-2">
+                <span>🎮</span> <span>Spelletjesregels & wachtwoorden</span>
+              </li>
+              <li class="flex items-center space-x-2">
+                <span>🏆</span> <span>De Finale Quiz & Officieel Diploma</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Action Button -->
+        <div>
+          <div class="flex items-center justify-between text-[11px] font-bold text-amber-900 mb-3 px-1">
+            <span>🗣️ Voorleesstem ingebouwd</span>
+            <span>⭐ 7 Gouden Sterren</span>
+          </div>
+          <a href="1e-graad.html" onclick="portal.playSound('start')" class="btn-3d w-full block text-center py-4 bg-yellow-400 hover:bg-yellow-500 border-2 border-yellow-600 text-slate-950 font-black rounded-2xl text-base shadow-md">
+            Start 1e Graad Spel 🐱 ➔
+          </a>
+        </div>
+
+      </div>
+
+      <!-- KAART 2: 2E GRAAD -->
+      <div id="card-graad-2" class="card-zoom bg-gradient-to-b from-sky-50 to-blue-100 border-4 border-sky-400 rounded-3xl p-6 sm:p-7 shadow-lg flex flex-col justify-between relative overflow-hidden">
+        
+        <!-- Badge -->
+        <div class="flex items-center justify-between mb-4">
+          <span class="bg-sky-400 text-sky-950 font-black text-xs uppercase tracking-wider px-3 py-1 rounded-full border border-sky-500">
+            3e & 4e Leerjaar
+          </span>
+          <span class="text-xs font-bold text-sky-900 bg-white/70 px-2.5 py-1 rounded-xl">
+            ⏱️ ~35 min • 8-10 jaar
+          </span>
+        </div>
+
+        <div>
+          <!-- Mascotte & Titel -->
+          <div class="flex items-center space-x-3 mb-4">
+            <div class="w-16 h-16 bg-white rounded-2xl flex items-center justify-center text-4xl shadow-md border-2 border-sky-400 flex-shrink-0 animate-bounce">
+              🚀
+            </div>
+            <div>
+              <div class="text-xs font-bold text-sky-700">Cyberdetective Expeditie</div>
+              <h4 class="text-xl sm:text-2xl font-black text-slate-900 font-heading leading-tight">
+                2e Graad Expeditie
+              </h4>
+            </div>
+          </div>
+
+          <p class="text-xs sm:text-sm text-slate-700 font-medium leading-relaxed mb-4">
+            Voor ontdekkers die volop chatten, gamen en video's kijken! Kraak geheime codes, ontmasker valse accounts en versla de Chat-Trol.
+          </p>
+
+          <!-- Thema's Bullet List -->
+          <div class="bg-white/80 rounded-2xl p-3.5 border border-sky-300 mb-6 space-y-2 text-xs">
+            <div class="font-bold text-sky-950 flex items-center space-x-1.5">
+              <span>🌟</span> <span>8 Spannende Expeditie Levels:</span>
+            </div>
+            <ul class="space-y-1.5 text-slate-700 font-semibold pl-1">
+              <li class="flex items-center space-x-2">
+                <span>👣</span> <span>Digitale voetafdruk & privacy</span>
+              </li>
+              <li class="flex items-center space-x-2">
+                <span>🔍</span> <span>Factcheck Lab: echt vs nepnieuws</span>
+              </li>
+              <li class="flex items-center space-x-2">
+                <span>🔐</span> <span>Wachtwoord kluiskraker (ijzersterk)</span>
+              </li>
+              <li class="flex items-center space-x-2">
+                <span>🛑</span> <span>Stop cyberpesten & groepsapp etiquette</span>
+              </li>
+              <li class="flex items-center space-x-2">
+                <span>📢</span> <span>Reclame radar & gesponsorde content</span>
+              </li>
+              <li class="flex items-center space-x-2">
+                <span>⚖️</span> <span>Schermtijd balans & slaapkwaliteit</span>
+              </li>
+              <li class="flex items-center space-x-2">
+                <span>💬</span> <span>Veilig chatten met onbekenden</span>
+              </li>
+              <li class="flex items-center space-x-2">
+                <span>👹</span> <span>Boss Battle: Versla de Chat-Trol!</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Action Button -->
+        <div>
+          <div class="flex items-center justify-between text-[11px] font-bold text-sky-900 mb-3 px-1">
+            <span>👹 Boss Battle Finale</span>
+            <span>⭐ 8 Expeditie Sterren</span>
+          </div>
+          <a href="2e-graad.html" onclick="portal.playSound('start')" class="btn-3d w-full block text-center py-4 bg-sky-400 hover:bg-sky-500 border-2 border-sky-600 text-slate-950 font-black rounded-2xl text-base shadow-md">
+            Start 2e Graad Spel 🚀 ➔
+          </a>
+        </div>
+
+      </div>
+
+      <!-- KAART 3: 3E GRAAD -->
+      <div id="card-graad-3" class="card-zoom bg-gradient-to-b from-indigo-900 via-slate-900 to-slate-950 border-4 border-indigo-500 rounded-3xl p-6 sm:p-7 shadow-lg flex flex-col justify-between relative overflow-hidden text-slate-100">
+        
+        <!-- Badge -->
+        <div class="flex items-center justify-between mb-4">
+          <span class="bg-indigo-500 text-white font-black text-xs uppercase tracking-wider px-3 py-1 rounded-full border border-indigo-400">
+            5e & 6e Leerjaar
+          </span>
+          <span class="text-xs font-bold text-cyan-300 bg-slate-800/80 px-2.5 py-1 rounded-xl border border-cyan-500/30">
+            ⏱️ ~35 min • 10-12 jaar
+          </span>
+        </div>
+
+        <div>
+          <!-- Mascotte & Titel -->
+          <div class="flex items-center space-x-3 mb-4">
+            <div class="w-16 h-16 bg-gradient-to-tr from-cyan-400 to-indigo-600 rounded-2xl flex items-center justify-center text-4xl shadow-md border-2 border-cyan-400 flex-shrink-0 animate-bounce">
+              ⚡
+            </div>
+            <div>
+              <div class="text-xs font-bold text-cyan-400">Mediawijs Master Challenge</div>
+              <h4 class="text-xl sm:text-2xl font-black text-white font-heading leading-tight">
+                3e Graad Expert
+              </h4>
+            </div>
+          </div>
+
+          <p class="text-xs sm:text-sm text-slate-300 font-medium leading-relaxed mb-4">
+            Voor experts op social media, gaming en internet! Leer hoe AI en algoritmes werken, weer phishing af en ontmasker manipulatieve dark patterns.
+          </p>
+
+          <!-- Thema's Bullet List -->
+          <div class="bg-slate-800/80 rounded-2xl p-3.5 border border-indigo-500/40 mb-6 space-y-2 text-xs">
+            <div class="font-bold text-cyan-300 flex items-center space-x-1.5">
+              <span>🌟</span> <span>8 Expert Master Levels:</span>
+            </div>
+            <ul class="space-y-1.5 text-slate-200 font-semibold pl-1">
+              <li class="flex items-center space-x-2">
+                <span>🤖</span> <span>AI & Deepfake detectie</span>
+              </li>
+              <li class="flex items-center space-x-2">
+                <span>🔄</span> <span>Algoritmes & Filterbubbels ontrafelen</span>
+              </li>
+              <li class="flex items-center space-x-2">
+                <span>🎣</span> <span>Phishing, Malware & 2FA Security</span>
+              </li>
+              <li class="flex items-center space-x-2">
+                <span>🌐</span> <span>Digitale identiteit & online reputatie</span>
+              </li>
+              <li class="flex items-center space-x-2">
+                <span>📰</span> <span>Desinformatie & Bronnenkritiek 2.0</span>
+              </li>
+              <li class="flex items-center space-x-2">
+                <span>🍪</span> <span>Big Data, Cookies & Privacywetten</span>
+              </li>
+              <li class="flex items-center space-x-2">
+                <span>💎</span> <span>Dark Patterns & In-Game aankopen</span>
+              </li>
+              <li class="flex items-center space-x-2">
+                <span>💥</span> <span>Eindbaas: Versla de Data-Titan!</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Action Button -->
+        <div>
+          <div class="flex items-center justify-between text-[11px] font-bold text-indigo-300 mb-3 px-1">
+            <span>🛡️ Cyber Security Master</span>
+            <span>⭐ 8 Expert Medailles</span>
+          </div>
+          <a href="3e-graad.html" onclick="portal.playSound('start')" class="btn-3d w-full block text-center py-4 bg-gradient-to-r from-cyan-400 to-indigo-500 hover:from-cyan-300 hover:to-indigo-400 border-2 border-cyan-300 text-slate-950 font-black rounded-2xl text-base shadow-md">
+            Start 3e Graad Spel ⚡ ➔
+          </a>
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- INTERACTIEVE KLASWIJZER / LEERJAAR HULP -->
+  <section id="leerjaar-hulp" class="max-w-4xl mx-auto px-4 sm:px-6 py-10">
+    <div class="bg-white border-4 border-yellow-300 rounded-3xl p-6 sm:p-8 shadow-md">
+      <div class="text-center mb-6">
+        <span class="text-2xl sm:text-3xl">🧭</span>
+        <h3 class="text-xl sm:text-2xl font-black text-slate-900 font-heading mt-1">
+          Twijfel je welke graad je moet kiezen?
+        </h3>
+        <p class="text-xs sm:text-sm text-slate-600 font-semibold mt-1">
+          Klik op jouw leerjaar en ontdek meteen welk spel perfect bij jou past:
+        </p>
+      </div>
+
+      <!-- Leerjaar Selector Knoppen -->
+      <div class="grid grid-cols-2 sm:grid-cols-6 gap-2.5 sm:gap-3 mb-6">
+        <button onclick="portal.selectYear(1)" class="year-btn p-3 rounded-2xl border-2 border-yellow-300 hover:bg-yellow-100 font-black text-sm text-slate-800 transition text-center" id="btn-year-1">
+          <div class="text-lg">🐱</div>
+          1e Leerjaar
+        </button>
+        <button onclick="portal.selectYear(2)" class="year-btn p-3 rounded-2xl border-2 border-yellow-300 hover:bg-yellow-100 font-black text-sm text-slate-800 transition text-center" id="btn-year-2">
+          <div class="text-lg">🐱</div>
+          2e Leerjaar
+        </button>
+        <button onclick="portal.selectYear(3)" class="year-btn p-3 rounded-2xl border-2 border-sky-300 hover:bg-sky-100 font-black text-sm text-slate-800 transition text-center" id="btn-year-3">
+          <div class="text-lg">🚀</div>
+          3e Leerjaar
+        </button>
+        <button onclick="portal.selectYear(4)" class="year-btn p-3 rounded-2xl border-2 border-sky-300 hover:bg-sky-100 font-black text-sm text-slate-800 transition text-center" id="btn-year-4">
+          <div class="text-lg">🚀</div>
+          4e Leerjaar
+        </button>
+        <button onclick="portal.selectYear(5)" class="year-btn p-3 rounded-2xl border-2 border-indigo-300 hover:bg-indigo-100 font-black text-sm text-slate-800 transition text-center" id="btn-year-5">
+          <div class="text-lg">⚡</div>
+          5e Leerjaar
+        </button>
+        <button onclick="portal.selectYear(6)" class="year-btn p-3 rounded-2xl border-2 border-indigo-300 hover:bg-indigo-100 font-black text-sm text-slate-800 transition text-center" id="btn-year-6">
+          <div class="text-lg">⚡</div>
+          6e Leerjaar
+        </button>
+      </div>
+
+      <!-- Dynamisch Advies Venster -->
+      <div id="year-advice-box" class="p-5 rounded-2xl bg-amber-50 border-2 border-amber-300 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center space-x-3">
+          <div id="year-advice-icon" class="text-3xl">💡</div>
+          <div>
+            <div id="year-advice-title" class="font-black text-sm sm:text-base text-slate-900 font-heading">
+              Kies hierboven een leerjaar
+            </div>
+            <div id="year-advice-desc" class="text-xs text-slate-600 font-medium">
+              We tonen je direct het aanbevolen niveau en de bijhorende doelen!
+            </div>
+          </div>
+        </div>
+        <a id="year-advice-btn" href="#kies-graad" class="btn-3d px-5 py-2.5 bg-yellow-400 hover:bg-yellow-500 font-black text-slate-950 rounded-xl text-xs uppercase tracking-wider flex-shrink-0">
+          Bekijk Graad ➔
+        </a>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- VOOR LEERKRACHTEN & OUDERS SECTIE -->
+  <section id="leerkrachten" class="max-w-6xl mx-auto px-4 sm:px-6 py-12">
+    <div class="bg-gradient-to-br from-purple-50 via-white to-sky-50 border-4 border-purple-300 rounded-3xl p-6 sm:p-10 shadow-lg">
+      
+      <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-8">
+        <div>
+          <div class="inline-flex items-center space-x-1.5 bg-purple-200 text-purple-900 font-black text-xs uppercase px-3 py-1 rounded-full mb-2">
+            <span>👩‍🏫</span> <span>Didactisch Dossier</span>
+          </div>
+          <h3 class="text-2xl sm:text-3xl font-black text-slate-900 font-heading">
+            Informatie voor Leerkrachten & Ouders
+          </h3>
+          <p class="text-xs sm:text-sm text-slate-600 font-medium mt-1">
+            Gebaseerd op de officiële Mediawijs-leerlijnen en Vlaamse & Nederlandse onderwijsdoelen.
+          </p>
+        </div>
+        <button onclick="portal.triggerConfetti()" class="btn-3d px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-xl text-xs flex items-center space-x-1.5 shadow">
+          <span>🎉</span>
+          <span>Feestelijke Confetti</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs sm:text-sm">
+        
+        <!-- Blok 1: Lesorganisatie -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border-2 border-purple-200 shadow-sm">
+          <div class="text-xl mb-2">⏱️ Lesduur & Vorm</div>
+          <h4 class="font-black text-slate-800 text-sm mb-2 font-heading">30 tot 35 minuten per graad</h4>
+          <p class="text-slate-600 leading-relaxed font-medium">
+            Past perfect binnen één regulier lesuur. Kan zowel <strong>klassikaal op het digibord</strong>, in <strong>duo's op de tablet</strong> of <strong>individueel op Chromebooks/laptops</strong> gespeeld worden.
+          </p>
+        </div>
+
+        <!-- Blok 2: Ingebouwde Feedback -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border-2 border-purple-200 shadow-sm">
+          <div class="text-xl mb-2">💡 Positieve Foutcorrectie</div>
+          <h4 class="font-black text-slate-800 text-sm mb-2 font-heading">Leren zonder faalangst</h4>
+          <p class="text-slate-600 leading-relaxed font-medium">
+            Bij foute antwoorden volgt geen 'game over', maar directe kindvriendelijke uitleg van Kritikat of de Speurder, waarna kinderen opnieuw kunnen nadenken en proberen.
+          </p>
+        </div>
+
+        <!-- Blok 3: Diploma & Evaluatie -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border-2 border-purple-200 shadow-sm">
+          <div class="text-xl mb-2">🎓 Printklaar Diploma</div>
+          <h4 class="font-black text-slate-800 text-sm mb-2 font-heading">Gepersonaliseerd certificaat</h4>
+          <p class="text-slate-600 leading-relaxed font-medium">
+            Na het afronden van de missies vult het kind zijn/haar naam in en genereert de applicatie een feestelijk, direct <strong>afdrukbaar diploma</strong> om mee naar huis te nemen.
+          </p>
+        </div>
+
+      </div>
+
+      <!-- Kringgesprek Tips -->
+      <div class="mt-8 bg-purple-100/60 rounded-2xl p-4 sm:p-5 border border-purple-200">
+        <h4 class="font-black text-purple-950 text-sm mb-2 font-heading flex items-center space-x-1.5">
+          <span>🗣️</span> <span>Ideeën voor de nabespreking in de kring:</span>
+        </h4>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-purple-900 font-semibold">
+          <div class="bg-white/80 p-3 rounded-xl border border-purple-200">
+            <strong>1e Graad:</strong> "Wat is het fijnste om te doen als het scherm uitgaat?" en "Wanneer vraag je hulp aan papa of mama?"
+          </div>
+          <div class="bg-white/80 p-3 rounded-xl border border-purple-200">
+            <strong>2e Graad:</strong> "Heb jij ooit iets gezien op internet dat niet waar bleek te zijn? Hoe ontdekte je dat?"
+          </div>
+          <div class="bg-white/80 p-3 rounded-xl border border-purple-200">
+            <strong>3e Graad:</strong> "Hoe weet je of een video door AI gemaakt is of echt is? En waarom zijn games zo ontworpen dat je geld wil uitgeven?"
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-slate-900 text-slate-300 border-t-4 border-yellow-400 py-10 px-4 sm:px-6">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left">
+      
+      <!-- Brand & Copy -->
+      <div class="space-y-1">
+        <div class="flex items-center justify-center md:justify-start space-x-2">
+          <span class="text-2xl">🐱</span>
+          <span class="font-black text-white font-heading text-lg">De Schaal van M</span>
+          <span class="bg-yellow-400 text-slate-950 font-black text-[10px] px-2 py-0.5 rounded-full uppercase">Educatief Platform</span>
+        </div>
+        <p class="text-xs text-slate-400">
+          Interactieve mediawijze spellen voor het Vlaams en Nederlands basisonderwijs.
+        </p>
+      </div>
+
+      <!-- Quick Nav Links -->
+      <div class="flex flex-wrap justify-center gap-4 text-xs font-bold text-slate-300">
+        <a href="1e-graad.html" class="hover:text-yellow-400 transition">1e Graad (1e & 2e leerjaar)</a>
+        <span class="text-slate-600">•</span>
+        <a href="2e-graad.html" class="hover:text-sky-400 transition">2e Graad (3e & 4e leerjaar)</a>
+        <span class="text-slate-600">•</span>
+        <a href="3e-graad.html" class="hover:text-indigo-400 transition">3e Graad (5e & 6e leerjaar)</a>
+      </div>
+
+      <!-- Hosting & Sync Badges -->
+      <div class="flex items-center space-x-2 text-[11px] font-semibold text-slate-400">
+        <span class="bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-700">🔥 Firebase Ready</span>
+        <span class="bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-700">🐙 GitHub Sync</span>
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- Portaal JavaScript & Audio Engine -->
+  <script>
+    const portal = {
+      soundEnabled: true,
+      audioCtx: null,
+
+      init() {
+        this.selectYear(1);
+      },
+
+      initAudio() {
+        if (!this.audioCtx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) {
+            this.audioCtx = new AudioContext();
+          }
+        }
+        if (this.audioCtx && this.audioCtx.state === 'suspended') {
+          this.audioCtx.resume();
+        }
+      },
+
+      toggleSound() {
+        this.soundEnabled = !this.soundEnabled;
+        const btn = document.getElementById('sound-btn');
+        btn.textContent = this.soundEnabled ? '🔊' : '🔇';
+        if (this.soundEnabled) this.playSound('pop');
+      },
+
+      playSound(type) {
+        if (!this.soundEnabled) return;
+        try {
+          this.initAudio();
+          if (!this.audioCtx) return;
+
+          const ctx = this.audioCtx;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+
+          const now = ctx.currentTime;
+
+          if (type === 'click') {
+            osc.frequency.setValueAtTime(440, now);
+            osc.frequency.exponentialRampToValueAtTime(880, now + 0.1);
+            gain.gain.setValueAtTime(0.12, now);
+            gain.gain.linearRampToValueAtTime(0.01, now + 0.1);
+            osc.start(now);
+            osc.stop(now + 0.1);
+          } else if (type === 'pop') {
+            osc.frequency.setValueAtTime(600, now);
+            osc.frequency.exponentialRampToValueAtTime(1200, now + 0.12);
+            gain.gain.setValueAtTime(0.15, now);
+            gain.gain.linearRampToValueAtTime(0.01, now + 0.12);
+            osc.start(now);
+            osc.stop(now + 0.12);
+          } else if (type === 'start') {
+            osc.frequency.setValueAtTime(300, now);
+            osc.frequency.linearRampToValueAtTime(600, now + 0.1);
+            osc.frequency.linearRampToValueAtTime(900, now + 0.2);
+            gain.gain.setValueAtTime(0.2, now);
+            gain.gain.linearRampToValueAtTime(0.01, now + 0.25);
+            osc.start(now);
+            osc.stop(now + 0.25);
+          }
+        } catch (e) {
+          console.warn("Audio niet beschikbaar:", e);
+        }
+      },
+
+      triggerConfetti() {
+        this.playSound('start');
+        if (typeof confetti === 'function') {
+          confetti({
+            particleCount: 80,
+            spread: 70,
+            origin: { y: 0.6 }
+          });
+        }
+      },
+
+      selectYear(year) {
+        this.playSound('click');
+
+        // Reset alle knoppen
+        document.querySelectorAll('.year-btn').forEach(b => {
+          b.classList.remove('bg-yellow-300', 'bg-sky-300', 'bg-indigo-300', 'scale-105', 'shadow-md');
+        });
+
+        const activeBtn = document.getElementById(`btn-year-${year}`);
+        if (activeBtn) {
+          activeBtn.classList.add('scale-105', 'shadow-md');
+          if (year <= 2) activeBtn.classList.add('bg-yellow-300');
+          else if (year <= 4) activeBtn.classList.add('bg-sky-300');
+          else activeBtn.classList.add('bg-indigo-300');
+        }
+
+        const titleEl = document.getElementById('year-advice-title');
+        const descEl = document.getElementById('year-advice-desc');
+        const iconEl = document.getElementById('year-advice-icon');
+        const btnEl = document.getElementById('year-advice-btn');
+
+        if (year === 1 || year === 2) {
+          titleEl.textContent = `Advies voor ${year}e leerjaar: 1e Graad Speuravontuur 🐱`;
+          descEl.textContent = "Perfect afgestemd op jonge kinderen! Inclusief gesproken voorleesstem, grote knoppen en 7 vrolijke missies met Kritikat.";
+          iconEl.textContent = "🐱";
+          btnEl.href = "1e-graad.html";
+          btnEl.textContent = "Start 1e Graad 🐱 ➔";
+          btnEl.className = "btn-3d px-5 py-2.5 bg-yellow-400 hover:bg-yellow-500 font-black text-slate-950 rounded-xl text-xs uppercase tracking-wider flex-shrink-0 shadow";
+        } else if (year === 3 || year === 4) {
+          titleEl.textContent = `Advies voor ${year}e leerjaar: 2e Graad Expeditie 🚀`;
+          descEl.textContent = "Voor ontdekkers die volop chatten en gamen! Leer geheime kluizen kraken, nepnieuws doorprikken en versla de Chat-Trol.";
+          iconEl.textContent = "🚀";
+          btnEl.href = "2e-graad.html";
+          btnEl.textContent = "Start 2e Graad 🚀 ➔";
+          btnEl.className = "btn-3d px-5 py-2.5 bg-sky-400 hover:bg-sky-500 font-black text-slate-950 rounded-xl text-xs uppercase tracking-wider flex-shrink-0 shadow";
+        } else {
+          titleEl.textContent = `Advies voor ${year}e leerjaar: 3e Graad Expert Master ⚡`;
+          descEl.textContent = "Voor digitale experts! Ontdek hoe AI, deepfakes en filterbubbels werken, weer phishing af en versla de Data-Titan.";
+          iconEl.textContent = "⚡";
+          btnEl.href = "3e-graad.html";
+          btnEl.textContent = "Start 3e Graad ⚡ ➔";
+          btnEl.className = "btn-3d px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 font-black text-white rounded-xl text-xs uppercase tracking-wider flex-shrink-0 shadow";
+        }
+      }
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      portal.init();
+    });
+  </script>
+</body>
+</html>
