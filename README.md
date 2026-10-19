@@ -116,3 +116,4 @@ SchaalvanM/
 1. **Digibord of Individueel:** De spellen werken uitstekend als klassikaal spel op het digibord of individueel op tablets/Chromebooks.
 2. **Kringgesprek:** Na elk spel kunnen de vragen uit de leerkrachtenhandleiding in de klas besproken worden.
 3. **Diploma:** Aan het einde kunnen leerlingen hun naam invoeren en direct een diploma afdrukken of opslaan als PDF.
+

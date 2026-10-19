@@ -1127,10 +1127,62 @@
             const clean = text.replace(/[\u{1F600}-\u{1F64F}\u{1F300}-\u{1F5FF}\u{1F680}-\u{1F6FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/gu, '');
             const utter = new SpeechSynthesisUtterance(clean);
             utter.lang = 'nl-BE';
-            utter.rate = 0.95; // Iets rustiger voor jonge kinderen
+            utter.rate = 0.92; // Rustig voor jonge kinderen
             window.speechSynthesis.speak(utter);
           }
         } catch(e) {}
+      },
+
+      // Robuuste functie: spreekt uitleg volledig uit en wacht een rustige pauze vóór de volgende vraag
+      speakExplanation(text, onComplete) {
+        let isDone = false;
+        let timerId = null;
+
+        const advance = () => {
+          if (isDone) return;
+          isDone = true;
+          if (timerId) clearTimeout(timerId);
+          if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+          }
+          onComplete();
+        };
+
+        // Als voorlezen uitstaat of niet ondersteund is in de browser:
+        if (!this.ttsEnabled || !('speechSynthesis' in window)) {
+          timerId = setTimeout(advance, 3500);
+          return advance;
+        }
+
+        try {
+          window.speechSynthesis.cancel();
+          const clean = text.replace(/[\u{1F600}-\u{1F64F}\u{1F300}-\u{1F5FF}\u{1F680}-\u{1F6FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/gu, '');
+          const utter = new SpeechSynthesisUtterance(clean);
+          utter.lang = 'nl-BE';
+          utter.rate = 0.90; // Kindvriendelijk en duidelijk tempo
+
+          // Zodra de stem KLAAR is met uitspreken:
+          utter.onend = () => {
+            // Rustige pauze van 1800ms zodat het kind het rustig kan verwerken
+            timerId = setTimeout(advance, 1800);
+          };
+
+          utter.onerror = () => {
+            timerId = setTimeout(advance, 1800);
+          };
+
+          window.speechSynthesis.speak(utter);
+
+          // Veilige bovengrens berekenen op basis van aantal woorden (voor als de browser onend mist)
+          const words = clean.split(/\s+/).filter(Boolean).length;
+          const maxWait = Math.max(5500, (words * 500) + 3000);
+          timerId = setTimeout(advance, maxWait);
+
+        } catch (e) {
+          timerId = setTimeout(advance, 3500);
+        }
+
+        return advance;
       },
 
       speakCurrent() {
@@ -1367,17 +1419,23 @@
             fb.classList.remove('hidden');
             if (opt.correct) {
               this.sound.playCheer();
+              optBox.querySelectorAll('button').forEach(b => b.disabled = true);
               fb.className = 'mt-4 p-4 rounded-2xl bg-emerald-100 border-2 border-emerald-300 text-emerald-900 text-xs font-bold leading-relaxed';
               fb.innerHTML = `
                 <div class="text-sm font-heading text-emerald-800 mb-1">🎉 Helemaal juist!</div>
                 <div><strong>💡 Kritikat legt uit:</strong> ${opt.why}</div>
+                <div class="mt-3 flex items-center justify-between pt-2 border-t border-emerald-200">
+                  <span class="text-[11px] text-emerald-700 font-semibold flex items-center gap-1"><span>🗣️</span> <span>Kritikat legt uit...</span></span>
+                  <button id="m1-skip-btn" class="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition shadow-sm">Volgende ➔</button>
+                </div>
               `;
-              this.speak(`Helemaal juist! ${opt.why}`);
-              setTimeout(() => {
+              const advance = this.speakExplanation(`Helemaal juist! ${opt.why}`, () => {
                 this.m1Index++;
                 if (this.m1Index < this.m1Questions.length) this.renderM1();
                 else this.completeMission(1);
-              }, 3000);
+              });
+              const skipBtn = document.getElementById('m1-skip-btn');
+              if (skipBtn) skipBtn.onclick = advance;
             } else {
               this.sound.playOeps();
               fb.className = 'mt-4 p-4 rounded-2xl bg-rose-100 border-2 border-rose-300 text-rose-900 text-xs font-bold leading-relaxed';
@@ -1417,20 +1475,28 @@
         const item = this.m2Cards[this.m2Index];
         const fb = document.getElementById('m2-feedback');
         fb.classList.remove('hidden');
+        const btns = document.querySelectorAll('#screen-m2 button.big-btn');
 
         if (guessedSecret === item.isSecret) {
           this.sound.playCheer();
+          btns.forEach(b => b.disabled = true);
           fb.className = 'mt-4 p-4 rounded-2xl bg-emerald-100 border-2 border-emerald-300 text-emerald-900 text-xs font-bold leading-relaxed';
           fb.innerHTML = `
             <div class="text-sm font-heading text-emerald-800 mb-1">🎯 Knap speurwerk!</div>
             <div><strong>💡 Kritikat legt uit:</strong> ${item.why}</div>
+            <div class="mt-3 flex items-center justify-between pt-2 border-t border-emerald-200">
+              <span class="text-[11px] text-emerald-700 font-semibold flex items-center gap-1"><span>🗣️</span> <span>Kritikat legt uit...</span></span>
+              <button id="m2-skip-btn" class="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition shadow-sm">Volgende ➔</button>
+            </div>
           `;
-          this.speak(`Knap speurwerk! ${item.why}`);
-          setTimeout(() => {
+          const advance = this.speakExplanation(`Knap speurwerk! ${item.why}`, () => {
+            btns.forEach(b => b.disabled = false);
             this.m2Index++;
             if (this.m2Index < this.m2Cards.length) this.renderM2();
             else this.completeMission(2);
-          }, 3000);
+          });
+          const skipBtn = document.getElementById('m2-skip-btn');
+          if (skipBtn) skipBtn.onclick = advance;
         } else {
           this.sound.playOeps();
           fb.className = 'mt-4 p-4 rounded-2xl bg-rose-100 border-2 border-rose-300 text-rose-900 text-xs font-bold leading-relaxed';
@@ -1473,17 +1539,23 @@
             fb.classList.remove('hidden');
             if (opt.correct) {
               this.sound.playCheer();
+              optBox.querySelectorAll('button').forEach(b => b.disabled = true);
               fb.className = 'mt-4 p-4 rounded-2xl bg-emerald-100 border-2 border-emerald-300 text-emerald-900 text-xs font-bold leading-relaxed';
               fb.innerHTML = `
                 <div class="text-sm font-heading text-emerald-800 mb-1">🎮 Super Gamer!</div>
                 <div><strong>💡 Kritikat legt uit:</strong> ${opt.why}</div>
+                <div class="mt-3 flex items-center justify-between pt-2 border-t border-emerald-200">
+                  <span class="text-[11px] text-emerald-700 font-semibold flex items-center gap-1"><span>🗣️</span> <span>Kritikat legt uit...</span></span>
+                  <button id="m3-skip-btn" class="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition shadow-sm">Volgende ➔</button>
+                </div>
               `;
-              this.speak(`Super Gamer! ${opt.why}`);
-              setTimeout(() => {
+              const advance = this.speakExplanation(`Super Gamer! ${opt.why}`, () => {
                 this.m3Index++;
                 if (this.m3Index < this.m3Cases.length) this.renderM3();
                 else this.completeMission(3);
-              }, 3000);
+              });
+              const skipBtn = document.getElementById('m3-skip-btn');
+              if (skipBtn) skipBtn.onclick = advance;
             } else {
               this.sound.playOeps();
               fb.className = 'mt-4 p-4 rounded-2xl bg-rose-100 border-2 border-rose-300 text-rose-900 text-xs font-bold leading-relaxed';
@@ -1523,20 +1595,28 @@
         const item = this.m4Cases[this.m4Index];
         const fb = document.getElementById('m4-feedback');
         fb.classList.remove('hidden');
+        const btns = document.querySelectorAll('#screen-m4 button.big-btn');
 
         if (guessedAd === item.isAd) {
           this.sound.playCheer();
+          btns.forEach(b => b.disabled = true);
           fb.className = 'mt-4 p-4 rounded-2xl bg-emerald-100 border-2 border-emerald-300 text-emerald-900 text-xs font-bold leading-relaxed';
           fb.innerHTML = `
             <div class="text-sm font-heading text-emerald-800 mb-1">🔍 Reclame ontmaskerd!</div>
             <div><strong>💡 Kritikat legt uit:</strong> ${item.why}</div>
+            <div class="mt-3 flex items-center justify-between pt-2 border-t border-emerald-200">
+              <span class="text-[11px] text-emerald-700 font-semibold flex items-center gap-1"><span>🗣️</span> <span>Kritikat legt uit...</span></span>
+              <button id="m4-skip-btn" class="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition shadow-sm">Volgende ➔</button>
+            </div>
           `;
-          this.speak(`Reclame ontmaskerd! ${item.why}`);
-          setTimeout(() => {
+          const advance = this.speakExplanation(`Reclame ontmaskerd! ${item.why}`, () => {
+            btns.forEach(b => b.disabled = false);
             this.m4Index++;
             if (this.m4Index < this.m4Cases.length) this.renderM4();
             else this.completeMission(4);
-          }, 3000);
+          });
+          const skipBtn = document.getElementById('m4-skip-btn');
+          if (skipBtn) skipBtn.onclick = advance;
         } else {
           this.sound.playOeps();
           fb.className = 'mt-4 p-4 rounded-2xl bg-rose-100 border-2 border-rose-300 text-rose-900 text-xs font-bold leading-relaxed';
@@ -1579,17 +1659,23 @@
             fb.classList.remove('hidden');
             if (opt.correct) {
               this.sound.playCheer();
+              optBox.querySelectorAll('button').forEach(b => b.disabled = true);
               fb.className = 'mt-4 p-4 rounded-2xl bg-emerald-100 border-2 border-emerald-300 text-emerald-900 text-xs font-bold leading-relaxed';
               fb.innerHTML = `
                 <div class="text-sm font-heading text-emerald-800 mb-1">🤖 Piep-piep! Juist!</div>
                 <div><strong>💡 Kritikat legt uit:</strong> ${opt.why}</div>
+                <div class="mt-3 flex items-center justify-between pt-2 border-t border-emerald-200">
+                  <span class="text-[11px] text-emerald-700 font-semibold flex items-center gap-1"><span>🗣️</span> <span>Kritikat legt uit...</span></span>
+                  <button id="m5-skip-btn" class="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition shadow-sm">Volgende ➔</button>
+                </div>
               `;
-              this.speak(`Piep piep! Juist! ${opt.why}`);
-              setTimeout(() => {
+              const advance = this.speakExplanation(`Piep piep! Juist! ${opt.why}`, () => {
                 this.m5Index++;
                 if (this.m5Index < this.m5Cases.length) this.renderM5();
                 else this.completeMission(5);
-              }, 3000);
+              });
+              const skipBtn = document.getElementById('m5-skip-btn');
+              if (skipBtn) skipBtn.onclick = advance;
             } else {
               this.sound.playOeps();
               fb.className = 'mt-4 p-4 rounded-2xl bg-rose-100 border-2 border-rose-300 text-rose-900 text-xs font-bold leading-relaxed';
@@ -1635,17 +1721,23 @@
             fb.classList.remove('hidden');
             if (opt.correct) {
               this.sound.playCheer();
+              optBox.querySelectorAll('button').forEach(b => b.disabled = true);
               fb.className = 'mt-4 p-4 rounded-2xl bg-emerald-100 border-2 border-emerald-300 text-emerald-900 text-xs font-bold leading-relaxed';
               fb.innerHTML = `
                 <div class="text-sm font-heading text-emerald-800 mb-1">💖 Echte Cyberheld!</div>
                 <div><strong>💡 Kritikat legt uit:</strong> ${opt.why}</div>
+                <div class="mt-3 flex items-center justify-between pt-2 border-t border-emerald-200">
+                  <span class="text-[11px] text-emerald-700 font-semibold flex items-center gap-1"><span>🗣️</span> <span>Kritikat legt uit...</span></span>
+                  <button id="m6-skip-btn" class="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition shadow-sm">Volgende ➔</button>
+                </div>
               `;
-              this.speak(`Echte Cyberheld! ${opt.why}`);
-              setTimeout(() => {
+              const advance = this.speakExplanation(`Echte Cyberheld! ${opt.why}`, () => {
                 this.m6Index++;
                 if (this.m6Index < this.m6Cases.length) this.renderM6();
                 else this.completeMission(6);
-              }, 3000);
+              });
+              const skipBtn = document.getElementById('m6-skip-btn');
+              if (skipBtn) skipBtn.onclick = advance;
             } else {
               this.sound.playOeps();
               fb.className = 'mt-4 p-4 rounded-2xl bg-rose-100 border-2 border-rose-300 text-rose-900 text-xs font-bold leading-relaxed';
@@ -1690,20 +1782,26 @@
             fb.classList.remove('hidden');
             if (opt.c) {
               this.sound.playCheer();
+              optBox.querySelectorAll('button').forEach(b => b.disabled = true);
               fb.className = 'mt-4 p-4 rounded-2xl bg-emerald-100 border-2 border-emerald-300 text-emerald-900 text-xs font-bold leading-relaxed';
               fb.innerHTML = `
                 <div class="text-sm font-heading text-emerald-800 mb-1">🌟 Uitstekend!</div>
                 <div><strong>💡 Kritikat legt uit:</strong> ${opt.why}</div>
+                <div class="mt-3 flex items-center justify-between pt-2 border-t border-emerald-200">
+                  <span class="text-[11px] text-emerald-700 font-semibold flex items-center gap-1"><span>🗣️</span> <span>Kritikat legt uit...</span></span>
+                  <button id="m7-skip-btn" class="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition shadow-sm">Volgende ➔</button>
+                </div>
               `;
-              this.speak(`Uitstekend! ${opt.why}`);
-              setTimeout(() => {
+              const advance = this.speakExplanation(`Uitstekend! ${opt.why}`, () => {
                 this.m7Index++;
                 if (this.m7Index < this.m7Questions.length) {
                   this.renderM7();
                 } else {
                   this.completeMission(7);
                 }
-              }, 2800);
+              });
+              const skipBtn = document.getElementById('m7-skip-btn');
+              if (skipBtn) skipBtn.onclick = advance;
             } else {
               this.sound.playOeps();
               fb.className = 'mt-4 p-4 rounded-2xl bg-rose-100 border-2 border-rose-300 text-rose-900 text-xs font-bold leading-relaxed';
