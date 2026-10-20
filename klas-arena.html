@@ -1,0 +1,1544 @@
+<!DOCTYPE html>
+<html lang="nl" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>De Schaal van M • Klas Arena & Digibord Modus</title>
+  <meta name="description" content="Digibord- en klaslokaal-weergave van De Schaal van M voor klassikale dilemma's, stemmingen en debatten.">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <!-- Google Fonts: Fredoka & Quicksand -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Quicksand:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800;900&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            heading: ['Fredoka', 'sans-serif'],
+            body: ['Quicksand', 'sans-serif'],
+            display: ['"Plus Jakarta Sans"', 'sans-serif']
+          },
+          animation: {
+            'bounce-gentle': 'bounceGentle 2s infinite',
+            'pulse-fast': 'pulse 1s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'wiggle': 'wiggle 0.5s ease-in-out infinite'
+          },
+          keyframes: {
+            bounceGentle: {
+              '0%, 100%': { transform: 'translateY(0)' },
+              '50%': { transform: 'translateY(-6px)' }
+            },
+            wiggle: {
+              '0%, 100%': { transform: 'rotate(-2deg)' },
+              '50%': { transform: 'rotate(2deg)' }
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Quicksand', sans-serif;
+    }
+    .font-heading {
+      font-family: 'Fredoka', sans-serif;
+    }
+    .font-display {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    
+    /* Digibord Zoom levels */
+    body.zoom-normal {
+      --arena-title-size: 2.75rem;
+      --arena-desc-size: 1.6rem;
+      --arena-opt-size: 1.35rem;
+      --arena-expl-size: 1.45rem;
+    }
+    body.zoom-large {
+      --arena-title-size: 3.35rem;
+      --arena-desc-size: 1.95rem;
+      --arena-opt-size: 1.65rem;
+      --arena-expl-size: 1.75rem;
+    }
+    body.zoom-extra {
+      --arena-title-size: 3.85rem;
+      --arena-desc-size: 2.25rem;
+      --arena-opt-size: 1.9rem;
+      --arena-expl-size: 2.05rem;
+    }
+
+    .arena-title {
+      font-size: var(--arena-title-size, 2.75rem);
+      line-height: 1.15;
+    }
+    .arena-scenario {
+      font-size: var(--arena-desc-size, 1.6rem);
+      line-height: 1.4;
+    }
+    .arena-opt-text {
+      font-size: var(--arena-opt-size, 1.35rem);
+      line-height: 1.35;
+    }
+    .arena-expl-text {
+      font-size: var(--arena-expl-size, 1.45rem);
+      line-height: 1.45;
+    }
+
+    /* Custom scrollbar for clean presentation */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-white min-h-screen flex flex-col zoom-normal selection:bg-amber-400 selection:text-slate-950">
+
+  <!-- TOPBAR / PRESENTATIEBALK -->
+  <header class="bg-slate-900/90 backdrop-blur-md border-b border-slate-800 px-4 py-2.5 sm:px-6 sticky top-0 z-50 flex items-center justify-between gap-3 shadow-lg">
+    <div class="flex items-center space-x-3">
+      <a href="index.html" class="flex items-center space-x-2 text-amber-400 hover:text-amber-300 transition group" title="Terug naar Home">
+        <div class="w-10 h-10 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center font-black text-xl shadow-md group-hover:scale-105 transition">
+          M
+        </div>
+        <div class="hidden sm:block">
+          <span class="text-xs uppercase font-black text-amber-400 tracking-wider block font-heading">De Schaal van M</span>
+          <span class="text-base font-black text-white block -mt-1 font-heading">Klas Arena & Digibord</span>
+        </div>
+      </a>
+
+      <!-- Graad Badges Dropdown -->
+      <div class="inline-flex bg-slate-800 p-1 rounded-xl border border-slate-700 text-xs font-bold">
+        <button onclick="arena.setFilter('all')" id="tab-all" class="px-2.5 py-1 rounded-lg transition bg-amber-400 text-slate-950 font-black font-heading">
+          Alle (24)
+        </button>
+        <button onclick="arena.setFilter(1)" id="tab-1" class="px-2.5 py-1 rounded-lg transition text-slate-300 hover:text-white font-heading">
+          🐱 1e Gr (8)
+        </button>
+        <button onclick="arena.setFilter(2)" id="tab-2" class="px-2.5 py-1 rounded-lg transition text-slate-300 hover:text-white font-heading">
+          🛡️ 2e Gr (8)
+        </button>
+        <button onclick="arena.setFilter(3)" id="tab-3" class="px-2.5 py-1 rounded-lg transition text-slate-300 hover:text-white font-heading">
+          🚀 3e Gr (8)
+        </button>
+      </div>
+    </div>
+
+    <!-- Midden: Dilemma Snelle Selector -->
+    <div class="hidden lg:flex items-center space-x-2 flex-1 max-w-md mx-4">
+      <select id="dilemma-select" onchange="arena.jumpToDilemma(this.value)" class="w-full bg-slate-800 text-white border border-slate-700 text-sm font-bold rounded-xl px-3 py-1.5 focus:outline-none focus:border-amber-400 cursor-pointer">
+        <!-- Dynamically filled -->
+      </select>
+    </div>
+
+    <!-- Rechter Controls: Zoom, Geluid, Volledig Scherm -->
+    <div class="flex items-center space-x-2">
+      <!-- Lettergrootte / Digibord Zoom -->
+      <div class="inline-flex bg-slate-800 p-1 rounded-xl border border-slate-700 text-xs font-bold" title="Tekstgrootte Digibord">
+        <button onclick="arena.setZoom('normal')" id="zoom-normal-btn" class="px-2 py-1 rounded-lg bg-slate-700 text-white font-black" title="Standaard groot">
+          A
+        </button>
+        <button onclick="arena.setZoom('large')" id="zoom-large-btn" class="px-2 py-1 rounded-lg text-slate-300 hover:text-white font-black text-sm" title="Extra groot">
+          A+
+        </button>
+        <button onclick="arena.setZoom('extra')" id="zoom-extra-btn" class="px-2 py-1 rounded-lg text-slate-300 hover:text-white font-black text-base" title="Maximaal groot (grote klas)">
+          A++
+        </button>
+      </div>
+
+      <!-- Geluid Toggle -->
+      <button onclick="arena.toggleSound()" id="sound-btn" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-sm font-bold flex items-center space-x-1" title="Geluidseffecten aan/uit">
+        <span id="sound-icon">🔊</span>
+      </button>
+
+      <!-- Volledig Scherm Button -->
+      <button onclick="arena.toggleFullscreen()" id="fs-btn" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs uppercase tracking-wider flex items-center space-x-1.5 shadow-md transition" title="Projecteer Volledig Scherm">
+        <span>⛶</span>
+        <span class="hidden sm:inline">Digibord</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- HOOFD ARENA PRESENTATIEVLIEK -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 md:p-8 flex flex-col justify-between">
+
+    <!-- METABALK BOVEN HET DILEMMA -->
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+      <div class="flex items-center space-x-3">
+        <span id="badge-grade" class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-black uppercase tracking-wider bg-amber-400 text-slate-950 font-heading shadow">
+          🐱 1e Graad
+        </span>
+        <span id="badge-theme" class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-slate-800 border border-slate-700 text-slate-300 flex items-center space-x-1.5 font-heading">
+          <span id="badge-theme-icon">⏰</span>
+          <span id="badge-theme-text">Schermtijd & Bewegen</span>
+        </span>
+      </div>
+
+      <!-- Volgorde Teller & Timer -->
+      <div class="flex items-center space-x-3">
+        <span id="counter-label" class="text-xs sm:text-sm font-bold text-slate-400 font-heading">
+          Dilemma 1 van 24
+        </span>
+
+        <!-- Snelle Klas Timer Widget (30s / 60s) -->
+        <div class="flex items-center bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-1 space-x-2">
+          <span class="text-xs text-slate-400 font-bold">⏱️ Timer:</span>
+          <button onclick="arena.startTimer(30)" class="px-2 py-0.5 text-xs font-black bg-slate-800 hover:bg-slate-700 rounded text-amber-400 transition">30s</button>
+          <button onclick="arena.startTimer(60)" class="px-2 py-0.5 text-xs font-black bg-slate-800 hover:bg-slate-700 rounded text-amber-400 transition">60s</button>
+          <span id="timer-display" class="hidden text-xs font-black text-amber-300 font-mono">30s</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- HET DILEMMA KADER -->
+    <div class="bg-slate-900/90 rounded-3xl border-2 border-slate-800 p-6 sm:p-8 md:p-10 shadow-2xl relative overflow-hidden my-auto">
+      
+      <!-- Achtergrond decoratie -->
+      <div class="absolute -right-10 -bottom-10 text-9xl opacity-5 pointer-events-none select-none font-heading" id="bg-watermark">
+        ⚖️
+      </div>
+
+      <!-- Titel van het Dilemma -->
+      <h2 id="dilemma-title" class="arena-title font-black text-white font-heading mb-4 tracking-tight">
+        Nog ééntje kijken voor het slapen?
+      </h2>
+
+      <!-- Scenario beschrijving -->
+      <div class="bg-slate-950/70 border-l-8 border-amber-400 rounded-2xl p-5 sm:p-6 mb-8 shadow-inner">
+        <p id="dilemma-scenario" class="arena-scenario font-semibold text-slate-200">
+          Het is 19:30 uur en bedtijd. Je mama zegt dat de tablet uit moet, maar je zit midden in een superleuk filmpje over puppy's. Wat doe je?
+        </p>
+      </div>
+
+      <!-- FASE 1: STEMRONDE BANNER (ZICHTBAAR TIJDENS HET STEMMEN) -->
+      <div id="vote-phase-banner" class="flex flex-col sm:flex-row items-center justify-between gap-3 bg-gradient-to-r from-amber-500/20 via-yellow-500/20 to-amber-500/20 border-2 border-amber-400/50 rounded-2xl p-4 mb-6 animate-pulse-fast">
+        <div class="flex items-center space-x-3 text-center sm:text-left">
+          <span class="text-3xl sm:text-4xl">✋</span>
+          <div>
+            <h4 class="text-base sm:text-lg font-black text-amber-300 uppercase tracking-wider font-heading">
+              Stemronde in de Klas: Handen Omhoog!
+            </h4>
+            <p class="text-xs sm:text-sm text-slate-300 font-medium">
+              Laat de leerlingen eerst stemmen met de hand of een rood/groen kaartje. Tel de stemmen optioneel live hieronder.
+            </p>
+          </div>
+        </div>
+
+        <button onclick="arena.reveal()" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm sm:text-base uppercase tracking-wider font-heading shadow-xl transition transform hover:scale-105 active:scale-95 flex items-center justify-center space-x-2 cursor-pointer">
+          <span>🔔</span>
+          <span>Sluit Stemronde & Onthul</span>
+        </button>
+      </div>
+
+      <!-- DE TWEE GIGANTISCHE OPTIEKAARTEN (GROEN vs ROOD) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-7 mb-6">
+        
+        <!-- OPTIE A: GROEN -->
+        <div id="card-option-a" class="rounded-3xl border-4 border-slate-700 bg-slate-950/90 p-6 sm:p-7 flex flex-col justify-between transition-all duration-500 shadow-xl relative group">
+          <div class="mb-4">
+            <div class="flex items-center justify-between mb-3">
+              <span id="badge-opt-a" class="px-3.5 py-1 rounded-xl text-xs sm:text-sm font-black uppercase font-heading bg-emerald-500 text-white shadow">
+                🟩 OPTIE A
+              </span>
+              <span id="status-icon-a" class="text-2xl opacity-0 transition-opacity">
+                ⭐
+              </span>
+            </div>
+            <p id="text-opt-a" class="arena-opt-text font-bold text-slate-100">
+              Je stopt meteen, legt de tablet weg en kruipt lekker in bed.
+            </p>
+          </div>
+
+          <!-- Live Handenteller voor Optie A -->
+          <div class="pt-4 border-t border-slate-800 flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+              <span class="text-lg">✋</span>
+              <span class="text-xs font-bold text-slate-400">Handen:</span>
+              <span id="count-opt-a" class="text-xl font-black text-emerald-400 font-mono">0</span>
+            </div>
+            <div class="flex items-center space-x-1.5" id="counter-controls-a">
+              <button onclick="arena.adjustVote('A', -1)" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-black text-lg flex items-center justify-center transition" title="1 stem minder">-</button>
+              <button onclick="arena.adjustVote('A', 1)" class="w-9 h-9 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-lg flex items-center justify-center transition shadow" title="1 stem meer">+</button>
+              <button onclick="arena.adjustVote('A', 5)" class="px-2.5 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-black text-xs flex items-center justify-center transition" title="5 stemmen meer">+5</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- OPTIE B: ROOD -->
+        <div id="card-option-b" class="rounded-3xl border-4 border-slate-700 bg-slate-950/90 p-6 sm:p-7 flex flex-col justify-between transition-all duration-500 shadow-xl relative group">
+          <div class="mb-4">
+            <div class="flex items-center justify-between mb-3">
+              <span id="badge-opt-b" class="px-3.5 py-1 rounded-xl text-xs sm:text-sm font-black uppercase font-heading bg-rose-500 text-white shadow">
+                🟥 OPTIE B
+              </span>
+              <span id="status-icon-b" class="text-2xl opacity-0 transition-opacity">
+                ❌
+              </span>
+            </div>
+            <p id="text-opt-b" class="arena-opt-text font-bold text-slate-100">
+              Je verstopt de tablet stiekem onder je deken om verder te kijken.
+            </p>
+          </div>
+
+          <!-- Live Handenteller voor Optie B -->
+          <div class="pt-4 border-t border-slate-800 flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+              <span class="text-lg">✋</span>
+              <span class="text-xs font-bold text-slate-400">Handen:</span>
+              <span id="count-opt-b" class="text-xl font-black text-rose-400 font-mono">0</span>
+            </div>
+            <div class="flex items-center space-x-1.5" id="counter-controls-b">
+              <button onclick="arena.adjustVote('B', -1)" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-black text-lg flex items-center justify-center transition" title="1 stem minder">-</button>
+              <button onclick="arena.adjustVote('B', 1)" class="w-9 h-9 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black text-lg flex items-center justify-center transition shadow" title="1 stem meer">+</button>
+              <button onclick="arena.adjustVote('B', 5)" class="px-2.5 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-black text-xs flex items-center justify-center transition" title="5 stemmen meer">+5</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- FASE 2: HET KLASGESPREK, DE UITLEG & DEBATTIPS (VERSCHIJNT NA ONTHULLING) -->
+      <div id="reveal-section" class="hidden transition-all duration-700">
+        
+        <!-- Live Uitslag Banner (als er stemmen geteld werden) -->
+        <div id="vote-result-banner" class="hidden bg-slate-800/80 rounded-2xl p-3.5 mb-5 border border-slate-700 text-center text-sm font-bold text-slate-200">
+          <!-- Dynamisch -->
+        </div>
+
+        <!-- 💡 WOORDJE UITLEG (PAGINAGROOT) -->
+        <div class="bg-gradient-to-r from-emerald-950/80 via-slate-900 to-indigo-950/80 border-2 border-emerald-500/50 rounded-2xl p-6 sm:p-7 mb-6 shadow-xl">
+          <div class="flex items-center space-x-3 mb-3">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500 text-slate-950 flex items-center justify-center text-2xl font-black shadow">
+              💡
+            </div>
+            <div>
+              <span class="text-xs uppercase font-black text-emerald-400 tracking-wider block font-heading">Pedagogische Toelichting</span>
+              <h3 class="text-xl sm:text-2xl font-black text-white font-heading">
+                Het Woordje Uitleg volgens De Schaal van M
+              </h3>
+            </div>
+          </div>
+          <p id="explanation-text" class="arena-expl-text font-semibold text-emerald-100 leading-relaxed">
+            Als je naar een scherm kijkt in bed, maakt het felle blauwe licht je hersenen weer wakker. Daardoor slaap je slecht en ben je morgen heel moe op school. Echte slaapkampioenen leggen hun tablet op tijd aan de kant!
+          </p>
+        </div>
+
+        <!-- 🗣️ KLAS DEBATVRAGEN VOOR DE LEERKRACHT -->
+        <div class="bg-amber-950/30 border-2 border-amber-400/40 rounded-2xl p-6 sm:p-7 shadow-xl">
+          <div class="flex items-center space-x-3 mb-3">
+            <span class="text-2xl">🗣️</span>
+            <div>
+              <span class="text-xs uppercase font-black text-amber-400 tracking-wider block font-heading">Klasgesprek & Reflectie</span>
+              <h4 class="text-lg sm:text-xl font-black text-amber-200 font-heading">
+                Debatvragen voor de Klas:
+              </h4>
+            </div>
+          </div>
+          <ul id="debate-prompts-list" class="space-y-2.5 text-slate-200 font-medium text-base sm:text-lg list-disc pl-5">
+            <!-- Dynamisch -->
+          </ul>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- ONDERSTE NAVIGATIEBALK: VORIG, VOLGEND, RESET -->
+    <div class="flex flex-wrap items-center justify-between gap-3 mt-6 pt-2">
+      <div class="flex items-center space-x-2">
+        <button onclick="arena.prev()" id="prev-btn" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm flex items-center space-x-1.5 transition border border-slate-700">
+          <span>⬅️</span>
+          <span>Vorig Dilemma</span>
+        </button>
+        <button onclick="arena.random()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white font-bold text-sm flex items-center space-x-1.5 transition border border-slate-700" title="Kies een willekeurig dilemma">
+          <span>🎲</span>
+          <span class="hidden sm:inline">Willekeurig</span>
+        </button>
+      </div>
+
+      <!-- Midden: Opnieuw Stemmen (Reset) -->
+      <button onclick="arena.resetVoting()" id="reset-vote-btn" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-400 font-bold text-xs uppercase tracking-wider transition border border-slate-700 flex items-center space-x-1.5">
+        <span>🔄</span>
+        <span>Opnieuw Stemmen</span>
+      </button>
+
+      <!-- Rechts: Volgend Dilemma -->
+      <button onclick="arena.next()" id="next-btn" class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm uppercase tracking-wider font-heading flex items-center space-x-2 shadow-lg transition transform hover:scale-105 active:scale-95 cursor-pointer">
+        <span>Volgend Dilemma</span>
+        <span>➔</span>
+      </button>
+    </div>
+
+  </main>
+
+  <!-- JAVASCRIPT LOGICA -->
+  <script>
+    const DILEMMAS_DATA = [
+  {
+    "id": "1e-1",
+    "grade": "1e Graad (1e-2e leerjaar)",
+    "gradeNum": 1,
+    "gradeBadge": "🐱 1e Graad",
+    "gradeColor": "amber",
+    "theme": "Schermtijd & Bewegen",
+    "themeIcon": "⏰",
+    "title": "Nog ééntje kijken voor het slapen?",
+    "scenario": "Het is 19:30 uur en bedtijd. Je mama zegt dat de tablet uit moet, maar je zit midden in een superleuk filmpje over puppy's. Wat doe je?",
+    "optionA": {
+      "label": "GROEN (A)",
+      "text": "Je stopt meteen, legt de tablet weg en kruipt lekker in bed.",
+      "isCorrect": true,
+      "color": "emerald",
+      "cardColor": "border-emerald-500 bg-emerald-50 text-emerald-950"
+    },
+    "optionB": {
+      "label": "ROOD (B)",
+      "text": "Je verstopt de tablet stiekem onder je deken om verder te kijken.",
+      "isCorrect": false,
+      "color": "rose",
+      "cardColor": "border-rose-500 bg-rose-50 text-rose-950"
+    },
+    "explanation": "Als je naar een scherm kijkt in bed, maakt het felle blauwe licht je hersenen weer wakker. Daardoor slaap je slecht en ben je morgen heel moe op school. Echte slaapkampioenen leggen hun tablet op tijd aan de kant!",
+    "debatePrompts": [
+      "Wie van jullie heeft al eens gemerkt dat je moeilijker in slaap valt als je vlak voor bedtijd op een scherm kijkt?",
+      "Welke leuke dingen kun je doen voor het slapengaan zónder scherm (bv. voorlezen, praten over de dag)?",
+      "Waarom is een goede nachtrust zo belangrijk om te kunnen spelen en leren?"
+    ]
+  },
+  {
+    "id": "1e-2",
+    "grade": "1e Graad (1e-2e leerjaar)",
+    "gradeNum": 1,
+    "gradeBadge": "🐱 1e Graad",
+    "gradeColor": "amber",
+    "theme": "Privacy & Geheimen",
+    "themeIcon": "🤫",
+    "title": "Je echte naam en adres in een online spelletje",
+    "scenario": "In een nieuw spelletje vraagt een onbekende speler: \"Hoe heet je echt en in welke straat woon je?\". Wat doe je?",
+    "optionA": {
+      "label": "GROEN (A)",
+      "text": "Je vertelt het NOOIT en vraagt meteen hulp aan papa, mama of de juf.",
+      "isCorrect": true,
+      "color": "emerald",
+      "cardColor": "border-emerald-500 bg-emerald-50 text-emerald-950"
+    },
+    "optionB": {
+      "label": "ROOD (B)",
+      "text": "Je typt snel je echte naam, je school en je straat in de chat.",
+      "isCorrect": false,
+      "color": "rose",
+      "cardColor": "border-rose-500 bg-rose-50 text-rose-950"
+    },
+    "explanation": "Je echte naam, adres en school zijn topgeheimen! Online weet je nooit wie er aan de andere kant zit. Gebruik altijd een coole speelnaam (zoals VluggeVos99) en vertel vreemden nooit waar je woont.",
+    "debatePrompts": [
+      "Wat is het verschil tussen een \"fijn geheim\" (zoals een verjaardagscadeautje) en een \"gevaarlijk geheim\"?",
+      "Waarom weet je online niet altijd wie er achter een schattige avatar zit?",
+      "Wie in je familie of op school mag je altijd om hulp vragen als iemand online vreemde dingen vraagt?"
+    ]
+  },
+  {
+    "id": "1e-3",
+    "grade": "1e Graad (1e-2e leerjaar)",
+    "gradeNum": 1,
+    "gradeBadge": "🐱 1e Graad",
+    "gradeColor": "amber",
+    "theme": "Gamen & Verliezen",
+    "themeIcon": "🎮",
+    "title": "Verliezen in een racegame",
+    "scenario": "Je speelt samen met een klasgenootje Mario Kart op de spelconsole. Vlak voor de finish haalt het klasgenootje je in en wint. Jij wordt 2e. Wat doe je?",
+    "optionA": {
+      "label": "GROEN (A)",
+      "text": "Je geeft een high-five en zegt: \"Goed gespeeld! Zullen we nog een potje doen?\"",
+      "isCorrect": true,
+      "color": "emerald",
+      "cardColor": "border-emerald-500 bg-emerald-50 text-emerald-950"
+    },
+    "optionB": {
+      "label": "ROOD (B)",
+      "text": "Je gooit boos de controller op de grond en roept dat de ander vals speelt.",
+      "isCorrect": false,
+      "color": "rose",
+      "cardColor": "border-rose-500 bg-rose-50 text-rose-950"
+    },
+    "explanation": "Een echte gamekampioen kan tegen zijn verlies! Boos worden of spullen gooien maakt het spel voor iedereen stom. Plezier maken en samen spelen is veel belangrijker dan altijd winnen.",
+    "debatePrompts": [
+      "Hoe voelt het als iemand heel boos wordt als hij verliest?",
+      "Wat kun je doen als je merkt dat je heel gefrustreerd raakt tijdens het gamen (bv. even diep ademen of een pauze nemen)?",
+      "Waarom heet het \"fair play\" en hoe doe je dat op de speelplaats en in een game?"
+    ]
+  },
+  {
+    "id": "1e-4",
+    "grade": "1e Graad (1e-2e leerjaar)",
+    "gradeNum": 1,
+    "gradeBadge": "🐱 1e Graad",
+    "gradeColor": "amber",
+    "theme": "Reclame & Fopjes",
+    "themeIcon": "🎁",
+    "title": "De Glinsterende Gouden Schatkist",
+    "scenario": "Er verschijnt plots een knipperende knop in beeld: \"GEFELICITEERD! Jij bent de 1.000.000e bezoeker! Klik hier voor een GRATIS speelgoedpakket!\". Wat doe je?",
+    "optionA": {
+      "label": "GROEN (A)",
+      "text": "Niet op klikken! Het is een reclamefopje om je iets aan te smeren of gegevens te lokken.",
+      "isCorrect": true,
+      "color": "emerald",
+      "cardColor": "border-emerald-500 bg-emerald-50 text-emerald-950"
+    },
+    "optionB": {
+      "label": "ROOD (B)",
+      "text": "Meteen klikken, want wie wil er nu geen gratis speelgoed!",
+      "isCorrect": false,
+      "color": "rose",
+      "cardColor": "border-rose-500 bg-rose-50 text-rose-950"
+    },
+    "explanation": "Op het internet deelt niemand zomaar gratis speelgoed uit aan vreemden! Dit soort knipperende banners zijn reclamevallen. Als iets te mooi klinkt om waar te zijn, is het bijna altijd een fopje.",
+    "debatePrompts": [
+      "Hebben jullie op YouTube of in spelletjes al eens knipperende reclames gezien?",
+      "Waarom maken reclamebedrijven die knoppen zo fel en vrolijk?",
+      "Wat moet je doen als er plots iets op je scherm verschijnt dat je niet vertrouwt?"
+    ]
+  },
+  {
+    "id": "1e-5",
+    "grade": "1e Graad (1e-2e leerjaar)",
+    "gradeNum": 1,
+    "gradeBadge": "🐱 1e Graad",
+    "gradeColor": "amber",
+    "theme": "Robots & Echte Dieren",
+    "themeIcon": "🤖",
+    "title": "Kan een pratende speelgoedrobot voelen?",
+    "scenario": "Je hebt een pratende robothond die kan blaffen en kwispelen als je hem aait. Heeft de robot echte gevoelens als je hem vergeet uit te zetten?",
+    "optionA": {
+      "label": "GROEN (A)",
+      "text": "Nee, een robot heeft geen gevoelens. Het is een apparaat met batterijen en computercode.",
+      "isCorrect": true,
+      "color": "emerald",
+      "cardColor": "border-emerald-500 bg-emerald-50 text-emerald-950"
+    },
+    "optionB": {
+      "label": "ROOD (B)",
+      "text": "Ja, hij wordt heel verdrietig en eenzaam als hij alleen in het donker ligt.",
+      "isCorrect": false,
+      "color": "rose",
+      "cardColor": "border-rose-500 bg-rose-50 text-rose-950"
+    },
+    "explanation": "Robots en AI lijken soms levend omdat ze geprogrammeerd zijn om menselijk of schattig te reageren. Maar robots voelen geen pijn, verdriet of blijdschap. Echte dieren en klasgenoten hebben wel échte gevoelens!",
+    "debatePrompts": [
+      "Wat is het verschil tussen een echte hond/kat en een robothond?",
+      "Waarom praten apparaten zoals Siri of robotjes soms alsof ze mensjes zijn?",
+      "Waarom moeten we extra lief zijn voor échte dieren en mensen?"
+    ]
+  },
+  {
+    "id": "1e-6",
+    "grade": "1e Graad (1e-2e leerjaar)",
+    "gradeNum": 1,
+    "gradeBadge": "🐱 1e Graad",
+    "gradeColor": "amber",
+    "theme": "Vriendelijk & Respect",
+    "themeIcon": "💖",
+    "title": "Iemand uitsluiten van de groep",
+    "scenario": "Drie kindjes spelen samen een online tekenrace. Een vierde klasgenootje vraagt in de chat: \"Mag ik ook meedoen?\". Eén kindje zegt: \"Nee, jij bent saai\". Wat doe jij?",
+    "optionA": {
+      "label": "GROEN (A)",
+      "text": "Je zegt: \"Iedereen mag meedoen, hoe meer zielen hoe meer vreugde!\" en nodigt hem uit.",
+      "isCorrect": true,
+      "color": "emerald",
+      "cardColor": "border-emerald-500 bg-emerald-50 text-emerald-950"
+    },
+    "optionB": {
+      "label": "ROOD (B)",
+      "text": "Je lacht mee en zegt dat hij weg moet gaan.",
+      "isCorrect": false,
+      "color": "rose",
+      "cardColor": "border-rose-500 bg-rose-50 text-rose-950"
+    },
+    "explanation": "Iemand uitsluiten online doet net zoveel pijn als iemand wegsturen op de speelplaats. Een echte Cyberheld zorgt dat niemand buitengesloten wordt!",
+    "debatePrompts": [
+      "Hoe voelt het als jij ergens niet mag meedoen?",
+      "Is het makkelijker of moeilijker om onaardig te zijn via een scherm dan in het echt? Waarom?",
+      "Hoe kunnen we in onze klas zorgen dat iedereen online fijn kan meespelen?"
+    ]
+  },
+  {
+    "id": "1e-7",
+    "grade": "1e Graad (1e-2e leerjaar)",
+    "gradeNum": 1,
+    "gradeBadge": "🐱 1e Graad",
+    "gradeColor": "amber",
+    "theme": "Gevoelens & Schrik",
+    "themeIcon": "😨",
+    "title": "Een griezelig filmpje popt plots op",
+    "scenario": "Je kijkt naar een grappig kattenfilmpje, maar plots switcht het beeld naar een griezelig monster met enge geluiden. Je schrikt heel erg. Wat doe je?",
+    "optionA": {
+      "label": "GROEN (A)",
+      "text": "Je duwt het scherm meteen dicht en vertelt het dapper aan de juf of je ouders.",
+      "isCorrect": true,
+      "color": "emerald",
+      "cardColor": "border-emerald-500 bg-emerald-50 text-emerald-950"
+    },
+    "optionB": {
+      "label": "ROOD (B)",
+      "text": "Je blijft stilletjes doorkijken en durft het aan niemand te vertellen uit schrik voor straf.",
+      "isCorrect": false,
+      "color": "rose",
+      "cardColor": "border-rose-500 bg-rose-50 text-rose-950"
+    },
+    "explanation": "Het is nooit jouw schuld als er plots een eng filmpje op je scherm springt! Je krijgt er nooit straf voor. Als je het meteen vertelt aan een volwassene, kunnen zij het blokkeren en ben je snel weer gerustgesteld.",
+    "debatePrompts": [
+      "Heeft iemand van jullie al eens iets engs op een scherm gezien waar je van schrok?",
+      "Waarom denken kinderen soms ten onrechte dat ze straf krijgen als ze iets engs zien?",
+      "Wat helpt jou om weer rustig te worden als je geschrokken bent?"
+    ]
+  },
+  {
+    "id": "1e-8",
+    "grade": "1e Graad (1e-2e leerjaar)",
+    "gradeNum": 1,
+    "gradeBadge": "🐱 1e Graad",
+    "gradeColor": "amber",
+    "theme": "Foto's & Privacy",
+    "themeIcon": "📸",
+    "title": "Een grappige foto van de juf maken",
+    "scenario": "Tijdens een knutselopdracht niest de juf en zit er glitters op haar neus. Een leerling pakt stiekem de klas-iPad om er een foto van te nemen. Mag dat zomaar?",
+    "optionA": {
+      "label": "GROEN (A)",
+      "text": "Nee! Je moet ALTIJD eerst beleefd vragen: \"Mag ik van jou een foto nemen?\".",
+      "isCorrect": true,
+      "color": "emerald",
+      "cardColor": "border-emerald-500 bg-emerald-50 text-emerald-950"
+    },
+    "optionB": {
+      "label": "ROOD (B)",
+      "text": "Ja, als het grappig is mag je altijd stiekem foto's van iedereen maken.",
+      "isCorrect": false,
+      "color": "rose",
+      "cardColor": "border-rose-500 bg-rose-50 text-rose-950"
+    },
+    "explanation": "Dat heet het \"portretrecht\"! Je lichaam en je gezicht zijn van jou. Niemand mag zomaar zonder toestemming een foto van jou nemen of delen, en jij ook niet van een ander.",
+    "debatePrompts": [
+      "Zou jij het fijn vinden als iemand stiekem een foto van jou maakt als je struikelt of morst?",
+      "Wat is de gouden regel voor je een foto van iemand maakt of deelt?",
+      "Waarom is toestemming vragen een teken van respect?"
+    ]
+  },
+  {
+    "id": "2e-1",
+    "grade": "2e Graad (3e-4e leerjaar)",
+    "gradeNum": 2,
+    "gradeBadge": "🛡️ 2e Graad",
+    "gradeColor": "blue",
+    "theme": "Wachtwoorden & Veiligheid",
+    "themeIcon": "🔐",
+    "title": "Wachtwoord delen met je beste vriend",
+    "scenario": "Je beste vriend vraagt je Roblox-wachtwoord: \"Dan kan ik die zeldzame skin voor jou vrijspelen als jij aan het trainen bent voor voetbal!\". Geef je je wachtwoord?",
+    "optionA": {
+      "label": "GROEN (A)",
+      "text": "NEE! Je wachtwoord is als je tandenborstel: strikt persoonlijk en alleen voor jou (en je ouders).",
+      "isCorrect": true,
+      "color": "emerald",
+      "cardColor": "border-emerald-500 bg-emerald-50 text-emerald-950"
+    },
+    "optionB": {
+      "label": "ROOD (B)",
+      "text": "JA! Echte beste vrienden moeten elkaar alles toevertrouwen.",
+      "isCorrect": false,
+      "color": "rose",
+      "cardColor": "border-rose-500 bg-rose-50 text-rose-950"
+    },
+    "explanation": "Zelfs met de allerbeste bedoelingen kan een vriend ruzie krijgen, per ongeluk spullen kwijtraken of je account laten hacken. Echte vriendschap betekent elkaars grenzen en privacy respecteren.",
+    "debatePrompts": [
+      "Waarom is een wachtwoord vergelijken met een tandenborstel of ondergoed zo treffend?",
+      "Wat kan er misgaan als een ander jouw account gebruikt, zelfs als het je vriend is?",
+      "Wat is een veilige manier om samen te spelen zónder elkaars login te delen?"
+    ]
+  },
+  {
+    "id": "2e-2",
+    "grade": "2e Graad (3e-4e leerjaar)",
+    "gradeNum": 2,
+    "gradeBadge": "🛡️ 2e Graad",
+    "gradeColor": "blue",
+    "theme": "Privacy & Sociale Media",
+    "themeIcon": "🎭",
+    "title": "Foto in je turnpakje met schoollogo online zetten",
+    "scenario": "Je hebt een supertoffe TikTok-dans gedaan in de turnzaal. Op je turnpakje staat groot de naam van je school en je voornaam. Mag deze video openbaar op TikTok?",
+    "optionA": {
+      "label": "GROEN (A)",
+      "text": "Niet openbaar! Vreemden kunnen nu zien wie je bent en waar je elke dag op school zit.",
+      "isCorrect": true,
+      "color": "emerald",
+      "cardColor": "border-emerald-500 bg-emerald-50 text-emerald-950"
+    },
+    "optionB": {
+      "label": "ROOD (B)",
+      "text": "Gewoon openbaar zetten, want dan krijg je lekker veel likes van overal ter wereld.",
+      "isCorrect": false,
+      "color": "rose",
+      "cardColor": "border-rose-500 bg-rose-50 text-rose-950"
+    },
+    "explanation": "Schoollogo's, straatnaambordjes en huisnummers zijn geolocatie-sporen. Kwaadwillenden kunnen die gegevens misbruiken. Houd je account altijd op 'Privé' zodat alleen echte vrienden en familie je filmpjes zien.",
+    "debatePrompts": [
+      "Welke details op foto's kunnen stiekem verklappen waar je woont of naar school gaat?",
+      "Wat is belangrijker: likes van vreemden verzamelen, of je eigen veiligheid beschermen?",
+      "Weten jullie hoe je je profiel in apps op \"Privé\" kunt zetten?"
+    ]
+  },
+  {
+    "id": "2e-3",
+    "grade": "2e Graad (3e-4e leerjaar)",
+    "gradeNum": 2,
+    "gradeBadge": "🛡️ 2e Graad",
+    "gradeColor": "blue",
+    "theme": "Cyberpesten & WhatsApp",
+    "themeIcon": "💬",
+    "title": "De gênante foto in de klasgroep",
+    "scenario": "In de klas-WhatsApp deelt iemand een foto van Thomas die over een turnbank struikelt. Iedereen stuurt lachende emoji's (\"Haha wat een kluns!\"). Thomas stuurt niets en is stil. Wat doe jij?",
+    "optionA": {
+      "label": "GROEN (A)",
+      "text": "Je stuurt in de groep: \"Stop hiermee jongens, dit is niet grappig\" en stuurt Thomas een privéberichtje om te vragen hoe het met hem gaat.",
+      "isCorrect": true,
+      "color": "emerald",
+      "cardColor": "border-emerald-500 bg-emerald-50 text-emerald-950"
+    },
+    "optionB": {
+      "label": "ROOD (B)",
+      "text": "Je stuurt ook een lachende emoji mee, want je wilt niet dat de groep jou ook saai gaat vinden.",
+      "isCorrect": false,
+      "color": "rose",
+      "cardColor": "border-rose-500 bg-rose-50 text-rose-950"
+    },
+    "explanation": "Als je meelacht met pesten, help je de pester. Als je zwijgt, geef je stilzwijgend toestemming. Door dapper op te komen voor een klasgenoot ben je een echte Cyberheld (Upstander i.p.v. Bystander)!",
+    "debatePrompts": [
+      "Waarom lachen mensen in groepschats soms mee terwijl ze het diep vanbinnen eigenlijk gemeen vinden (groepsdruk)?",
+      "Hoe voelt het voor degene die bespot wordt in zo'n grote groep?",
+      "Wat zijn de 3 stappen van een Cyberheld: Niet meedoen, opkomen voor het slachtoffer, en een volwassene inlichten?"
+    ]
+  },
+  {
+    "id": "2e-4",
+    "grade": "2e Graad (3e-4e leerjaar)",
+    "gradeNum": 2,
+    "gradeBadge": "🛡️ 2e Graad",
+    "gradeColor": "blue",
+    "theme": "Influencers & Reclame",
+    "themeIcon": "🕵️‍♂️",
+    "title": "De YouTuber die zweert bij één drankje",
+    "scenario": "Je favoriete gamer drinkt in elke stream een felgekleurd energiedrankje en zegt: \"Zonder dit drankje verlies ik al mijn potjes, jullie MOETEN dit ook kopen!\". Rechtsonder staat heel klein \"#ad\". Wat is hier aan de hand?",
+    "optionA": {
+      "label": "GROEN (A)",
+      "text": "Het is betaalde reclame. De gamer krijgt duizenden euro's van het merk om reclame te maken.",
+      "isCorrect": true,
+      "color": "emerald",
+      "cardColor": "border-emerald-500 bg-emerald-50 text-emerald-950"
+    },
+    "optionB": {
+      "label": "ROOD (B)",
+      "text": "De gamer meent het echt uit de grond van zijn hart en wil gewoon zijn fans helpen beter te worden.",
+      "isCorrect": false,
+      "color": "rose",
+      "cardColor": "border-rose-500 bg-rose-50 text-rose-950"
+    },
+    "explanation": "Influencers zijn wandelende reclameborden. \"#ad\", \"#sp\" of \"betaald partnerschap\" betekent dat ze geld krijgen om jou te verleiden iets te kopen. Kijk altijd met een kritische bril naar wat makers aanprijzen.",
+    "debatePrompts": [
+      "Wie volgt er YouTubers of TikTokkers die vaak producten laten zien?",
+      "Waarom proberen bedrijven juist populaire gamers in te zetten om aan kinderen te verkopen?",
+      "Zijn die energiedrankjes eigenlijk wel gezond voor kinderen van de basisschool?"
+    ]
+  },
+  {
+    "id": "2e-5",
+    "grade": "2e Graad (3e-4e leerjaar)",
+    "gradeNum": 2,
+    "gradeBadge": "🛡️ 2e Graad",
+    "gradeColor": "blue",
+    "theme": "Schermtijd & Balans",
+    "themeIcon": "⚖️",
+    "title": "Buiten voetballen of nog 3 uur Brawl Stars?",
+    "scenario": "Het is woensdagnamiddag en stralend lenteweer. Je vrienden bellen aan om te voetballen op het pleintje. Maar er is net een tijdelijk \"Double XP Event\" in je lievelingsgame. Wat kies je?",
+    "optionA": {
+      "label": "GROEN (A)",
+      "text": "Je trekt je schoenen aan en gaat lekker buiten ravotten met je vrienden in de echte wereld.",
+      "isCorrect": true,
+      "color": "emerald",
+      "cardColor": "border-emerald-500 bg-emerald-50 text-emerald-950"
+    },
+    "optionB": {
+      "label": "ROOD (B)",
+      "text": "Je zegt je vrienden af en blijft 4 uur alleen in je donkere kamer op je telefoon tokkelen.",
+      "isCorrect": false,
+      "color": "rose",
+      "cardColor": "border-rose-500 bg-rose-50 text-rose-950"
+    },
+    "explanation": "Spelmakers gebruiken \"FOMO\" (Fear Of Missing Out / bang om iets te missen) met tijdelijke events om je binnen te houden. Echte herinneringen, beweging en vriendschap in het echte leven zijn 100x waardevoller dan digitale punten.",
+    "debatePrompts": [
+      "Wat is FOMO en hoe proberen games zoals Fortnite of Brawl Stars jou elke dag te laten inloggen (bijv. daily streaks)?",
+      "Hoe voel je je na 4 uur achter elkaar gamen vergeleken met een namiddag buiten spelen?",
+      "Hoe kun je zorgen voor een gezonde balans tussen scherm en echt leven?"
+    ]
+  },
+  {
+    "id": "2e-6",
+    "grade": "2e Graad (3e-4e leerjaar)",
+    "gradeNum": 2,
+    "gradeBadge": "🛡️ 2e Graad",
+    "gradeColor": "blue",
+    "theme": "Cookies & Toestemming",
+    "themeIcon": "🍪",
+    "title": "De grote groene knop \"Accepteer Alle Cookies\"",
+    "scenario": "Je opent een website voor een spreekbeurt over dolfijnen. Er springt een groot venster over het scherm met een enorme groene knop: \"ACCEPTEER ALLES\". Wat gebeurt er als je daarop klikt?",
+    "optionA": {
+      "label": "GROEN (A)",
+      "text": "De site krijgt toestemming om te volgen wat je leest en klikt om advertenties op jou af te stemmen.",
+      "isCorrect": true,
+      "color": "emerald",
+      "cardColor": "border-emerald-500 bg-emerald-50 text-emerald-950"
+    },
+    "optionB": {
+      "label": "ROOD (B)",
+      "text": "Je krijgt gratis chocoladekoekjes thuisbezorgd met de post.",
+      "isCorrect": false,
+      "color": "rose",
+      "cardColor": "border-rose-500 bg-rose-50 text-rose-950"
+    },
+    "explanation": "Internetcookies zijn digitale kruimels die bijhouden welke pagina's je bezoekt. Websites maken de knop \"Accepteer Alles\" expres groot en groen zodat je er gedachteloos op klikt. Klik liever op \"Alleen Noodzakelijk\" als dat kan!",
+    "debatePrompts": [
+      "Hebben jullie al gemerkt dat als je zoekt op \"nieuwe sneakers\", je daarna overal sneaker-advertenties te zien krijgt?",
+      "Waarom heet dit een \"dark pattern\" (een designtruc om je te laten instemmen met tracking)?",
+      "Hoe kun je verstandig omgaan met cookie-meldingen?"
+    ]
+  },
+  {
+    "id": "2e-7",
+    "grade": "2e Graad (3e-4e leerjaar)",
+    "gradeNum": 2,
+    "gradeBadge": "🛡️ 2e Graad",
+    "gradeColor": "blue",
+    "theme": "Zoekmachines & Feiten",
+    "themeIcon": "🔍",
+    "title": "Is het eerste zoekresultaat op Google altijd het beste?",
+    "scenario": "Je zoekt op Google voor je huiswerk naar informatie over de Romeinen. Bovenaan staat een resultaat met een klein vakje \"Gesponsord\" of \"Ad\". Is dit automatisch het meest betrouwbare artikel?",
+    "optionA": {
+      "label": "GROEN (A)",
+      "text": "Nee! Dat bedrijf heeft Google betaald om bovenaan te staan. Kijk liever naar officiële encyclopedieën of museum-websites.",
+      "isCorrect": true,
+      "color": "emerald",
+      "cardColor": "border-emerald-500 bg-emerald-50 text-emerald-950"
+    },
+    "optionB": {
+      "label": "ROOD (B)",
+      "text": "Ja! Google zet altijd de allerbeste en slimste pagina helemaal bovenaan.",
+      "isCorrect": false,
+      "color": "rose",
+      "cardColor": "border-rose-500 bg-rose-50 text-rose-950"
+    },
+    "explanation": "Google is een commercieel bedrijf. De bovenste resultaten zijn vaak advertenties van wie het meeste geld betaalt. Scroll altijd iets verder naar betrouwbare bronnen zoals Karrewiet, Wikikids of schoolwebsites.",
+    "debatePrompts": [
+      "Hoe herken je een advertentie tussen de zoekresultaten op Google?",
+      "Welke websites gebruiken jullie in de klas als je betrouwbare informatie zoekt?",
+      "Waarom mag je nooit zomaar één website geloven voor een belangrijk feit?"
+    ]
+  },
+  {
+    "id": "2e-8",
+    "grade": "2e Graad (3e-4e leerjaar)",
+    "gradeNum": 2,
+    "gradeBadge": "🛡️ 2e Graad",
+    "gradeColor": "blue",
+    "theme": "Gamen & In-Game Aankopen",
+    "themeIcon": "💎",
+    "title": "De V-Bucks & Robux val",
+    "scenario": "In een gratis spelletje kun je een \"Lootbox\" of zeldzame skin kopen voor 100 diamanten. Je hebt er maar 10. Het spel zegt: \"Voer de kredietkaart van je ouders in voor 90 gratis extra diamanten!\". Wat doe je?",
+    "optionA": {
+      "label": "GROEN (A)",
+      "text": "Stop! Vraag ALTIJD eerst toestemming aan je ouders voor je ook maar ergens betaalgegevens invoert.",
+      "isCorrect": true,
+      "color": "emerald",
+      "cardColor": "border-emerald-500 bg-emerald-50 text-emerald-950"
+    },
+    "optionB": {
+      "label": "ROOD (B)",
+      "text": "Snel de kaart uit de portefeuille van mama pakken en intypen, want het is toch maar een spelletje.",
+      "isCorrect": false,
+      "color": "rose",
+      "cardColor": "border-rose-500 bg-rose-50 text-rose-950"
+    },
+    "explanation": "In-app aankopen zijn écht geld van je ouders. Sommige games maken het expres zo makkelijk dat kinderen zonder het te beseffen honderden euro's uitgeven aan digitale plaatjes. Vraag altijd eerst toestemming!",
+    "debatePrompts": [
+      "Waarom geven games jou eerst gratis spulletjes om je daarna te verleiden echt geld uit te geven?",
+      "Wat is het verschil tussen speelgeld in een game en het echte geld waar je ouders hard voor werken?",
+      "Wie heeft duidelijke afspraken thuis over wel of niet geld uitgeven in games?"
+    ]
+  },
+  {
+    "id": "3e-1",
+    "grade": "3e Graad (5e-6e leerjaar)",
+    "gradeNum": 3,
+    "gradeBadge": "🚀 3e Graad",
+    "gradeColor": "indigo",
+    "theme": "AI & Deepfakes",
+    "themeIcon": "🤖",
+    "title": "Een virale video van de schooldirecteur die raar danst",
+    "scenario": "Er gaat een video viraal op Instagram waarin jullie schooldirecteur op de speelplaats danst en rare scheldwoorden roept. De mond beweegt houterig en de vingers zien er gek uit met 6 vingers. Wat doe je?",
+    "optionA": {
+      "label": "GROEN (A)",
+      "text": "Niet verder doorsturen! Het is overduidelijk een AI-deepfake die iemands reputatie beschadigt. Meld het aan een leerkracht.",
+      "isCorrect": true,
+      "color": "emerald",
+      "cardColor": "border-emerald-500 bg-emerald-50 text-emerald-950"
+    },
+    "optionB": {
+      "label": "ROOD (B)",
+      "text": "Direct in al je WhatsApp-groepen en op TikTok reposten, want dit moet iedereen zien!",
+      "isCorrect": false,
+      "color": "rose",
+      "cardColor": "border-rose-500 bg-rose-50 text-rose-950"
+    },
+    "explanation": "Generatieve AI maakt het kinderspel om video's en stemmen te vervalsen (deepfakes). Het verspreiden van valse beelden van anderen is strafbaar (smaad, laster en inbreuk op portretrecht). Let op AI-artefacten zoals vreemde handen, tanden of onscherpe randen!",
+    "debatePrompts": [
+      "Welke kenmerken verraden vaak dat een foto of video door AI gegenereerd is?",
+      "Welke schade kan een deepfake toebrengen aan een slachtoffer?",
+      "Waarom ben je medeverantwoordelijk als je een schadelijke deepfake verder doorstuurt?"
+    ]
+  },
+  {
+    "id": "3e-2",
+    "grade": "3e Graad (5e-6e leerjaar)",
+    "gradeNum": 3,
+    "gradeBadge": "🚀 3e Graad",
+    "gradeColor": "indigo",
+    "theme": "Phishing & Cybercriminaliteit",
+    "themeIcon": "🎣",
+    "title": "De sms van \"Itsme\" / \"Bpost\": Dringend actie vereist!",
+    "scenario": "Je krijgt een sms: \"Belangrijke waarschuwing: Uw account wordt binnen 2 uur geblokkeerd tenzij u direct inlogt via http://itsme-verificatie-login9.cc\". Wat doe je?",
+    "optionA": {
+      "label": "GROEN (A)",
+      "text": "Meteen verwijderen en blokkeren! Officiële instanties sturen NOOIT sms'jes met paniek-deadlines en rare links.",
+      "isCorrect": true,
+      "color": "emerald",
+      "cardColor": "border-emerald-500 bg-emerald-50 text-emerald-950"
+    },
+    "optionB": {
+      "label": "ROOD (B)",
+      "text": "Snel op de link klikken en al je wachtwoorden invullen uit schrik voor de blokkade.",
+      "isCorrect": false,
+      "color": "rose",
+      "cardColor": "border-rose-500 bg-rose-50 text-rose-950"
+    },
+    "explanation": "Dit is een klassieke phishing-aanval. Oplichters spelen in op angst en tijdsdruk (sense of urgency) om je inloggegevens te stelen. Controleer altijd de exacte domeinnaam en gebruik waar mogelijk Tweestapsverificatie (2FA)!",
+    "debatePrompts": [
+      "Wat zijn de drie alarmsignalen van phishing (tijdsdruk, vreemde link, vraag naar gegevens)?",
+      "Waarom is Tweestapsverificatie (2FA) zoveel veiliger dan alleen een wachtwoord?",
+      "Wat kun je doen als iemand thuis per ongeluk toch op zo'n link heeft geklikt?"
+    ]
+  },
+  {
+    "id": "3e-3",
+    "grade": "3e Graad (5e-6e leerjaar)",
+    "gradeNum": 3,
+    "gradeBadge": "🚀 3e Graad",
+    "gradeColor": "indigo",
+    "theme": "Algoritmes & De 'For You' Bubbel",
+    "themeIcon": "🌪️",
+    "title": "Waarom ziet de TikTok-feed van je buurman er compleet anders uit?",
+    "scenario": "Jij en je klasgenoot openen tegelijkertijd TikTok of YouTube Shorts. Jouw feed staat vol met voetbal en grappen, terwijl die van je klasgenoot alleen maar make-up en anime toont. Waarom is dat?",
+    "optionA": {
+      "label": "GROEN (A)",
+      "text": "Algoritmes houden elke seconde kijktijd, like en swipe bij en serveren alleen wat jou zo lang mogelijk verslaafd aan het scherm houdt.",
+      "isCorrect": true,
+      "color": "emerald",
+      "cardColor": "border-emerald-500 bg-emerald-50 text-emerald-950"
+    },
+    "optionB": {
+      "label": "ROOD (B)",
+      "text": "Puur toeval! TikTok toont gewoon willekeurige filmpjes van mensen die toevallig online zijn.",
+      "isCorrect": false,
+      "color": "rose",
+      "cardColor": "border-rose-500 bg-rose-50 text-rose-950"
+    },
+    "explanation": "Dit fenomeen heet de \"Filterbubbel\" of \"Echokamer\". Het algoritme optimaliseert niet voor waarheid of kwaliteit, maar voor \"Watch Time\" (kijktijd). Daardoor krijg je steeds extremere versies te zien van wat je al leuk vond.",
+    "debatePrompts": [
+      "Hoe merkt het algoritme dat jij een video interessant vindt, zelfs als je géén like geeft (bv. doorkijken of herbekijken)?",
+      "Wat zijn de gevaren van een filterbubbel als het gaat over nieuws of politieke meningen?",
+      "Hoe kun je je eigen algoritme 'resetten' of uit je bubbel breken?"
+    ]
+  },
+  {
+    "id": "3e-4",
+    "grade": "3e Graad (5e-6e leerjaar)",
+    "gradeNum": 3,
+    "gradeBadge": "🚀 3e Graad",
+    "gradeColor": "indigo",
+    "theme": "Factchecken & Fake News",
+    "themeIcon": "📰",
+    "title": "Een sensationeel nieuwsbericht: \"Schoolweek verplicht naar 6 dagen!\"",
+    "scenario": "Op TikTok deelt een anoniem kanaal een screenshot van wat lijkt op VRT NWS met de kop: \"Minister beslist: Vanaf november ook op zaterdag les\". Duizenden boze reacties stromen binnen. Wat doe je?",
+    "optionA": {
+      "label": "GROEN (A)",
+      "text": "Factchecken! Surf zelf naar vrtnws.be of belga.be om te controleren of betrouwbare nieuwsbronnen dit bevestigen.",
+      "isCorrect": true,
+      "color": "emerald",
+      "cardColor": "border-emerald-500 bg-emerald-50 text-emerald-950"
+    },
+    "optionB": {
+      "label": "ROOD (B)",
+      "text": "Meteen geloven, woedend reageren en een petitie starten tegen de school.",
+      "isCorrect": false,
+      "color": "rose",
+      "cardColor": "border-rose-500 bg-rose-50 text-rose-950"
+    },
+    "explanation": "Screenshots van nieuwssites zijn binnen 10 seconden te vervalsen met \"Inspect Element\" in de browser. Fake news verspreidt zich 6 keer sneller dan echt nieuws omdat het sterke emoties (zoals woede of angst) oproept. Doe altijd aan lateraal lezen!",
+    "debatePrompts": [
+      "Waarom verspreidt nepnieuws zich sneller dan echt nieuws op sociale media?",
+      "Wat is \"lateraal lezen\" (een nieuw tabblad openen en zoeken wat andere bronnen zeggen)?",
+      "Wie verdient er geld aan ophef en clickbait?"
+    ]
+  },
+  {
+    "id": "3e-5",
+    "grade": "3e Graad (5e-6e leerjaar)",
+    "gradeNum": 3,
+    "gradeBadge": "🚀 3e Graad",
+    "gradeColor": "indigo",
+    "theme": "Digitale Voetafdruk & Toekomst",
+    "themeIcon": "👣",
+    "title": "Een boze reactie met scheldwoorden onder een YouTube-video",
+    "scenario": "Iemand maakt een video met een mening waar jij het totaal niet mee eens bent. Je wilt reageren: \"Jij bent de domste idioot ooit, verwijder je kanaal!\". Plaats je deze reactie onder je eigen Google-account?",
+    "optionA": {
+      "label": "GROEN (A)",
+      "text": "Nee. Alles wat je online typt laat een permanente digitale voetafdruk achter die toekomstige scholen of werkgevers kunnen terugvinden.",
+      "isCorrect": true,
+      "color": "emerald",
+      "cardColor": "border-emerald-500 bg-emerald-50 text-emerald-950"
+    },
+    "optionB": {
+      "label": "ROOD (B)",
+      "text": "Ja, het internet is vrij en anoniem, dus je mag uitschelden wie je wilt zonder gevolgen.",
+      "isCorrect": false,
+      "color": "rose",
+      "cardColor": "border-rose-500 bg-rose-50 text-rose-950"
+    },
+    "explanation": "Het internet vergeet niets. Zelfs als je een comment achteraf verwijdert, bestaan er screenshots en databases. Je \"digitale reputatie\" begint nu al. Formuleer een inhoudelijk argument of scroll gewoon verder.",
+    "debatePrompts": [
+      "Zou je diezelfde woorden recht in iemands gezicht durven zeggen op straat?",
+      "Waarom denken mensen online soms onterecht dat ze onzichtbaar of anoniem zijn?",
+      "Wat zou je willen dat iemand over jou vindt als ze je naam over 10 jaar googelen?"
+    ]
+  },
+  {
+    "id": "3e-6",
+    "grade": "3e Graad (5e-6e leerjaar)",
+    "gradeNum": 3,
+    "gradeBadge": "🚀 3e Graad",
+    "gradeColor": "indigo",
+    "theme": "Online Burgerschap & Meningsuiting",
+    "themeIcon": "📢",
+    "title": "Een online petitie starten voor meer groen op de speelplaats",
+    "scenario": "De leerlingenraad wil graag meer bomen en een voetbalveld op school. Iemand stelt voor: \"Laten we een online actie opzetten en onze plannen netjes voorleggen aan de directie en het oudercomité\". Is dit een goede inzet van media?",
+    "optionA": {
+      "label": "GROEN (A)",
+      "text": "Ja! Digitale media gebruiken voor positieve verandering, dialoog en burgerparticipatie is top!",
+      "isCorrect": true,
+      "color": "emerald",
+      "cardColor": "border-emerald-500 bg-emerald-50 text-emerald-950"
+    },
+    "optionB": {
+      "label": "ROOD (B)",
+      "text": "Nee, online actievoeren haalt nooit iets uit, je kunt beter stiekem spijbelen.",
+      "isCorrect": false,
+      "color": "rose",
+      "cardColor": "border-rose-500 bg-rose-50 text-rose-950"
+    },
+    "explanation": "Mediawijsheid gaat niet alleen over gevaren vermijden, maar ook over de kracht van digitale tools benutten! Een goed onderbouwde petitie of presentatie kan echte verandering teweegbrengen in je school of gemeente.",
+    "debatePrompts": [
+      "Hebben jullie op school of in je wijk al eens meegemaakt dat een actie iets heeft veranderd?",
+      "Hoe zorg je dat een online boodschap serieus genomen wordt door volwassenen en beleidsmakers?",
+      "Wat is het verschil tussen constructief actievoeren en online trollen?"
+    ]
+  },
+  {
+    "id": "3e-7",
+    "grade": "3e Graad (5e-6e leerjaar)",
+    "gradeNum": 3,
+    "gradeBadge": "🚀 3e Graad",
+    "gradeColor": "indigo",
+    "theme": "Gaming Dark Patterns & Gokken",
+    "themeIcon": "🎰",
+    "title": "Lootboxen openen met zeldzame winkansen",
+    "scenario": "In een populaire online shooter kun je voor €2,99 een virtuele kist openen. Er is 99% kans op een waardeloze grijze sticker en 1% kans op een gouden mes. Het openen gaat gepaard met toeters, bellen en flitsende lichten. Wat is dit in werkelijkheid?",
+    "optionA": {
+      "label": "GROEN (A)",
+      "text": "Het is een gokmechanisme (gambling). Spelmakers gebruiken casino-psychologie om jongeren verslaafd te maken aan de kick van het winnen.",
+      "isCorrect": true,
+      "color": "emerald",
+      "cardColor": "border-emerald-500 bg-emerald-50 text-emerald-950"
+    },
+    "optionB": {
+      "label": "ROOD (B)",
+      "text": "Het is een eerlijk beloningssysteem dat goede spelers beloont voor hun talent.",
+      "isCorrect": false,
+      "color": "rose",
+      "cardColor": "border-rose-500 bg-rose-50 text-rose-950"
+    },
+    "explanation": "In België zijn lootboxen met echt geld zelfs officieel verboden door de Kansspelcommissie omdat ze inspelen op dezelfde hersengebieden als gokautomaten. De toeters en bellen geven een dopamine-shot zodat je opnieuw wilt proberen.",
+    "debatePrompts": [
+      "Waarom heeft België wetten ingevoerd die dit soort betaalde schatkisten verbieden in FIFA of Overwatch?",
+      "Hoe voelt het als je geld uitgeeft aan zo'n kist en er alleen troep uitkomt?",
+      "Waarom zijn games waar je kunt betalen om te winnen (\"Pay to Win\") stom voor de spelervaring?"
+    ]
+  },
+  {
+    "id": "3e-8",
+    "grade": "3e Graad (5e-6e leerjaar)",
+    "gradeNum": 3,
+    "gradeBadge": "🚀 3e Graad",
+    "gradeColor": "indigo",
+    "theme": "Privacy & Gegevenshandel",
+    "themeIcon": "🛡️",
+    "title": "\"Gratis\" quiz-app die toegang vraagt tot al je contacten en foto's",
+    "scenario": "Een app belooft: \"Upload een selfie en zie hoe je eruitziet als je 70 bent!\". Om de app te installeren moet je akkoord gaan met: \"Toegang tot je volledige fotogalerij, contactenlijst en locatie, ook voor reclamedoeleinden\". Wat doe je?",
+    "optionA": {
+      "label": "GROEN (A)",
+      "text": "Niet installeren! Als het product gratis is, ben JIJ het product. Je verkoopt je privacy voor een grappig filtertje.",
+      "isCorrect": true,
+      "color": "emerald",
+      "cardColor": "border-emerald-500 bg-emerald-50 text-emerald-950"
+    },
+    "optionB": {
+      "label": "ROOD (B)",
+      "text": "Meteen accepteren, want iedereen in de klas gebruikt het filtertje.",
+      "isCorrect": false,
+      "color": "rose",
+      "cardColor": "border-rose-500 bg-rose-50 text-rose-950"
+    },
+    "explanation": "Er bestaat geen gratis lunch op het internet. Gratis apps verkopen jouw gezichtsdata en contactgegevens aan databrokers en AI-trainingsbedrijven. Bescherm je biometrische gegevens en denk twee keer na voor je toestemming geeft!",
+    "debatePrompts": [
+      "Wat betekent de bekende uitspraak: \"Als het product gratis is, ben jij het product\"?",
+      "Waarom zijn gezichtsgegevens (biometrie) zo waardevol voor technologiebedrijven?",
+      "Welke rechten geeft de Europese privacywet (AVG / GDPR) jou als minderjarige?"
+    ]
+  }
+];
+
+    const arena = {
+      dilemmas: DILEMMAS_DATA,
+      filteredDilemmas: DILEMMAS_DATA,
+      currentIndex: 0,
+      activeFilter: 'all',
+      isRevealed: false,
+      votes: { A: 0, B: 0 },
+      soundEnabled: true,
+      audioCtx: null,
+      timerInterval: null,
+
+      init() {
+        // Query param support: ?graad=2&dilemma=2e-3
+        const params = new URLSearchParams(window.location.search);
+        const qGraad = params.get('graad');
+        const qDilemma = params.get('dilemma');
+
+        if (qGraad) {
+          const gNum = parseInt(qGraad);
+          if ([1, 2, 3].includes(gNum)) {
+            this.setFilter(gNum);
+          }
+        }
+
+        if (qDilemma) {
+          const foundIdx = this.filteredDilemmas.findIndex(d => d.id === qDilemma);
+          if (foundIdx !== -1) {
+            this.currentIndex = foundIdx;
+          }
+        }
+
+        this.renderDropdown();
+        this.renderCurrent();
+        this.initKeyboard();
+      },
+
+      initKeyboard() {
+        window.addEventListener('keydown', (e) => {
+          if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+          if (e.key === 'ArrowRight') this.next();
+          else if (e.key === 'ArrowLeft') this.prev();
+          else if (e.key === ' ' || e.key === 'Enter') {
+            e.preventDefault();
+            if (!this.isRevealed) this.reveal();
+            else this.next();
+          } else if (e.key === '1' || e.key === 'a' || e.key === 'A') {
+            this.adjustVote('A', 1);
+          } else if (e.key === '2' || e.key === 'b' || e.key === 'B') {
+            this.adjustVote('B', 1);
+          } else if (e.key === 'f' || e.key === 'F') {
+            this.toggleFullscreen();
+          }
+        });
+      },
+
+      setFilter(filter) {
+        this.activeFilter = filter;
+        if (filter === 'all') {
+          this.filteredDilemmas = this.dilemmas;
+        } else {
+          this.filteredDilemmas = this.dilemmas.filter(d => d.gradeNum === filter);
+        }
+        this.currentIndex = 0;
+
+        // Update tabs
+        ['all', 1, 2, 3].forEach(f => {
+          const btn = document.getElementById(`tab-${f}`);
+          if (btn) {
+            if (f === filter) {
+              btn.className = 'px-2.5 py-1 rounded-lg transition bg-amber-400 text-slate-950 font-black font-heading';
+            } else {
+              btn.className = 'px-2.5 py-1 rounded-lg transition text-slate-300 hover:text-white font-heading';
+            }
+          }
+        });
+
+        this.renderDropdown();
+        this.renderCurrent();
+      },
+
+      renderDropdown() {
+        const select = document.getElementById('dilemma-select');
+        if (!select) return;
+        select.innerHTML = '';
+        this.filteredDilemmas.forEach((d, idx) => {
+          const opt = document.createElement('option');
+          opt.value = idx;
+          opt.textContent = `[${d.gradeBadge}] ${d.title}`;
+          if (idx === this.currentIndex) opt.selected = true;
+          select.appendChild(opt);
+        });
+      },
+
+      jumpToDilemma(index) {
+        this.currentIndex = parseInt(index);
+        this.renderCurrent();
+      },
+
+      renderCurrent() {
+        this.isRevealed = false;
+        this.votes = { A: 0, B: 0 };
+        this.stopTimer();
+
+        const d = this.filteredDilemmas[this.currentIndex];
+        if (!d) return;
+
+        // Meta
+        const badgeGrade = document.getElementById('badge-grade');
+        badgeGrade.textContent = d.gradeBadge;
+        if (d.gradeNum === 1) badgeGrade.className = 'px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-black uppercase tracking-wider bg-amber-400 text-slate-950 font-heading shadow';
+        else if (d.gradeNum === 2) badgeGrade.className = 'px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-black uppercase tracking-wider bg-blue-500 text-white font-heading shadow';
+        else badgeGrade.className = 'px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-black uppercase tracking-wider bg-indigo-500 text-white font-heading shadow';
+
+        document.getElementById('badge-theme-icon').textContent = d.themeIcon;
+        document.getElementById('badge-theme-text').textContent = d.theme;
+        document.getElementById('counter-label').textContent = `Dilemma ${this.currentIndex + 1} van ${this.filteredDilemmas.length}`;
+        document.getElementById('bg-watermark').textContent = d.themeIcon;
+
+        // Content
+        document.getElementById('dilemma-title').textContent = d.title;
+        document.getElementById('dilemma-scenario').textContent = d.scenario;
+
+        // Options
+        document.getElementById('badge-opt-a').textContent = `🟩 ${d.optionA.label}`;
+        document.getElementById('text-opt-a').textContent = d.optionA.text;
+        document.getElementById('count-opt-a').textContent = '0';
+
+        document.getElementById('badge-opt-b').textContent = `🟥 ${d.optionB.label}`;
+        document.getElementById('text-opt-b').textContent = d.optionB.text;
+        document.getElementById('count-opt-b').textContent = '0';
+
+        // Reset styling on cards
+        const cardA = document.getElementById('card-option-a');
+        const cardB = document.getElementById('card-option-b');
+        cardA.className = 'rounded-3xl border-4 border-slate-700 bg-slate-950/90 p-6 sm:p-7 flex flex-col justify-between transition-all duration-500 shadow-xl relative group';
+        cardB.className = 'rounded-3xl border-4 border-slate-700 bg-slate-950/90 p-6 sm:p-7 flex flex-col justify-between transition-all duration-500 shadow-xl relative group';
+
+        const iconA = document.getElementById('status-icon-a');
+        const iconB = document.getElementById('status-icon-b');
+        iconA.classList.add('opacity-0');
+        iconB.classList.add('opacity-0');
+
+        // Banner and reveal section
+        document.getElementById('vote-phase-banner').classList.remove('hidden');
+        document.getElementById('reveal-section').classList.add('hidden');
+        document.getElementById('vote-result-banner').classList.add('hidden');
+
+        // Explanation & Prompts
+        document.getElementById('explanation-text').textContent = d.explanation;
+        const promptList = document.getElementById('debate-prompts-list');
+        promptList.innerHTML = '';
+        d.debatePrompts.forEach(p => {
+          const li = document.createElement('li');
+          li.textContent = p;
+          promptList.appendChild(li);
+        });
+
+        // Dropdown sync
+        const select = document.getElementById('dilemma-select');
+        if (select) select.value = this.currentIndex;
+
+        // Nav buttons state
+        document.getElementById('prev-btn').disabled = (this.currentIndex === 0);
+        document.getElementById('prev-btn').style.opacity = (this.currentIndex === 0) ? '0.5' : '1';
+        document.getElementById('next-btn').disabled = (this.currentIndex === this.filteredDilemmas.length - 1);
+        document.getElementById('next-btn').style.opacity = (this.currentIndex === this.filteredDilemmas.length - 1) ? '0.5' : '1';
+      },
+
+      adjustVote(option, delta) {
+        if (this.isRevealed) return;
+        this.votes[option] = Math.max(0, this.votes[option] + delta);
+        document.getElementById(`count-opt-${option.toLowerCase()}`).textContent = this.votes[option];
+        this.playPopSound();
+      },
+
+      reveal() {
+        if (this.isRevealed) return;
+        this.isRevealed = true;
+        this.stopTimer();
+
+        const d = this.filteredDilemmas[this.currentIndex];
+        const cardA = document.getElementById('card-option-a');
+        const cardB = document.getElementById('card-option-b');
+        const iconA = document.getElementById('status-icon-a');
+        const iconB = document.getElementById('status-icon-b');
+
+        // Confetti & Sound
+        if (typeof confetti === 'function') {
+          confetti({
+            particleCount: 80,
+            spread: 90,
+            origin: { y: 0.6 }
+          });
+        }
+        this.playChimeSound();
+
+        // Reveal card styles
+        if (d.optionA.isCorrect) {
+          cardA.className = 'rounded-3xl border-4 border-emerald-400 bg-gradient-to-b from-emerald-950/90 to-slate-950 p-6 sm:p-7 flex flex-col justify-between transition-all duration-500 shadow-2xl scale-[1.02] ring-4 ring-emerald-500/20';
+          iconA.textContent = '🏆 BINNEN SCHAAL VAN M';
+          iconA.className = 'text-xs font-black px-2.5 py-1 rounded-full bg-emerald-400 text-slate-950 font-heading opacity-100';
+
+          cardB.className = 'rounded-3xl border-4 border-slate-800 bg-slate-950/50 opacity-60 p-6 sm:p-7 flex flex-col justify-between transition-all duration-500';
+          iconB.textContent = '⚠️ VALKUIL';
+          iconB.className = 'text-xs font-black px-2.5 py-1 rounded-full bg-rose-500 text-white font-heading opacity-100';
+        } else {
+          cardB.className = 'rounded-3xl border-4 border-emerald-400 bg-gradient-to-b from-emerald-950/90 to-slate-950 p-6 sm:p-7 flex flex-col justify-between transition-all duration-500 shadow-2xl scale-[1.02] ring-4 ring-emerald-500/20';
+          iconB.textContent = '🏆 BINNEN SCHAAL VAN M';
+          iconB.className = 'text-xs font-black px-2.5 py-1 rounded-full bg-emerald-400 text-slate-950 font-heading opacity-100';
+
+          cardA.className = 'rounded-3xl border-4 border-slate-800 bg-slate-950/50 opacity-60 p-6 sm:p-7 flex flex-col justify-between transition-all duration-500';
+          iconA.textContent = '⚠️ VALKUIL';
+          iconA.className = 'text-xs font-black px-2.5 py-1 rounded-full bg-rose-500 text-white font-heading opacity-100';
+        }
+
+        // Hide vote banner, show reveal section
+        document.getElementById('vote-phase-banner').classList.add('hidden');
+        document.getElementById('reveal-section').classList.remove('hidden');
+
+        // Show Vote result summary if votes were entered
+        const totalVotes = this.votes.A + this.votes.B;
+        if (totalVotes > 0) {
+          const resBanner = document.getElementById('vote-result-banner');
+          const correctOption = d.optionA.isCorrect ? 'A' : 'B';
+          const correctVotes = this.votes[correctOption];
+          const pct = Math.round((correctVotes / totalVotes) * 100);
+
+          resBanner.innerHTML = `
+            <div class="flex flex-wrap items-center justify-center gap-4 text-sm sm:text-base font-heading">
+              <span class="text-amber-300">📊 Stemuitslag van de klas:</span>
+              <span class="text-emerald-400 font-bold">${this.votes.A} stemmen voor Optie A</span>
+              <span>vs</span>
+              <span class="text-rose-400 font-bold">${this.votes.B} stemmen voor Optie B</span>
+              <span class="bg-amber-400 text-slate-950 px-2.5 py-0.5 rounded-full font-black text-xs">${pct}% koos de veilige optie!</span>
+            </div>
+          `;
+          resBanner.classList.remove('hidden');
+        }
+
+        // Scroll to explanation smoothly if on smaller viewport
+        document.getElementById('reveal-section').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      },
+
+      resetVoting() {
+        this.renderCurrent();
+      },
+
+      next() {
+        if (this.currentIndex < this.filteredDilemmas.length - 1) {
+          this.currentIndex++;
+          this.renderCurrent();
+        }
+      },
+
+      prev() {
+        if (this.currentIndex > 0) {
+          this.currentIndex--;
+          this.renderCurrent();
+        }
+      },
+
+      random() {
+        const randIdx = Math.floor(Math.random() * this.filteredDilemmas.length);
+        this.currentIndex = randIdx;
+        this.renderCurrent();
+      },
+
+      setZoom(level) {
+        document.body.classList.remove('zoom-normal', 'zoom-large', 'zoom-extra');
+        document.body.classList.add(`zoom-${level}`);
+
+        ['normal', 'large', 'extra'].forEach(lvl => {
+          const btn = document.getElementById(`zoom-${lvl}-btn`);
+          if (btn) {
+            if (lvl === level) {
+              btn.classList.add('bg-slate-700', 'text-white');
+              btn.classList.remove('text-slate-300');
+            } else {
+              btn.classList.remove('bg-slate-700', 'text-white');
+              btn.classList.add('text-slate-300');
+            }
+          }
+        });
+      },
+
+      toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        } else {
+          if (document.exitFullscreen) {
+            document.exitFullscreen().catch(() => {});
+          }
+        }
+      },
+
+      toggleSound() {
+        this.soundEnabled = !this.soundEnabled;
+        const icon = document.getElementById('sound-icon');
+        if (icon) icon.textContent = this.soundEnabled ? '🔊' : '🔇';
+      },
+
+      startTimer(seconds) {
+        this.stopTimer();
+        const display = document.getElementById('timer-display');
+        display.classList.remove('hidden');
+        let remaining = seconds;
+        display.textContent = `${remaining}s`;
+
+        this.timerInterval = setInterval(() => {
+          remaining--;
+          if (remaining > 0) {
+            display.textContent = `${remaining}s`;
+            if (remaining <= 5) this.playBeepSound();
+          } else {
+            display.textContent = '⏰ Tijd!';
+            this.stopTimer();
+            this.playChimeSound();
+          }
+        }, 1000);
+      },
+
+      stopTimer() {
+        if (this.timerInterval) {
+          clearInterval(this.timerInterval);
+          this.timerInterval = null;
+        }
+        const display = document.getElementById('timer-display');
+        if (display) display.classList.add('hidden');
+      },
+
+      // Web Audio sound effects (pure synthetic, zero external asset dependencies)
+      getAudioContext() {
+        if (!this.audioCtx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) this.audioCtx = new AudioContext();
+        }
+        if (this.audioCtx && this.audioCtx.state === 'suspended') {
+          this.audioCtx.resume();
+        }
+        return this.audioCtx;
+      },
+
+      playPopSound() {
+        if (!this.soundEnabled) return;
+        try {
+          const ctx = this.getAudioContext();
+          if (!ctx) return;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(440, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.08);
+          gain.gain.setValueAtTime(0.15, ctx.currentTime);
+          gain.gain.linearRampToValueAtTime(0.01, ctx.currentTime + 0.08);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.08);
+        } catch (e) {}
+      },
+
+      playBeepSound() {
+        if (!this.soundEnabled) return;
+        try {
+          const ctx = this.getAudioContext();
+          if (!ctx) return;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(600, ctx.currentTime);
+          gain.gain.setValueAtTime(0.08, ctx.currentTime);
+          gain.gain.linearRampToValueAtTime(0.01, ctx.currentTime + 0.1);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.1);
+        } catch (e) {}
+      },
+
+      playChimeSound() {
+        if (!this.soundEnabled) return;
+        try {
+          const ctx = this.getAudioContext();
+          if (!ctx) return;
+          const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+          notes.forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.08);
+            gain.gain.setValueAtTime(0.2, ctx.currentTime + i * 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.08 + 0.5);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + i * 0.08);
+            osc.stop(ctx.currentTime + i * 0.08 + 0.5);
+          });
+        } catch (e) {}
+      }
+    };
+
+    window.arena = arena;
+    window.onload = function() {
+      arena.init();
+    };
+  </script>
+</body>
+</html>
