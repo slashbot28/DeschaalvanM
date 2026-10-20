@@ -182,8 +182,321 @@
         </div>
       </div>
 
+      
+      <!-- INTERACTIEVE AVONTURENKAART (KRITIKAT'S SPEELBORD / EILANDROUTE) -->
+      <div id="adventure-map-section" class="mb-8">
+        <!-- Bovenbalk van het speelbord: Titel, voortgang & View Toggle -->
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4">
+          <div class="flex items-center space-x-3">
+            <div class="w-12 h-12 bg-yellow-400 border-2 border-yellow-500 rounded-2xl flex items-center justify-center text-3xl shadow-sm animate-bounce-gentle">
+              🗺️
+            </div>
+            <div>
+              <div class="flex items-center space-x-2">
+                <span class="text-xs uppercase font-black text-amber-700 tracking-wider">Kritikat's Avonturenkaart</span>
+                <span class="bg-yellow-200 text-yellow-900 text-[10px] font-black px-2 py-0.5 rounded-full border border-yellow-400">Interactief Speelbord</span>
+              </div>
+              <h3 class="text-xl sm:text-2xl font-bold text-slate-900 font-heading">
+                Het Eilandenpad naar het Feestkasteel 🏰
+              </h3>
+            </div>
+          </div>
+
+          <!-- Weergave Toggle: Speelbord vs Tegels -->
+          <div class="inline-flex bg-amber-100 p-1 rounded-2xl border-2 border-amber-300 shadow-inner self-end sm:self-auto">
+            <button id="view-mode-map-btn" onclick="app.setHomeView('map')" class="px-3.5 py-1.5 rounded-xl font-black text-xs transition bg-white text-slate-900 shadow cursor-pointer flex items-center space-x-1.5 font-heading">
+              <span>🗺️</span>
+              <span>Speelbord</span>
+            </button>
+            <button id="view-mode-grid-btn" onclick="app.setHomeView('grid')" class="px-3.5 py-1.5 rounded-xl font-bold text-xs transition text-slate-600 hover:text-slate-900 cursor-pointer flex items-center space-x-1.5 font-heading">
+              <span>📋</span>
+              <span>Doosjes</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- HET SPEELBORD ZELF -->
+        <div id="speelbord-board" class="relative rounded-3xl bg-gradient-to-b from-amber-100 via-sky-50 to-yellow-100/70 border-4 border-yellow-400 p-4 sm:p-7 shadow-xl overflow-hidden">
+          
+          <!-- Decoratieve speelse achtergrondelementen -->
+          <div class="absolute top-4 left-6 text-4xl opacity-25 pointer-events-none floating-icon">🐱</div>
+          <div class="absolute top-8 right-12 text-5xl opacity-20 pointer-events-none floating-delay">☁️</div>
+          <div class="absolute bottom-6 right-1/3 text-4xl opacity-20 pointer-events-none floating-icon">🐾</div>
+          <div class="absolute top-1/2 left-8 text-3xl opacity-20 pointer-events-none">⭐</div>
+          <div class="absolute bottom-10 left-16 text-3xl opacity-25 pointer-events-none">🌳</div>
+          <div class="absolute top-1/3 right-8 text-3xl opacity-25 pointer-events-none">🌈</div>
+
+          <!-- Kaart Header Banner -->
+          <div class="relative z-10 flex flex-wrap items-center justify-between bg-white/90 backdrop-blur-md rounded-2xl p-3 sm:p-4 border-2 border-yellow-300 mb-6 gap-2 shadow-sm">
+            <div class="flex items-center space-x-2 text-xs sm:text-sm font-bold text-slate-800">
+              <span class="text-xl">🐾</span>
+              <span>Stap met Kritikat van eiland naar eiland, verzamel alle <strong>7 sterren</strong> en open het Feestkasteel!</span>
+            </div>
+            <div class="flex items-center space-x-2">
+              <span class="text-xs font-bold text-slate-600">Nu aan de beurt:</span>
+              <span id="map-current-step-label" class="bg-yellow-400 text-slate-950 font-black text-xs px-2.5 py-1 rounded-full shadow-sm font-heading">
+                Missie 1
+              </span>
+            </div>
+          </div>
+
+          <!-- DESKTOP SERPENTINE ROUTE (md & lg scherm) -->
+          <div class="hidden md:block relative z-10">
+            <!-- RIJ 1: Eilanden 1, 2, 3, 4 (Van Links naar Rechts) -->
+            <div class="flex items-center justify-between mb-12 relative">
+              <!-- Eiland 1 -->
+              <div class="map-island group relative flex flex-col items-center flex-1" id="island-node-1">
+                <div id="island-flag-1" class="absolute -top-7 right-3 transition-all duration-500 opacity-0 transform -translate-y-2 pointer-events-none z-20">
+                  <span class="inline-flex items-center gap-1 bg-emerald-500 text-white font-black text-[11px] px-2.5 py-0.5 rounded-full shadow-md animate-bounce-gentle">
+                    <span>🚩</span> <span>Voltooid!</span>
+                  </span>
+                </div>
+                <div id="island-avatar-1" class="absolute -top-12 left-1/2 transform -translate-x-1/2 transition-all duration-500 z-30 hidden pointer-events-none">
+                  <div class="flex flex-col items-center">
+                    <div class="bg-yellow-400 text-slate-950 font-black text-[11px] px-2.5 py-0.5 rounded-full shadow-lg border border-yellow-500 whitespace-nowrap animate-pulse font-heading">
+                      Hier ben jij! 🐾
+                    </div>
+                    <div class="text-3xl filter drop-shadow-md animate-bounce mt-0.5 map-avatar-target">🦊</div>
+                  </div>
+                </div>
+                <button onclick="app.openMission(1)" class="w-20 h-20 lg:w-24 lg:h-24 rounded-3xl border-4 border-amber-300 bg-white hover:bg-amber-50 shadow-lg hover:shadow-2xl transition transform hover:scale-105 active:scale-95 flex flex-col items-center justify-center relative cursor-pointer big-btn" id="island-btn-1">
+                  <span class="text-3xl lg:text-4xl mb-0.5 group-hover:scale-110 transition">⏰</span>
+                  <span class="text-[10px] font-black uppercase text-amber-700 tracking-wider font-heading">Level 1</span>
+                  <div id="island-star-1" class="absolute -bottom-2.5 bg-yellow-400 text-slate-950 font-black text-[10px] px-2 py-0.5 rounded-full border border-yellow-500 shadow-sm hidden font-heading">
+                    ⭐ Ster 1
+                  </div>
+                </button>
+                <div class="mt-2 text-center max-w-[130px]">
+                  <h4 class="font-bold text-xs lg:text-sm text-slate-900 leading-tight font-heading">Schermtijd</h4>
+                  <span class="text-[10px] font-bold text-slate-500">~4 min</span>
+                </div>
+              </div>
+
+              <!-- Pad 1 -> 2 -->
+              <div id="map-path-1" class="flex-1 h-3.5 bg-slate-200/90 rounded-full mx-2 relative overflow-hidden shadow-inner border border-slate-300">
+                <div id="map-fill-1" class="h-full w-0 bg-gradient-to-r from-yellow-400 via-amber-400 to-emerald-400 rounded-full transition-all duration-700"></div>
+              </div>
+
+              <!-- Eiland 2 -->
+              <div class="map-island group relative flex flex-col items-center flex-1" id="island-node-2">
+                <div id="island-flag-2" class="absolute -top-7 right-3 transition-all duration-500 opacity-0 transform -translate-y-2 pointer-events-none z-20">
+                  <span class="inline-flex items-center gap-1 bg-emerald-500 text-white font-black text-[11px] px-2.5 py-0.5 rounded-full shadow-md animate-bounce-gentle">
+                    <span>🚩</span> <span>Voltooid!</span>
+                  </span>
+                </div>
+                <div id="island-avatar-2" class="absolute -top-12 left-1/2 transform -translate-x-1/2 transition-all duration-500 z-30 hidden pointer-events-none">
+                  <div class="flex flex-col items-center">
+                    <div class="bg-yellow-400 text-slate-950 font-black text-[11px] px-2.5 py-0.5 rounded-full shadow-lg border border-yellow-500 whitespace-nowrap animate-pulse font-heading">
+                      Hier ben jij! 🐾
+                    </div>
+                    <div class="text-3xl filter drop-shadow-md animate-bounce mt-0.5 map-avatar-target">🦊</div>
+                  </div>
+                </div>
+                <button onclick="app.openMission(2)" class="w-20 h-20 lg:w-24 lg:h-24 rounded-3xl border-4 border-sky-300 bg-white hover:bg-sky-50 shadow-lg hover:shadow-2xl transition transform hover:scale-105 active:scale-95 flex flex-col items-center justify-center relative cursor-pointer big-btn" id="island-btn-2">
+                  <span class="text-3xl lg:text-4xl mb-0.5 group-hover:scale-110 transition">🤫</span>
+                  <span class="text-[10px] font-black uppercase text-sky-700 tracking-wider font-heading">Level 2</span>
+                  <div id="island-star-2" class="absolute -bottom-2.5 bg-yellow-400 text-slate-950 font-black text-[10px] px-2 py-0.5 rounded-full border border-yellow-500 shadow-sm hidden font-heading">
+                    ⭐ Ster 2
+                  </div>
+                </button>
+                <div class="mt-2 text-center max-w-[130px]">
+                  <h4 class="font-bold text-xs lg:text-sm text-slate-900 leading-tight font-heading">Topgeheim</h4>
+                  <span class="text-[10px] font-bold text-slate-500">~4 min</span>
+                </div>
+              </div>
+
+              <!-- Pad 2 -> 3 -->
+              <div id="map-path-2" class="flex-1 h-3.5 bg-slate-200/90 rounded-full mx-2 relative overflow-hidden shadow-inner border border-slate-300">
+                <div id="map-fill-2" class="h-full w-0 bg-gradient-to-r from-yellow-400 via-amber-400 to-emerald-400 rounded-full transition-all duration-700"></div>
+              </div>
+
+              <!-- Eiland 3 -->
+              <div class="map-island group relative flex flex-col items-center flex-1" id="island-node-3">
+                <div id="island-flag-3" class="absolute -top-7 right-3 transition-all duration-500 opacity-0 transform -translate-y-2 pointer-events-none z-20">
+                  <span class="inline-flex items-center gap-1 bg-emerald-500 text-white font-black text-[11px] px-2.5 py-0.5 rounded-full shadow-md animate-bounce-gentle">
+                    <span>🚩</span> <span>Voltooid!</span>
+                  </span>
+                </div>
+                <div id="island-avatar-3" class="absolute -top-12 left-1/2 transform -translate-x-1/2 transition-all duration-500 z-30 hidden pointer-events-none">
+                  <div class="flex flex-col items-center">
+                    <div class="bg-yellow-400 text-slate-950 font-black text-[11px] px-2.5 py-0.5 rounded-full shadow-lg border border-yellow-500 whitespace-nowrap animate-pulse font-heading">
+                      Hier ben jij! 🐾
+                    </div>
+                    <div class="text-3xl filter drop-shadow-md animate-bounce mt-0.5 map-avatar-target">🦊</div>
+                  </div>
+                </div>
+                <button onclick="app.openMission(3)" class="w-20 h-20 lg:w-24 lg:h-24 rounded-3xl border-4 border-emerald-300 bg-white hover:bg-emerald-50 shadow-lg hover:shadow-2xl transition transform hover:scale-105 active:scale-95 flex flex-col items-center justify-center relative cursor-pointer big-btn" id="island-btn-3">
+                  <span class="text-3xl lg:text-4xl mb-0.5 group-hover:scale-110 transition">🎮</span>
+                  <span class="text-[10px] font-black uppercase text-emerald-700 tracking-wider font-heading">Level 3</span>
+                  <div id="island-star-3" class="absolute -bottom-2.5 bg-yellow-400 text-slate-950 font-black text-[10px] px-2 py-0.5 rounded-full border border-yellow-500 shadow-sm hidden font-heading">
+                    ⭐ Ster 3
+                  </div>
+                </button>
+                <div class="mt-2 text-center max-w-[130px]">
+                  <h4 class="font-bold text-xs lg:text-sm text-slate-900 leading-tight font-heading">Fijn Gamen</h4>
+                  <span class="text-[10px] font-bold text-slate-500">~4 min</span>
+                </div>
+              </div>
+
+              <!-- Pad 3 -> 4 -->
+              <div id="map-path-3" class="flex-1 h-3.5 bg-slate-200/90 rounded-full mx-2 relative overflow-hidden shadow-inner border border-slate-300">
+                <div id="map-fill-3" class="h-full w-0 bg-gradient-to-r from-yellow-400 via-amber-400 to-emerald-400 rounded-full transition-all duration-700"></div>
+              </div>
+
+              <!-- Eiland 4 -->
+              <div class="map-island group relative flex flex-col items-center flex-1" id="island-node-4">
+                <div id="island-flag-4" class="absolute -top-7 right-3 transition-all duration-500 opacity-0 transform -translate-y-2 pointer-events-none z-20">
+                  <span class="inline-flex items-center gap-1 bg-emerald-500 text-white font-black text-[11px] px-2.5 py-0.5 rounded-full shadow-md animate-bounce-gentle">
+                    <span>🚩</span> <span>Voltooid!</span>
+                  </span>
+                </div>
+                <div id="island-avatar-4" class="absolute -top-12 left-1/2 transform -translate-x-1/2 transition-all duration-500 z-30 hidden pointer-events-none">
+                  <div class="flex flex-col items-center">
+                    <div class="bg-yellow-400 text-slate-950 font-black text-[11px] px-2.5 py-0.5 rounded-full shadow-lg border border-yellow-500 whitespace-nowrap animate-pulse font-heading">
+                      Hier ben jij! 🐾
+                    </div>
+                    <div class="text-3xl filter drop-shadow-md animate-bounce mt-0.5 map-avatar-target">🦊</div>
+                  </div>
+                </div>
+                <button onclick="app.openMission(4)" class="w-20 h-20 lg:w-24 lg:h-24 rounded-3xl border-4 border-pink-300 bg-white hover:bg-pink-50 shadow-lg hover:shadow-2xl transition transform hover:scale-105 active:scale-95 flex flex-col items-center justify-center relative cursor-pointer big-btn" id="island-btn-4">
+                  <span class="text-3xl lg:text-4xl mb-0.5 group-hover:scale-110 transition">🎁</span>
+                  <span class="text-[10px] font-black uppercase text-pink-700 tracking-wider font-heading">Level 4</span>
+                  <div id="island-star-4" class="absolute -bottom-2.5 bg-yellow-400 text-slate-950 font-black text-[10px] px-2 py-0.5 rounded-full border border-yellow-500 shadow-sm hidden font-heading">
+                    ⭐ Ster 4
+                  </div>
+                </button>
+                <div class="mt-2 text-center max-w-[130px]">
+                  <h4 class="font-bold text-xs lg:text-sm text-slate-900 leading-tight font-heading">Is het Reclame?</h4>
+                  <span class="text-[10px] font-bold text-slate-500">~4 min</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- KRONKELBOCHT VAN RIJ 1 NAAR RIJ 2 (Rechts) -->
+            <div class="relative h-14 my-[-24px] flex justify-end pr-10 z-0">
+              <div id="map-curve-4-5" class="w-28 h-20 border-r-4 border-b-4 border-slate-300 rounded-br-3xl transition-all duration-700"></div>
+            </div>
+
+            <!-- RIJ 2: Eilanden 7 (Feestkasteel), 6, 5 (Van Rechts naar Links) -->
+            <div class="flex items-center justify-between mt-6 relative">
+              
+              <!-- Eiland 7: KRITIKAT'S FEESTKASTEEL & DIPLOMA (Links op rij 2) -->
+              <div class="map-island group relative flex flex-col items-center flex-1" id="island-node-7">
+                <div id="island-flag-7" class="absolute -top-8 right-2 transition-all duration-500 opacity-0 transform -translate-y-2 pointer-events-none z-20">
+                  <span class="inline-flex items-center gap-1 bg-yellow-400 text-slate-950 font-black text-xs px-3 py-1 rounded-full shadow-xl border border-yellow-500 animate-bounce-gentle font-heading">
+                    👑 Feestkasteel Bereikt!
+                  </span>
+                </div>
+                <div id="island-avatar-7" class="absolute -top-14 left-1/2 transform -translate-x-1/2 transition-all duration-500 z-30 hidden pointer-events-none">
+                  <div class="flex flex-col items-center">
+                    <div class="bg-yellow-400 text-slate-950 font-black text-xs px-2.5 py-0.5 rounded-full shadow-lg border border-yellow-500 whitespace-nowrap animate-pulse font-heading">
+                      🏆 Feestquiz! 🐾
+                    </div>
+                    <div class="text-4xl filter drop-shadow-md animate-bounce mt-0.5 map-avatar-target">🦊</div>
+                  </div>
+                </div>
+                <button onclick="app.openMission(7)" class="w-24 h-24 lg:w-28 lg:h-28 rounded-3xl border-4 border-yellow-500 bg-gradient-to-tr from-yellow-300 via-amber-300 to-yellow-400 text-slate-950 shadow-xl hover:shadow-2xl transition transform hover:scale-105 active:scale-95 flex flex-col items-center justify-center relative cursor-pointer big-btn" id="island-btn-7">
+                  <div class="text-4xl lg:text-5xl mb-0.5 group-hover:scale-110 transition animate-bounce-gentle" id="map-castle-icon">
+                    🏰
+                  </div>
+                  <span class="text-[10px] lg:text-xs font-black uppercase tracking-wider text-yellow-950 font-heading">Feestkasteel</span>
+                  <span class="text-[9px] font-bold text-amber-900 font-heading" id="map-castle-badge">Quiz & Diploma 🎓</span>
+                  <div id="island-star-7" class="absolute -bottom-3 bg-yellow-400 text-slate-950 font-black text-xs px-2.5 py-0.5 rounded-full border border-yellow-500 shadow-md hidden font-heading">
+                    🎓 Diploma!
+                  </div>
+                </button>
+                <div class="mt-2 text-center max-w-[150px]">
+                  <h4 class="font-bold text-xs lg:text-sm text-slate-900 leading-tight font-heading">Kritikat's Finale</h4>
+                  <span class="text-[10px] font-bold text-slate-500">Quiz & Diploma</span>
+                </div>
+              </div>
+
+              <!-- Pad 6 -> 7 -->
+              <div id="map-path-6" class="flex-1 h-3.5 bg-slate-200/90 rounded-full mx-2 relative overflow-hidden shadow-inner border border-slate-300">
+                <div id="map-fill-6" class="h-full w-0 bg-gradient-to-l from-yellow-400 via-amber-400 to-emerald-400 rounded-full transition-all duration-700"></div>
+              </div>
+
+              <!-- Eiland 6 -->
+              <div class="map-island group relative flex flex-col items-center flex-1" id="island-node-6">
+                <div id="island-flag-6" class="absolute -top-7 right-3 transition-all duration-500 opacity-0 transform -translate-y-2 pointer-events-none z-20">
+                  <span class="inline-flex items-center gap-1 bg-emerald-500 text-white font-black text-[11px] px-2.5 py-0.5 rounded-full shadow-md animate-bounce-gentle">
+                    <span>🚩</span> <span>Voltooid!</span>
+                  </span>
+                </div>
+                <div id="island-avatar-6" class="absolute -top-12 left-1/2 transform -translate-x-1/2 transition-all duration-500 z-30 hidden pointer-events-none">
+                  <div class="flex flex-col items-center">
+                    <div class="bg-yellow-400 text-slate-950 font-black text-[11px] px-2.5 py-0.5 rounded-full shadow-lg border border-yellow-500 whitespace-nowrap animate-pulse font-heading">
+                      Hier ben jij! 🐾
+                    </div>
+                    <div class="text-3xl filter drop-shadow-md animate-bounce mt-0.5 map-avatar-target">🦊</div>
+                  </div>
+                </div>
+                <button onclick="app.openMission(6)" class="w-20 h-20 lg:w-24 lg:h-24 rounded-3xl border-4 border-rose-300 bg-white hover:bg-rose-50 shadow-lg hover:shadow-2xl transition transform hover:scale-105 active:scale-95 flex flex-col items-center justify-center relative cursor-pointer big-btn" id="island-btn-6">
+                  <span class="text-3xl lg:text-4xl mb-0.5 group-hover:scale-110 transition">💖</span>
+                  <span class="text-[10px] font-black uppercase text-rose-700 tracking-wider font-heading">Level 6</span>
+                  <div id="island-star-6" class="absolute -bottom-2.5 bg-yellow-400 text-slate-950 font-black text-[10px] px-2 py-0.5 rounded-full border border-yellow-500 shadow-sm hidden font-heading">
+                    ⭐ Ster 6
+                  </div>
+                </button>
+                <div class="mt-2 text-center max-w-[130px]">
+                  <h4 class="font-bold text-xs lg:text-sm text-slate-900 leading-tight font-heading">Lief Zijn Online</h4>
+                  <span class="text-[10px] font-bold text-slate-500">~4 min</span>
+                </div>
+              </div>
+
+              <!-- Pad 5 -> 6 -->
+              <div id="map-path-5" class="flex-1 h-3.5 bg-slate-200/90 rounded-full mx-2 relative overflow-hidden shadow-inner border border-slate-300">
+                <div id="map-fill-5" class="h-full w-0 bg-gradient-to-l from-yellow-400 via-amber-400 to-emerald-400 rounded-full transition-all duration-700"></div>
+              </div>
+
+              <!-- Eiland 5 (Rechts op rij 2) -->
+              <div class="map-island group relative flex flex-col items-center flex-1" id="island-node-5">
+                <div id="island-flag-5" class="absolute -top-7 right-3 transition-all duration-500 opacity-0 transform -translate-y-2 pointer-events-none z-20">
+                  <span class="inline-flex items-center gap-1 bg-emerald-500 text-white font-black text-[11px] px-2.5 py-0.5 rounded-full shadow-md animate-bounce-gentle">
+                    <span>🚩</span> <span>Voltooid!</span>
+                  </span>
+                </div>
+                <div id="island-avatar-5" class="absolute -top-12 left-1/2 transform -translate-x-1/2 transition-all duration-500 z-30 hidden pointer-events-none">
+                  <div class="flex flex-col items-center">
+                    <div class="bg-yellow-400 text-slate-950 font-black text-[11px] px-2.5 py-0.5 rounded-full shadow-lg border border-yellow-500 whitespace-nowrap animate-pulse font-heading">
+                      Hier ben jij! 🐾
+                    </div>
+                    <div class="text-3xl filter drop-shadow-md animate-bounce mt-0.5 map-avatar-target">🦊</div>
+                  </div>
+                </div>
+                <button onclick="app.openMission(5)" class="w-20 h-20 lg:w-24 lg:h-24 rounded-3xl border-4 border-purple-300 bg-white hover:bg-purple-50 shadow-lg hover:shadow-2xl transition transform hover:scale-105 active:scale-95 flex flex-col items-center justify-center relative cursor-pointer big-btn" id="island-btn-5">
+                  <span class="text-3xl lg:text-4xl mb-0.5 group-hover:scale-110 transition">🤖</span>
+                  <span class="text-[10px] font-black uppercase text-purple-700 tracking-wider font-heading">Level 5</span>
+                  <div id="island-star-5" class="absolute -bottom-2.5 bg-yellow-400 text-slate-950 font-black text-[10px] px-2 py-0.5 rounded-full border border-yellow-500 shadow-sm hidden font-heading">
+                    ⭐ Ster 5
+                  </div>
+                </button>
+                <div class="mt-2 text-center max-w-[130px]">
+                  <h4 class="font-bold text-xs lg:text-sm text-slate-900 leading-tight font-heading">Robots & AI</h4>
+                  <span class="text-[10px] font-bold text-slate-500">~4 min</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- MOBIELE ROUTE (STANDAARD VERTICAAL WANDELPAD VOOR SMARTPHONE / KLEIN SCHERM) -->
+          <div class="block md:hidden relative z-10 space-y-3">
+            <div id="mobile-map-nodes" class="space-y-3"></div>
+          </div>
+
+          <!-- Feesttrofee onderaan speelbord -->
+          <div id="map-castle-unlocked-banner" class="hidden mt-6 bg-gradient-to-r from-yellow-400 via-amber-400 to-yellow-500 text-slate-950 rounded-2xl p-4 text-center border-2 border-yellow-600 shadow-xl animate-bounce-gentle">
+            <span class="text-2xl mr-2">🎉</span>
+            <strong class="text-base font-black font-heading">HOERA! Je hebt alle 7 gouden sterren verzameld!</strong>
+            <button onclick="app.showScreen('diploma')" class="mt-2 sm:mt-0 sm:ml-3 bg-slate-950 text-white font-black px-5 py-2.5 rounded-xl text-xs shadow-md cursor-pointer font-heading">
+              Bekijk Mijn Diploma 🎓 ➔
+            </button>
+          </div>
+        </div>
+      </div>
+
       <!-- 7 Missie-Tegels Grid -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+      <div id="grid-missions-container" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
         
         <!-- Missie 1: Schermtijd & Balans -->
         <div class="bg-white border-3 border-amber-300 hover:border-amber-400 rounded-3xl p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between relative group">
@@ -1284,6 +1597,101 @@
           }
         }
 
+        // ==========================================
+        // UPDATE KRITIKAT'S AVONTURENKAART (SPEELBORD)
+        // ==========================================
+        const activeNextIndex = this.player.done.findIndex(m => m === false);
+        const activeMissionNum = activeNextIndex === -1 ? 7 : (activeNextIndex + 1);
+
+        document.querySelectorAll('.map-avatar-target').forEach(el => {
+          el.textContent = this.player.avatar;
+        });
+
+        const stepLabelEl = document.getElementById('map-current-step-label');
+        if (stepLabelEl) {
+          if (stars === 7) {
+            stepLabelEl.textContent = '👑 Alles Behaald!';
+            stepLabelEl.className = 'bg-yellow-400 text-slate-950 font-black text-xs px-2.5 py-1 rounded-full shadow-sm font-heading';
+          } else {
+            stepLabelEl.textContent = `Missie ${activeMissionNum} aan de beurt`;
+            stepLabelEl.className = 'bg-amber-400 text-slate-950 font-black text-xs px-2.5 py-1 rounded-full shadow-sm font-heading';
+          }
+        }
+
+        for (let i = 1; i <= 7; i++) {
+          const isDone = this.player.done[i - 1];
+          const isCurrent = (i === activeMissionNum && stars < 7) || (i === 7 && stars === 7);
+
+          const flagEl = document.getElementById(`island-flag-${i}`);
+          if (flagEl) {
+            if (isDone) {
+              flagEl.classList.remove('opacity-0', '-translate-y-2');
+              flagEl.classList.add('opacity-100', 'translate-y-0');
+            } else {
+              flagEl.classList.add('opacity-0', '-translate-y-2');
+              flagEl.classList.remove('opacity-100', 'translate-y-0');
+            }
+          }
+
+          const starEl = document.getElementById(`island-star-${i}`);
+          if (starEl) {
+            if (isDone) starEl.classList.remove('hidden');
+            else starEl.classList.add('hidden');
+          }
+
+          const avatarPinEl = document.getElementById(`island-avatar-${i}`);
+          if (avatarPinEl) {
+            if (isCurrent && !isDone) {
+              avatarPinEl.classList.remove('hidden');
+            } else if (i === 7 && stars === 7) {
+              avatarPinEl.classList.remove('hidden');
+            } else {
+              avatarPinEl.classList.add('hidden');
+            }
+          }
+
+          const btnEl = document.getElementById(`island-btn-${i}`);
+          if (btnEl && i < 7) {
+            if (isDone) {
+              btnEl.classList.add('border-emerald-400', 'bg-emerald-50', 'shadow-md');
+            } else if (isCurrent) {
+              btnEl.classList.add('ring-4', 'ring-yellow-400', 'ring-offset-2');
+            } else {
+              btnEl.classList.remove('ring-4', 'ring-yellow-400', 'ring-offset-2');
+            }
+          }
+
+          const fillEl = document.getElementById(`map-fill-${i}`);
+          const pathEl = document.getElementById(`map-path-${i}`);
+          if (fillEl && pathEl) {
+            if (isDone) {
+              fillEl.style.width = '100%';
+              pathEl.classList.add('shadow-md', 'border-yellow-400');
+            } else {
+              fillEl.style.width = '0%';
+              pathEl.classList.remove('shadow-md', 'border-yellow-400');
+            }
+          }
+        }
+
+        const curveEl = document.getElementById('map-curve-4-5');
+        if (curveEl) {
+          if (this.player.done[3]) {
+            curveEl.className = 'w-28 h-20 border-r-4 border-b-4 border-yellow-400 rounded-br-3xl transition-all duration-700 shadow-md';
+          } else {
+            curveEl.className = 'w-28 h-20 border-r-4 border-b-4 border-slate-300 rounded-br-3xl transition-all duration-700';
+          }
+        }
+
+        const castleBanner = document.getElementById('map-castle-unlocked-banner');
+        if (stars === 7) {
+          if (castleBanner) castleBanner.classList.remove('hidden');
+        } else {
+          if (castleBanner) castleBanner.classList.add('hidden');
+        }
+
+        this.renderMobileMap(activeMissionNum);
+
         const topCertBtn = document.getElementById('cert-top-btn');
         if (stars === 7) {
           topCertBtn.classList.remove('hidden');
@@ -1293,6 +1701,89 @@
           topCertBtn.classList.remove('flex');
         }
       },
+
+      setHomeView(mode) {
+        const mapSection = document.getElementById('adventure-map-section');
+        const gridSection = document.getElementById('grid-missions-container');
+        const mapBtn = document.getElementById('view-mode-map-btn');
+        const gridBtn = document.getElementById('view-mode-grid-btn');
+
+        if (mode === 'map') {
+          if (mapSection) mapSection.classList.remove('hidden');
+          if (gridSection) gridSection.classList.add('hidden');
+          if (mapBtn) {
+            mapBtn.className = 'px-3.5 py-1.5 rounded-xl font-black text-xs transition bg-white text-slate-900 shadow cursor-pointer flex items-center space-x-1.5 font-heading';
+          }
+          if (gridBtn) {
+            gridBtn.className = 'px-3.5 py-1.5 rounded-xl font-bold text-xs transition text-slate-600 hover:text-slate-900 cursor-pointer flex items-center space-x-1.5 font-heading';
+          }
+        } else {
+          if (mapSection) mapSection.classList.add('hidden');
+          if (gridSection) gridSection.classList.remove('hidden');
+          if (gridBtn) {
+            gridBtn.className = 'px-3.5 py-1.5 rounded-xl font-black text-xs transition bg-white text-slate-900 shadow cursor-pointer flex items-center space-x-1.5 font-heading';
+          }
+          if (mapBtn) {
+            mapBtn.className = 'px-3.5 py-1.5 rounded-xl font-bold text-xs transition text-slate-600 hover:text-slate-900 cursor-pointer flex items-center space-x-1.5 font-heading';
+          }
+        }
+        this.sound.playPop();
+      },
+
+      renderMobileMap(activeNum) {
+        const container = document.getElementById('mobile-map-nodes');
+        if (!container) return;
+        container.innerHTML = '';
+
+        const meta = [
+          { num: 1, title: 'Schermtijd & Bewegen', icon: '⏰', time: '~4 min' },
+          { num: 2, title: 'Topgeheim of Niet?', icon: '🤫', time: '~4 min' },
+          { num: 3, title: 'Fijn Gamen & Spelen', icon: '🎮', time: '~4 min' },
+          { num: 4, title: 'Is het Reclame?', icon: '🎁', time: '~4 min' },
+          { num: 5, title: 'Hoe Werkt een Robot?', icon: '🤖', time: '~4 min' },
+          { num: 6, title: 'Lief Zijn & Praten', icon: '💖', time: '~4 min' },
+          { num: 7, title: "Kritikat's Feestkasteel", icon: '🏰', time: 'Finale' }
+        ];
+
+        meta.forEach((item, idx) => {
+          const isDone = this.player.done[idx];
+          const isCurrent = (item.num === activeNum);
+
+          const card = document.createElement('div');
+          card.className = 'p-3.5 rounded-2xl border-2 transition flex items-center justify-between cursor-pointer shadow-sm ' + (
+            isDone 
+              ? 'bg-emerald-50 border-emerald-400' 
+              : isCurrent 
+                ? 'bg-white border-yellow-400 ring-2 ring-yellow-400 scale-[1.01]' 
+                : 'bg-white/90 border-slate-200'
+          );
+          card.onclick = () => this.openMission(item.num);
+
+          card.innerHTML = 
+            '<div class="flex items-center space-x-3">' +
+              '<div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl border-2 ' +
+                (isDone ? 'bg-emerald-100 border-emerald-300' : 'bg-amber-100 border-amber-200') + '">' +
+                (isDone ? '⭐' : item.icon) +
+              '</div>' +
+              '<div>' +
+                '<div class="flex items-center space-x-1.5">' +
+                  '<span class="text-[10px] uppercase font-black tracking-wider ' + (isDone ? 'text-emerald-700' : 'text-slate-500') + '">' +
+                    'Halte ' + item.num + (isDone ? ' • Voltooid! 🚩' : '') +
+                  '</span>' +
+                  (isCurrent && !isDone ? '<span class="bg-yellow-400 text-slate-950 text-[9px] font-black px-1.5 py-0.2 rounded-full font-heading">Hier ben jij ' + this.player.avatar + '</span>' : '') +
+                '</div>' +
+                '<h4 class="font-bold text-sm text-slate-900 font-heading">' + item.title + '</h4>' +
+              '</div>' +
+            '</div>' +
+            '<div class="text-right">' +
+              '<span class="text-xs font-black ' + (isDone ? 'text-emerald-700' : 'text-slate-400') + ' font-heading">' +
+                (isDone ? 'Behaald ➔' : 'Speel ➔') +
+              '</span>' +
+            '</div>';
+          container.appendChild(card);
+        });
+      },
+
 
       renderAvatarPicker() {
         const grid = document.getElementById('avatar-picker');
@@ -1814,6 +2305,8 @@
         });
       }
     };
+
+    window.app = app;
 
     window.onload = function() {
       app.init();
