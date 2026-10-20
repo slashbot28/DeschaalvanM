@@ -40,6 +40,16 @@
         "source": "/graad3",
         "destination": "/3e-graad",
         "type": 301
+      },
+      {
+        "source": "/arena",
+        "destination": "/klas-arena",
+        "type": 301
+      },
+      {
+        "source": "/digibord",
+        "destination": "/klas-arena",
+        "type": 301
       }
     ],
     "headers": [
@@ -64,4 +74,3 @@
     ]
   }
 }
-
