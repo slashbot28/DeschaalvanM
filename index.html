@@ -96,6 +96,7 @@
           <div class="flex items-center space-x-2">
             <span class="text-[10px] font-black uppercase tracking-wider bg-yellow-300 text-yellow-950 px-2 py-0.5 rounded-full">Interactief Portaal</span>
             <span class="text-xs text-sky-600 font-bold hidden sm:inline">Basisonderwijs</span>
+            <span class="text-[10px] font-black uppercase tracking-wider bg-slate-900 text-amber-300 px-2 py-0.5 rounded-full hidden md:inline">SVS Melle</span>
           </div>
           <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 font-heading">De Schaal van M</h1>
         </div>
@@ -156,14 +157,50 @@
       </p>
 
       <!-- Snelle Knoppen -->
-      <div class="flex flex-wrap justify-center gap-3 sm:gap-4 mb-10">
-        <a href="#kies-graad" onclick="portal.playSound('click')" class="btn-3d px-6 py-3.5 bg-yellow-400 hover:bg-yellow-500 border-2 border-yellow-500 text-slate-950 font-black rounded-2xl text-base sm:text-lg flex items-center space-x-2 shadow-md">
+      <div class="flex flex-wrap justify-center gap-3 sm:gap-4 mb-8">
+        <a href="#kies-graad" onclick="portal.playSound('click')" class="btn-3d px-6 py-3.5 bg-yellow-400 hover:bg-yellow-500 border-2 border-yellow-500 text-slate-950 font-black rounded-2xl text-base sm:text-lg flex items-center space-x-2 shadow-md cursor-pointer">
           <span>🎮 Kies Jouw Graad</span>
           <span>➔</span>
         </a>
-        <a href="#leerjaar-hulp" onclick="portal.playSound('pop')" class="btn-3d px-6 py-3.5 bg-white hover:bg-sky-50 border-2 border-sky-300 text-sky-800 font-bold rounded-2xl text-base sm:text-lg flex items-center space-x-2 shadow-md">
+        <a href="#leerjaar-hulp" onclick="portal.playSound('pop')" class="btn-3d px-6 py-3.5 bg-white hover:bg-sky-50 border-2 border-sky-300 text-sky-800 font-bold rounded-2xl text-base sm:text-lg flex items-center space-x-2 shadow-md cursor-pointer">
           <span>🧭 Welk Leerjaar past?</span>
         </a>
+      </div>
+
+      <!-- ASCII Art Banner Showcase voor SVS Melle -->
+      <div class="my-8 max-w-4xl mx-auto rounded-3xl bg-slate-950 p-3.5 sm:p-5 border-4 border-slate-800 shadow-2xl relative overflow-hidden group">
+        <!-- Neon Glow achtergronden -->
+        <div class="absolute -top-24 -left-24 w-60 h-60 bg-gradient-to-r from-rose-500/25 via-amber-500/25 to-transparent rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -right-24 w-60 h-60 bg-gradient-to-l from-indigo-500/25 via-cyan-500/25 to-transparent rounded-full blur-3xl pointer-events-none"></div>
+        
+        <!-- Bovenbalk van het terminal venster -->
+        <div class="flex items-center justify-between mb-3 px-2">
+          <div class="flex items-center space-x-2">
+            <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+            <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+            <span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+            <span class="text-xs font-mono font-bold text-slate-400 ml-1.5 flex items-center gap-1.5">
+              <span>💻</span> <span>svs-melle-ascii.art</span>
+            </span>
+          </div>
+          <span class="text-[11px] sm:text-xs font-mono font-black uppercase tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-pink-400 to-cyan-400">
+            ★ Speciaal voor SVS Melle ★
+          </span>
+        </div>
+
+        <!-- De ASCII Art Banner -->
+        <div class="flex justify-center items-center p-2 sm:p-5 rounded-2xl bg-black/90 border border-slate-800/80 shadow-inner overflow-hidden">
+          <img src="img/ascii-art-banner.png" alt="Mega Mediawijs De Schaal van M Voor SVS Melle - ASCII Art" class="w-full max-w-3xl h-auto object-contain rounded-xl shadow-2xl transform transition duration-500 group-hover:scale-[1.015]">
+        </div>
+
+        <!-- Subtiele infobalk -->
+        <div class="mt-3 flex flex-col sm:flex-row items-center justify-between px-2 text-xs font-semibold text-slate-400 gap-1.5">
+          <span class="flex items-center gap-1.5">
+            <span>🏫</span> <span>Sint-Vincentiusschool Melle</span>
+            <span class="text-emerald-400 font-bold ml-1">• Interactief Digitaal Project</span>
+          </span>
+          <span class="text-slate-500 font-mono">De Schaal van M • 1e, 2e en 3e Graad</span>
+        </div>
       </div>
 
       <!-- Quick Highlights Bar -->
