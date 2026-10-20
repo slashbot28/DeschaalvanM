@@ -42,8 +42,8 @@
   <style>
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 16px;
-      line-height: 1.6;
+      font-size: 18px;
+      line-height: 1.65;
       user-select: none;
       -webkit-tap-highlight-color: transparent;
       background-color: #030712;
@@ -1958,8 +1958,8 @@
         const card = document.getElementById('m1-case-card');
         card.innerHTML = `
           <div class="text-xs sm:text-sm uppercase tracking-wider font-extrabold text-cyan-400 mb-2">📋 Casus & Dilemma:</div>
-          <p class="text-white text-base sm:text-lg md:text-xl font-bold mb-4 leading-relaxed">"${item.scenario}"</p>
-          <div class="text-base sm:text-lg md:text-xl font-black text-cyan-200 border-t-2 border-slate-700/80 pt-3">${item.question}</div>
+          <p class="text-white text-lg sm:text-xl md:text-2xl font-bold mb-4 leading-relaxed">"${item.scenario}"</p>
+          <div class="text-xl sm:text-2xl md:text-3xl font-black text-cyan-200 border-t-2 border-slate-700/80 pt-3">${item.question}</div>
         `;
 
         const choicesBox = document.getElementById('m1-choices');
@@ -1970,7 +1970,7 @@
         item.choices.forEach((ch, idx) => {
           const letter = String.fromCharCode(65 + idx);
           const btn = document.createElement('button');
-          btn.className = 'w-full text-left p-4 sm:p-5 rounded-2xl bg-slate-900/95 border-2 border-slate-600 hover:border-cyan-400 hover:bg-slate-800 text-white font-bold text-sm sm:text-base md:text-lg shadow-md flex items-start space-x-3.5 transition cursor-pointer';
+          btn.className = 'w-full text-left p-4 sm:p-5 rounded-2xl bg-slate-900/95 border-2 border-slate-600 hover:border-cyan-400 hover:bg-slate-800 text-white font-bold text-base sm:text-lg md:text-xl shadow-md flex items-start space-x-3.5 transition cursor-pointer';
           btn.innerHTML = `
             <span class="w-8 h-8 rounded-xl bg-slate-800 border-2 border-slate-500 text-cyan-300 font-black text-sm sm:text-base flex items-center justify-center flex-shrink-0 mt-0.5">${letter}</span>
             <span class="flex-1 leading-snug">${ch.text}</span>
@@ -1981,16 +1981,15 @@
               this.sound.playSuccess();
               this.m1Score++;
               choicesBox.querySelectorAll('button').forEach(b => b.disabled = true);
-              fb.className = 'mt-5 p-4 sm:p-6 rounded-2xl bg-emerald-950/95 border-2 border-emerald-400 text-emerald-100 text-sm sm:text-base font-medium space-y-3 shadow-2xl';
+              fb.className = 'mt-5 p-5 sm:p-7 rounded-2xl bg-emerald-950/95 border-2 border-emerald-400 text-emerald-100 text-base sm:text-lg md:text-xl font-bold space-y-3 shadow-2xl';
               fb.innerHTML = `
                 <div class="font-black text-emerald-300 text-base sm:text-lg flex items-center gap-2">
                   <span>🎯</span> <span>Uitstekend gezien!</span>
                 </div>
-                <div class="text-emerald-50 leading-relaxed font-semibold">
-                  <strong class="text-emerald-300 font-black">💡 Woordje uitleg:</strong> ${ch.why}
+                <div class="text-emerald-50 text-base sm:text-lg md:text-xl leading-relaxed font-bold"><strong class="text-emerald-300 font-black">💡 Woordje uitleg:</strong> ${ch.why}
                 </div>
                 <div class="pt-3 border-t-2 border-emerald-500/40 flex justify-end">
-                  <button id="m1-next-btn" class="px-6 py-3.5 bg-gradient-to-r from-cyan-400 to-indigo-500 hover:from-cyan-300 hover:to-indigo-400 text-slate-950 rounded-xl text-sm sm:text-base font-black shadow-xl flex items-center space-x-2 uppercase tracking-wide cursor-pointer">
+                  <button id="m1-next-btn" class="px-7 py-4 bg-gradient-to-r from-cyan-400 to-indigo-500 hover:from-cyan-300 hover:to-indigo-400 text-slate-950 rounded-2xl text-base sm:text-lg font-black shadow-xl flex items-center space-x-2 uppercase tracking-wide cursor-pointer">
                     <span>Volgende Vraag</span>
                     <span>➔</span>
                   </button>
@@ -2003,13 +2002,12 @@
               };
             } else {
               this.sound.playFail();
-              fb.className = 'mt-5 p-4 sm:p-6 rounded-2xl bg-rose-950/95 border-2 border-rose-400 text-rose-100 text-sm sm:text-base font-medium space-y-2 shadow-2xl';
+              fb.className = 'mt-5 p-5 sm:p-7 rounded-2xl bg-rose-950/95 border-2 border-rose-400 text-rose-100 text-base sm:text-lg md:text-xl font-bold space-y-2 shadow-2xl';
               fb.innerHTML = `
                 <div class="font-black text-rose-300 text-base sm:text-lg flex items-center gap-2">
                   <span>⚠️</span> <span>Denk even kritisch na:</span>
                 </div>
-                <div class="text-rose-50 leading-relaxed font-semibold">
-                  <strong class="text-rose-300 font-black">💡 Woordje uitleg:</strong> ${ch.why}
+                <div class="text-rose-50 text-base sm:text-lg md:text-xl leading-relaxed font-bold"><strong class="text-rose-300 font-black">💡 Woordje uitleg:</strong> ${ch.why}
                 </div>
               `;
             }
@@ -2052,16 +2050,15 @@
           this.sound.playSuccess();
           this.m2Score++;
           document.querySelectorAll('#screen-mission-2 button.action-btn').forEach(b => b.disabled = true);
-          fb.className = 'mt-5 p-4 sm:p-6 rounded-2xl bg-emerald-950/95 border-2 border-emerald-400 text-emerald-100 text-sm sm:text-base font-medium space-y-3 shadow-2xl';
+          fb.className = 'mt-5 p-5 sm:p-7 rounded-2xl bg-emerald-950/95 border-2 border-emerald-400 text-emerald-100 text-base sm:text-lg md:text-xl font-bold space-y-3 shadow-2xl';
           fb.innerHTML = `
             <div class="font-black text-emerald-300 text-base sm:text-lg flex items-center gap-2">
               <span>🎯</span> <span>Exact juist gezien!</span>
             </div>
-            <div class="text-emerald-50 leading-relaxed font-semibold">
-              <strong class="text-emerald-300 font-black">💡 Woordje uitleg:</strong> ${item.why}
+            <div class="text-emerald-50 text-base sm:text-lg md:text-xl leading-relaxed font-bold"><strong class="text-emerald-300 font-black">💡 Woordje uitleg:</strong> ${item.why}
             </div>
             <div class="pt-3 border-t-2 border-emerald-500/40 flex justify-end">
-              <button id="m2-next-btn" class="px-6 py-3.5 bg-gradient-to-r from-cyan-400 to-indigo-500 hover:from-cyan-300 hover:to-indigo-400 text-slate-950 rounded-xl text-sm sm:text-base font-black shadow-xl flex items-center space-x-2 uppercase tracking-wide cursor-pointer">
+              <button id="m2-next-btn" class="px-7 py-4 bg-gradient-to-r from-cyan-400 to-indigo-500 hover:from-cyan-300 hover:to-indigo-400 text-slate-950 rounded-2xl text-base sm:text-lg font-black shadow-xl flex items-center space-x-2 uppercase tracking-wide cursor-pointer">
                 <span>Volgende E-mail</span>
                 <span>➔</span>
               </button>
@@ -2074,13 +2071,12 @@
           };
         } else {
           this.sound.playFail();
-          fb.className = 'mt-5 p-4 sm:p-6 rounded-2xl bg-rose-950/95 border-2 border-rose-400 text-rose-100 text-sm sm:text-base font-medium space-y-2 shadow-2xl';
+          fb.className = 'mt-5 p-5 sm:p-7 rounded-2xl bg-rose-950/95 border-2 border-rose-400 text-rose-100 text-base sm:text-lg md:text-xl font-bold space-y-2 shadow-2xl';
           fb.innerHTML = `
             <div class="font-black text-rose-300 text-base sm:text-lg flex items-center gap-2">
               <span>🧐</span> <span>Oei, valkuil!</span>
             </div>
-            <div class="text-rose-50 leading-relaxed font-semibold">
-              <strong class="text-rose-300 font-black">💡 Woordje uitleg:</strong> ${item.why}
+            <div class="text-rose-50 text-base sm:text-lg md:text-xl leading-relaxed font-bold"><strong class="text-rose-300 font-black">💡 Woordje uitleg:</strong> ${item.why}
             </div>
           `;
         }
@@ -2112,7 +2108,7 @@
         item.choices.forEach((ch, idx) => {
           const letter = String.fromCharCode(65 + idx);
           const btn = document.createElement('button');
-          btn.className = 'w-full text-left p-4 sm:p-5 rounded-2xl bg-slate-900/95 border-2 border-slate-600 hover:border-emerald-400 hover:bg-slate-800 text-white font-bold text-sm sm:text-base md:text-lg shadow-md flex items-start space-x-3.5 transition cursor-pointer';
+          btn.className = 'w-full text-left p-4 sm:p-5 rounded-2xl bg-slate-900/95 border-2 border-slate-600 hover:border-emerald-400 hover:bg-slate-800 text-white font-bold text-base sm:text-lg md:text-xl shadow-md flex items-start space-x-3.5 transition cursor-pointer';
           btn.innerHTML = `
             <span class="w-8 h-8 rounded-xl bg-slate-800 border-2 border-slate-500 text-emerald-300 font-black text-sm sm:text-base flex items-center justify-center flex-shrink-0 mt-0.5">${letter}</span>
             <span class="flex-1 leading-snug">${ch.text}</span>
@@ -2123,16 +2119,15 @@
               this.sound.playSuccess();
               this.m3Score++;
               box.querySelectorAll('button').forEach(b => b.disabled = true);
-              fb.className = 'mt-5 p-4 sm:p-6 rounded-2xl bg-emerald-950/95 border-2 border-emerald-400 text-emerald-100 text-sm sm:text-base font-medium space-y-3 shadow-2xl';
+              fb.className = 'mt-5 p-5 sm:p-7 rounded-2xl bg-emerald-950/95 border-2 border-emerald-400 text-emerald-100 text-base sm:text-lg md:text-xl font-bold space-y-3 shadow-2xl';
               fb.innerHTML = `
                 <div class="font-black text-emerald-300 text-base sm:text-lg flex items-center gap-2">
                   <span>👏</span> <span>Schitterend burgerschap!</span>
                 </div>
-                <div class="text-emerald-50 leading-relaxed font-semibold">
-                  <strong class="text-emerald-300 font-black">💡 Woordje uitleg:</strong> ${ch.why}
+                <div class="text-emerald-50 text-base sm:text-lg md:text-xl leading-relaxed font-bold"><strong class="text-emerald-300 font-black">💡 Woordje uitleg:</strong> ${ch.why}
                 </div>
                 <div class="pt-3 border-t-2 border-emerald-500/40 flex justify-end">
-                  <button id="m3-next-btn" class="px-6 py-3.5 bg-gradient-to-r from-cyan-400 to-indigo-500 hover:from-cyan-300 hover:to-indigo-400 text-slate-950 rounded-xl text-sm sm:text-base font-black shadow-xl flex items-center space-x-2 uppercase tracking-wide cursor-pointer">
+                  <button id="m3-next-btn" class="px-7 py-4 bg-gradient-to-r from-cyan-400 to-indigo-500 hover:from-cyan-300 hover:to-indigo-400 text-slate-950 rounded-2xl text-base sm:text-lg font-black shadow-xl flex items-center space-x-2 uppercase tracking-wide cursor-pointer">
                     <span>Volgende Situatie</span>
                     <span>➔</span>
                   </button>
@@ -2145,13 +2140,12 @@
               };
             } else {
               this.sound.playFail();
-              fb.className = 'mt-5 p-4 sm:p-6 rounded-2xl bg-rose-950/95 border-2 border-rose-400 text-rose-100 text-sm sm:text-base font-medium space-y-2 shadow-2xl';
+              fb.className = 'mt-5 p-5 sm:p-7 rounded-2xl bg-rose-950/95 border-2 border-rose-400 text-rose-100 text-base sm:text-lg md:text-xl font-bold space-y-2 shadow-2xl';
               fb.innerHTML = `
                 <div class="font-black text-rose-300 text-base sm:text-lg flex items-center gap-2">
                   <span>⚠️</span> <span>Let op voor de valkuil:</span>
                 </div>
-                <div class="text-rose-50 leading-relaxed font-semibold">
-                  <strong class="text-rose-300 font-black">💡 Woordje uitleg:</strong> ${ch.why}
+                <div class="text-rose-50 text-base sm:text-lg md:text-xl leading-relaxed font-bold"><strong class="text-rose-300 font-black">💡 Woordje uitleg:</strong> ${ch.why}
                 </div>
               `;
             }
@@ -2187,7 +2181,7 @@
         item.choices.forEach((ch, idx) => {
           const letter = String.fromCharCode(65 + idx);
           const btn = document.createElement('button');
-          btn.className = 'w-full text-left p-4 sm:p-5 rounded-2xl bg-slate-900/95 border-2 border-slate-600 hover:border-amber-400 hover:bg-slate-800 text-white font-bold text-sm sm:text-base md:text-lg shadow-md flex items-start space-x-3.5 transition cursor-pointer';
+          btn.className = 'w-full text-left p-4 sm:p-5 rounded-2xl bg-slate-900/95 border-2 border-slate-600 hover:border-amber-400 hover:bg-slate-800 text-white font-bold text-base sm:text-lg md:text-xl shadow-md flex items-start space-x-3.5 transition cursor-pointer';
           btn.innerHTML = `
             <span class="w-8 h-8 rounded-xl bg-slate-800 border-2 border-slate-500 text-amber-300 font-black text-sm sm:text-base flex items-center justify-center flex-shrink-0 mt-0.5">${letter}</span>
             <span class="flex-1 leading-snug">${ch.text}</span>
@@ -2198,16 +2192,15 @@
               this.sound.playSuccess();
               this.m4Score++;
               box.querySelectorAll('button').forEach(b => b.disabled = true);
-              fb.className = 'mt-5 p-4 sm:p-6 rounded-2xl bg-emerald-950/95 border-2 border-emerald-400 text-emerald-100 text-sm sm:text-base font-medium space-y-3 shadow-2xl';
+              fb.className = 'mt-5 p-5 sm:p-7 rounded-2xl bg-emerald-950/95 border-2 border-emerald-400 text-emerald-100 text-base sm:text-lg md:text-xl font-bold space-y-3 shadow-2xl';
               fb.innerHTML = `
                 <div class="font-black text-emerald-300 text-base sm:text-lg flex items-center gap-2">
                   <span>🎯</span> <span>Algoritme doorgrond!</span>
                 </div>
-                <div class="text-emerald-50 leading-relaxed font-semibold">
-                  <strong class="text-emerald-300 font-black">💡 Woordje uitleg:</strong> ${ch.why}
+                <div class="text-emerald-50 text-base sm:text-lg md:text-xl leading-relaxed font-bold"><strong class="text-emerald-300 font-black">💡 Woordje uitleg:</strong> ${ch.why}
                 </div>
                 <div class="pt-3 border-t-2 border-emerald-500/40 flex justify-end">
-                  <button id="m4-next-btn" class="px-6 py-3.5 bg-gradient-to-r from-cyan-400 to-indigo-500 hover:from-cyan-300 hover:to-indigo-400 text-slate-950 rounded-xl text-sm sm:text-base font-black shadow-xl flex items-center space-x-2 uppercase tracking-wide cursor-pointer">
+                  <button id="m4-next-btn" class="px-7 py-4 bg-gradient-to-r from-cyan-400 to-indigo-500 hover:from-cyan-300 hover:to-indigo-400 text-slate-950 rounded-2xl text-base sm:text-lg font-black shadow-xl flex items-center space-x-2 uppercase tracking-wide cursor-pointer">
                     <span>Volgende Simulatie</span>
                     <span>➔</span>
                   </button>
@@ -2220,13 +2213,12 @@
               };
             } else {
               this.sound.playFail();
-              fb.className = 'mt-5 p-4 sm:p-6 rounded-2xl bg-rose-950/95 border-2 border-rose-400 text-rose-100 text-sm sm:text-base font-medium space-y-2 shadow-2xl';
+              fb.className = 'mt-5 p-5 sm:p-7 rounded-2xl bg-rose-950/95 border-2 border-rose-400 text-rose-100 text-base sm:text-lg md:text-xl font-bold space-y-2 shadow-2xl';
               fb.innerHTML = `
                 <div class="font-black text-rose-300 text-base sm:text-lg flex items-center gap-2">
                   <span>🧐</span> <span>Niet helemaal:</span>
                 </div>
-                <div class="text-rose-50 leading-relaxed font-semibold">
-                  <strong class="text-rose-300 font-black">💡 Woordje uitleg:</strong> ${ch.why}
+                <div class="text-rose-50 text-base sm:text-lg md:text-xl leading-relaxed font-bold"><strong class="text-rose-300 font-black">💡 Woordje uitleg:</strong> ${ch.why}
                 </div>
               `;
             }
@@ -2269,16 +2261,15 @@
           this.sound.playSuccess();
           this.m5Score++;
           document.querySelectorAll('#screen-mission-5 button.action-btn').forEach(b => b.disabled = true);
-          fb.className = 'mt-5 p-4 sm:p-6 rounded-2xl bg-emerald-950/95 border-2 border-emerald-400 text-emerald-100 text-sm sm:text-base font-medium space-y-3 shadow-2xl';
+          fb.className = 'mt-5 p-5 sm:p-7 rounded-2xl bg-emerald-950/95 border-2 border-emerald-400 text-emerald-100 text-base sm:text-lg md:text-xl font-bold space-y-3 shadow-2xl';
           fb.innerHTML = `
             <div class="font-black text-emerald-300 text-base sm:text-lg flex items-center gap-2">
               <span>🔎</span> <span>Scherpe factcheck!</span>
             </div>
-            <div class="text-emerald-50 leading-relaxed font-semibold">
-              <strong class="text-emerald-300 font-black">💡 Woordje uitleg:</strong> ${item.why}
+            <div class="text-emerald-50 text-base sm:text-lg md:text-xl leading-relaxed font-bold"><strong class="text-emerald-300 font-black">💡 Woordje uitleg:</strong> ${item.why}
             </div>
             <div class="pt-3 border-t-2 border-emerald-500/40 flex justify-end">
-              <button id="m5-next-btn" class="px-6 py-3.5 bg-gradient-to-r from-cyan-400 to-indigo-500 hover:from-cyan-300 hover:to-indigo-400 text-slate-950 rounded-xl text-sm sm:text-base font-black shadow-xl flex items-center space-x-2 uppercase tracking-wide cursor-pointer">
+              <button id="m5-next-btn" class="px-7 py-4 bg-gradient-to-r from-cyan-400 to-indigo-500 hover:from-cyan-300 hover:to-indigo-400 text-slate-950 rounded-2xl text-base sm:text-lg font-black shadow-xl flex items-center space-x-2 uppercase tracking-wide cursor-pointer">
                 <span>Volgend Dossier</span>
                 <span>➔</span>
               </button>
@@ -2291,13 +2282,12 @@
           };
         } else {
           this.sound.playFail();
-          fb.className = 'mt-5 p-4 sm:p-6 rounded-2xl bg-amber-950/95 border-2 border-amber-400 text-amber-100 text-sm sm:text-base font-medium space-y-2 shadow-2xl';
+          fb.className = 'mt-5 p-5 sm:p-7 rounded-2xl bg-amber-950/95 border-2 border-amber-400 text-amber-100 text-base sm:text-lg md:text-xl font-bold space-y-2 shadow-2xl';
           fb.innerHTML = `
             <div class="font-black text-amber-300 text-base sm:text-lg flex items-center gap-2">
               <span>⚠️</span> <span>Pas op met foute info:</span>
             </div>
-            <div class="text-amber-50 leading-relaxed font-semibold">
-              <strong class="text-amber-300 font-black">💡 Woordje uitleg:</strong> ${item.why}
+            <div class="text-amber-50 text-base sm:text-lg md:text-xl leading-relaxed font-bold"><strong class="text-amber-300 font-black">💡 Woordje uitleg:</strong> ${item.why}
             </div>
           `;
         }
@@ -2319,7 +2309,7 @@
         const box = document.getElementById('m6-scenario-box');
         box.innerHTML = `
           <div class="text-xs sm:text-sm uppercase font-extrabold text-blue-400 mb-1.5">👣 Situatie:</div>
-          <p class="text-white text-base sm:text-lg md:text-xl font-bold mb-4 leading-relaxed">"${item.scenario}"</p>
+          <p class="text-white text-lg sm:text-xl md:text-2xl font-bold mb-4 leading-relaxed">"${item.scenario}"</p>
           <div class="text-base sm:text-lg font-black text-cyan-200 border-t-2 border-slate-700/80 pt-3">${item.question}</div>
         `;
 
@@ -2331,7 +2321,7 @@
         item.choices.forEach((ch, idx) => {
           const letter = String.fromCharCode(65 + idx);
           const btn = document.createElement('button');
-          btn.className = 'w-full text-left p-4 sm:p-5 rounded-2xl bg-slate-900/95 border-2 border-slate-600 hover:border-blue-400 hover:bg-slate-800 text-white font-bold text-sm sm:text-base md:text-lg shadow-md flex items-start space-x-3.5 transition cursor-pointer';
+          btn.className = 'w-full text-left p-4 sm:p-5 rounded-2xl bg-slate-900/95 border-2 border-slate-600 hover:border-blue-400 hover:bg-slate-800 text-white font-bold text-base sm:text-lg md:text-xl shadow-md flex items-start space-x-3.5 transition cursor-pointer';
           btn.innerHTML = `
             <span class="w-8 h-8 rounded-xl bg-slate-800 border-2 border-slate-500 text-blue-300 font-black text-sm sm:text-base flex items-center justify-center flex-shrink-0 mt-0.5">${letter}</span>
             <span class="flex-1 leading-snug">${ch.text}</span>
@@ -2342,16 +2332,15 @@
               this.sound.playSuccess();
               this.m6Score++;
               choicesBox.querySelectorAll('button').forEach(b => b.disabled = true);
-              fb.className = 'mt-5 p-4 sm:p-6 rounded-2xl bg-emerald-950/95 border-2 border-emerald-400 text-emerald-100 text-sm sm:text-base font-medium space-y-3 shadow-2xl';
+              fb.className = 'mt-5 p-5 sm:p-7 rounded-2xl bg-emerald-950/95 border-2 border-emerald-400 text-emerald-100 text-base sm:text-lg md:text-xl font-bold space-y-3 shadow-2xl';
               fb.innerHTML = `
                 <div class="font-black text-emerald-300 text-base sm:text-lg flex items-center gap-2">
                   <span>🛡️</span> <span>Verstandige data-bescherming!</span>
                 </div>
-                <div class="text-emerald-50 leading-relaxed font-semibold">
-                  <strong class="text-emerald-300 font-black">💡 Woordje uitleg:</strong> ${ch.why}
+                <div class="text-emerald-50 text-base sm:text-lg md:text-xl leading-relaxed font-bold"><strong class="text-emerald-300 font-black">💡 Woordje uitleg:</strong> ${ch.why}
                 </div>
                 <div class="pt-3 border-t-2 border-emerald-500/40 flex justify-end">
-                  <button id="m6-next-btn" class="px-6 py-3.5 bg-gradient-to-r from-cyan-400 to-indigo-500 hover:from-cyan-300 hover:to-indigo-400 text-slate-950 rounded-xl text-sm sm:text-base font-black shadow-xl flex items-center space-x-2 uppercase tracking-wide cursor-pointer">
+                  <button id="m6-next-btn" class="px-7 py-4 bg-gradient-to-r from-cyan-400 to-indigo-500 hover:from-cyan-300 hover:to-indigo-400 text-slate-950 rounded-2xl text-base sm:text-lg font-black shadow-xl flex items-center space-x-2 uppercase tracking-wide cursor-pointer">
                     <span>Volgend Dilemma</span>
                     <span>➔</span>
                   </button>
@@ -2364,13 +2353,12 @@
               };
             } else {
               this.sound.playFail();
-              fb.className = 'mt-5 p-4 sm:p-6 rounded-2xl bg-rose-950/95 border-2 border-rose-400 text-rose-100 text-sm sm:text-base font-medium space-y-2 shadow-2xl';
+              fb.className = 'mt-5 p-5 sm:p-7 rounded-2xl bg-rose-950/95 border-2 border-rose-400 text-rose-100 text-base sm:text-lg md:text-xl font-bold space-y-2 shadow-2xl';
               fb.innerHTML = `
                 <div class="font-black text-rose-300 text-base sm:text-lg flex items-center gap-2">
                   <span>👣</span> <span>Pas op met je sporen:</span>
                 </div>
-                <div class="text-rose-50 leading-relaxed font-semibold">
-                  <strong class="text-rose-300 font-black">💡 Woordje uitleg:</strong> ${ch.why}
+                <div class="text-rose-50 text-base sm:text-lg md:text-xl leading-relaxed font-bold"><strong class="text-rose-300 font-black">💡 Woordje uitleg:</strong> ${ch.why}
                 </div>
               `;
             }
@@ -2406,7 +2394,7 @@
         item.choices.forEach((ch, idx) => {
           const letter = String.fromCharCode(65 + idx);
           const btn = document.createElement('button');
-          btn.className = 'w-full text-left p-4 sm:p-5 rounded-2xl bg-slate-900/95 border-2 border-slate-600 hover:border-yellow-400 hover:bg-slate-800 text-white font-bold text-sm sm:text-base md:text-lg shadow-md flex items-start space-x-3.5 transition cursor-pointer';
+          btn.className = 'w-full text-left p-4 sm:p-5 rounded-2xl bg-slate-900/95 border-2 border-slate-600 hover:border-yellow-400 hover:bg-slate-800 text-white font-bold text-base sm:text-lg md:text-xl shadow-md flex items-start space-x-3.5 transition cursor-pointer';
           btn.innerHTML = `
             <span class="w-8 h-8 rounded-xl bg-slate-800 border-2 border-slate-500 text-yellow-300 font-black text-sm sm:text-base flex items-center justify-center flex-shrink-0 mt-0.5">${letter}</span>
             <span class="flex-1 leading-snug">${ch.text}</span>
@@ -2417,16 +2405,15 @@
               this.sound.playSuccess();
               this.m7Score++;
               choicesBox.querySelectorAll('button').forEach(b => b.disabled = true);
-              fb.className = 'mt-5 p-4 sm:p-6 rounded-2xl bg-emerald-950/95 border-2 border-emerald-400 text-emerald-100 text-sm sm:text-base font-medium space-y-3 shadow-2xl';
+              fb.className = 'mt-5 p-5 sm:p-7 rounded-2xl bg-emerald-950/95 border-2 border-emerald-400 text-emerald-100 text-base sm:text-lg md:text-xl font-bold space-y-3 shadow-2xl';
               fb.innerHTML = `
                 <div class="font-black text-emerald-300 text-base sm:text-lg flex items-center gap-2">
                   <span>🎮</span> <span>Truc ontmaskerd!</span>
                 </div>
-                <div class="text-emerald-50 leading-relaxed font-semibold">
-                  <strong class="text-emerald-300 font-black">💡 Woordje uitleg:</strong> ${ch.why}
+                <div class="text-emerald-50 text-base sm:text-lg md:text-xl leading-relaxed font-bold"><strong class="text-emerald-300 font-black">💡 Woordje uitleg:</strong> ${ch.why}
                 </div>
                 <div class="pt-3 border-t-2 border-emerald-500/40 flex justify-end">
-                  <button id="m7-next-btn" class="px-6 py-3.5 bg-gradient-to-r from-cyan-400 to-indigo-500 hover:from-cyan-300 hover:to-indigo-400 text-slate-950 rounded-xl text-sm sm:text-base font-black shadow-xl flex items-center space-x-2 uppercase tracking-wide cursor-pointer">
+                  <button id="m7-next-btn" class="px-7 py-4 bg-gradient-to-r from-cyan-400 to-indigo-500 hover:from-cyan-300 hover:to-indigo-400 text-slate-950 rounded-2xl text-base sm:text-lg font-black shadow-xl flex items-center space-x-2 uppercase tracking-wide cursor-pointer">
                     <span>Volgende Spelsituatie</span>
                     <span>➔</span>
                   </button>
@@ -2439,13 +2426,12 @@
               };
             } else {
               this.sound.playFail();
-              fb.className = 'mt-5 p-4 sm:p-6 rounded-2xl bg-rose-950/95 border-2 border-rose-400 text-rose-100 text-sm sm:text-base font-medium space-y-2 shadow-2xl';
+              fb.className = 'mt-5 p-5 sm:p-7 rounded-2xl bg-rose-950/95 border-2 border-rose-400 text-rose-100 text-base sm:text-lg md:text-xl font-bold space-y-2 shadow-2xl';
               fb.innerHTML = `
                 <div class="font-black text-rose-300 text-base sm:text-lg flex items-center gap-2">
                   <span>⚠️</span> <span>Trap er niet in:</span>
                 </div>
-                <div class="text-rose-50 leading-relaxed font-semibold">
-                  <strong class="text-rose-300 font-black">💡 Woordje uitleg:</strong> ${ch.why}
+                <div class="text-rose-50 text-base sm:text-lg md:text-xl leading-relaxed font-bold"><strong class="text-rose-300 font-black">💡 Woordje uitleg:</strong> ${ch.why}
                 </div>
               `;
             }
@@ -2479,7 +2465,7 @@
         item.answers.forEach((ans, idx) => {
           const letter = String.fromCharCode(65 + idx);
           const btn = document.createElement('button');
-          btn.className = 'w-full text-left p-4 sm:p-5 rounded-2xl bg-slate-900/95 border-2 border-slate-600 hover:border-indigo-400 hover:bg-slate-800 text-white font-bold text-sm sm:text-base md:text-lg shadow-md flex items-start space-x-3.5 transition cursor-pointer';
+          btn.className = 'w-full text-left p-4 sm:p-5 rounded-2xl bg-slate-900/95 border-2 border-slate-600 hover:border-indigo-400 hover:bg-slate-800 text-white font-bold text-base sm:text-lg md:text-xl shadow-md flex items-start space-x-3.5 transition cursor-pointer';
           btn.innerHTML = `
             <span class="w-8 h-8 rounded-xl bg-slate-800 border-2 border-slate-500 text-indigo-300 font-black text-sm sm:text-base flex items-center justify-center flex-shrink-0 mt-0.5">${letter}</span>
             <span class="flex-1 leading-snug">${ans.t}</span>
@@ -2493,16 +2479,15 @@
               hpLabel.textContent = `Schild: ${this.bossHP}%`;
               box.querySelectorAll('button').forEach(b => b.disabled = true);
               const isLast = (this.m8Index + 1 >= this.m8Questions.length);
-              fb.className = 'mt-5 p-4 sm:p-6 rounded-2xl bg-emerald-950/95 border-2 border-emerald-400 text-emerald-100 text-sm sm:text-base font-medium space-y-3 shadow-2xl';
+              fb.className = 'mt-5 p-5 sm:p-7 rounded-2xl bg-emerald-950/95 border-2 border-emerald-400 text-emerald-100 text-base sm:text-lg md:text-xl font-bold space-y-3 shadow-2xl';
               fb.innerHTML = `
                 <div class="font-black text-emerald-300 text-base sm:text-lg flex items-center gap-2">
                   <span>💥</span> <span>VOLTREFFER! Juist beantwoord!</span>
                 </div>
-                <div class="text-emerald-50 leading-relaxed font-semibold">
-                  <strong class="text-emerald-300 font-black">💡 Woordje uitleg:</strong> ${item.whyCorrect}
+                <div class="text-emerald-50 text-base sm:text-lg md:text-xl leading-relaxed font-bold"><strong class="text-emerald-300 font-black">💡 Woordje uitleg:</strong> ${item.whyCorrect}
                 </div>
                 <div class="pt-3 border-t-2 border-emerald-500/40 flex justify-end">
-                  <button id="m8-next-btn" class="px-6 py-3.5 bg-gradient-to-r from-cyan-400 to-indigo-500 hover:from-cyan-300 hover:to-indigo-400 text-slate-950 rounded-xl text-sm sm:text-base font-black shadow-xl flex items-center space-x-2 uppercase tracking-wide cursor-pointer">
+                  <button id="m8-next-btn" class="px-7 py-4 bg-gradient-to-r from-cyan-400 to-indigo-500 hover:from-cyan-300 hover:to-indigo-400 text-slate-950 rounded-2xl text-base sm:text-lg font-black shadow-xl flex items-center space-x-2 uppercase tracking-wide cursor-pointer">
                     <span>${isLast ? 'Ontvang Master Certificaat! 🎓' : 'Volgende Vraag ➔'}</span>
                   </button>
                 </div>
