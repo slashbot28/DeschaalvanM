@@ -5,6 +5,7 @@
       "firebase.json",
       "**/.*",
       "**/node_modules/**",
+      "scripts/**",
       "README.md",
       "package*.json"
     ],
@@ -54,7 +55,7 @@
     ],
     "headers": [
       {
-        "source": "**/*.@(jpg|jpeg|gif|png|svg|webp|ico|woff|woff2)",
+        "source": "**/*.@(jpg|jpeg|gif|png|svg|webp|ico|woff|woff2|wav|mp3|ogg)",
         "headers": [
           {
             "key": "Cache-Control",

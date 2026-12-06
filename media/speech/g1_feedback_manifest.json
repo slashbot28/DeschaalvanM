@@ -1,0 +1,291 @@
+{
+  "grade": "1e-graad-feedback",
+  "settings": {
+    "language": "nl",
+    "postprocess_output": false,
+    "fade_duration": 0.02,
+    "pad_duration": 0.2,
+    "speed": 0.92,
+    "sample_rate": 24000
+  },
+  "voices": {
+    "juf": [
+      {
+        "id": "g1_fb_m1_q01_opt1",
+        "file": "media/speech/feedback/juf/g1_fb_m1_q01_opt1.wav",
+        "duration_s": 12.56,
+        "text": "Helemaal juist! Schermen hebben fel blauw licht. Dat maakt je ogen wakker waardoor je hersenen denken dat het nog dag is. Zonder schermen slaap je heerlijk en droom je fijn!"
+      },
+      {
+        "id": "g1_fb_m1_q01_opt2",
+        "file": "media/speech/feedback/juf/g1_fb_m1_q01_opt2.wav",
+        "duration_s": 8.8,
+        "text": "Oei! Als je 's nachts naar een scherm kijkt, ben je morgen op school super moe en kun je niet meer goed spelen of opletten."
+      },
+      {
+        "id": "g1_fb_m1_q02_opt1",
+        "file": "media/speech/feedback/juf/g1_fb_m1_q02_opt1.wav",
+        "duration_s": 9.52,
+        "text": "Helemaal juist! Je lichaam en je ogen hebben beweging en daglicht nodig! Buiten spelen met vriendjes maakt je vrolijk en gezond."
+      },
+      {
+        "id": "g1_fb_m1_q02_opt2",
+        "file": "media/speech/feedback/juf/g1_fb_m1_q02_opt2.wav",
+        "duration_s": 7.6,
+        "text": "Oei! Van te lang stilzitten krijg je stijve spieren en prikkende ogen. Een schermpauze doet wonderen!"
+      },
+      {
+        "id": "g1_fb_m1_q03_opt1",
+        "file": "media/speech/feedback/juf/g1_fb_m1_q03_opt1.wav",
+        "duration_s": 10.2,
+        "text": "Helemaal juist! Eten is een gezellig moment om te vertellen over je dag op school. Een scherm leidt af en zorgt dat je niet proeft wat je eet."
+      },
+      {
+        "id": "g1_fb_m1_q03_opt2",
+        "file": "media/speech/feedback/juf/g1_fb_m1_q03_opt2.wav",
+        "duration_s": 8.24,
+        "text": "Oei! Als je eet met een scherm voor je neus, mors je sneller en vergeet je te praten met mama, papa of je broer/zus!"
+      },
+      {
+        "id": "g1_fb_m2_q01_ok",
+        "file": "media/speech/feedback/juf/g1_fb_m2_q01_ok.wav",
+        "duration_s": 11.8,
+        "text": "Knap speurwerk! Een pincode of bankkaart is STRENG GEHEIM! Oplichters proberen zo echt geld van je ouders te stelen. Vertel dit altijd meteen aan een grote mens!"
+      },
+      {
+        "id": "g1_fb_m2_q01_err",
+        "file": "media/speech/feedback/juf/g1_fb_m2_q01_err.wav",
+        "duration_s": 11.12,
+        "text": "Pas op! Een pincode of bankkaart is STRENG GEHEIM! Oplichters proberen zo echt geld van je ouders te stelen. Vertel dit altijd meteen aan een grote mens!"
+      },
+      {
+        "id": "g1_fb_m2_q02_ok",
+        "file": "media/speech/feedback/juf/g1_fb_m2_q02_ok.wav",
+        "duration_s": 9.64,
+        "text": "Knap speurwerk! Je lievelingseten mag iedereen weten! Dat is geen geheim en niemand kan daar iets slechts mee doen. Eet smakelijk!"
+      },
+      {
+        "id": "g1_fb_m2_q02_err",
+        "file": "media/speech/feedback/juf/g1_fb_m2_q02_err.wav",
+        "duration_s": 8.96,
+        "text": "Pas op! Je lievelingseten mag iedereen weten! Dat is geen geheim en niemand kan daar iets slechts mee doen. Eet smakelijk!"
+      },
+      {
+        "id": "g1_fb_m2_q03_ok",
+        "file": "media/speech/feedback/juf/g1_fb_m2_q03_ok.wav",
+        "duration_s": 11.92,
+        "text": "Knap speurwerk! Je adres is privé! Vertel nooit aan vreemden op het internet waar jouw huis of jouw school staat, want je weet niet wie er echt achter het scherm zit."
+      },
+      {
+        "id": "g1_fb_m2_q03_err",
+        "file": "media/speech/feedback/juf/g1_fb_m2_q03_err.wav",
+        "duration_s": 11.28,
+        "text": "Pas op! Je adres is privé! Vertel nooit aan vreemden op het internet waar jouw huis of jouw school staat, want je weet niet wie er echt achter het scherm zit."
+      },
+      {
+        "id": "g1_fb_m2_q04_ok",
+        "file": "media/speech/feedback/juf/g1_fb_m2_q04_ok.wav",
+        "duration_s": 10.92,
+        "text": "Knap speurwerk! Een wachtwoord is net als je tandenborstel: die deel je met NIEMAND (behalve met mama of papa)! Zo kan niemand jouw account verpesten."
+      },
+      {
+        "id": "g1_fb_m2_q04_err",
+        "file": "media/speech/feedback/juf/g1_fb_m2_q04_err.wav",
+        "duration_s": 10.28,
+        "text": "Pas op! Een wachtwoord is net als je tandenborstel: die deel je met NIEMAND (behalve met mama of papa)! Zo kan niemand jouw account verpesten."
+      },
+      {
+        "id": "g1_fb_m3_q01_opt1",
+        "file": "media/speech/feedback/juf/g1_fb_m3_q01_opt1.wav",
+        "duration_s": 10.44,
+        "text": "Super Gamer! Iedereen verliest wel eens! Door rustig te ademen word je weer kalm. Boos worden of gooien met de tablet maakt alleen dingen stuk."
+      },
+      {
+        "id": "g1_fb_m3_q01_opt2",
+        "file": "media/speech/feedback/juf/g1_fb_m3_q01_opt2.wav",
+        "duration_s": 9.24,
+        "text": "Dat is niet handig! Als je gooit gaat het scherm kapot en mag je een hele tijd niet meer spelen. Rustig blijven is veel slimmer!"
+      },
+      {
+        "id": "g1_fb_m3_q02_opt1",
+        "file": "media/speech/feedback/juf/g1_fb_m3_q02_opt1.wav",
+        "duration_s": 9.44,
+        "text": "Super Gamer! In spelletjes zijn diamanten niet gratis: het kost echt geld van je ouders! Vraag daarom altijd eerst toestemming."
+      },
+      {
+        "id": "g1_fb_m3_q02_opt2",
+        "file": "media/speech/feedback/juf/g1_fb_m3_q02_opt2.wav",
+        "duration_s": 8.2,
+        "text": "Dat is niet handig! Dan moeten mama of papa plots heel veel geld betalen aan het spelletje. Dat is niet eerlijk!"
+      },
+      {
+        "id": "g1_fb_m3_q03_opt1",
+        "file": "media/speech/feedback/juf/g1_fb_m3_q03_opt1.wav",
+        "duration_s": 9.24,
+        "text": "Super Gamer! Eerlijk delen zorgt ervoor dat jullie allebei plezier hebben. Samen spelen is veel gezelliger dan ruzie maken!"
+      },
+      {
+        "id": "g1_fb_m3_q03_opt2",
+        "file": "media/speech/feedback/juf/g1_fb_m3_q03_opt2.wav",
+        "duration_s": 6.96,
+        "text": "Dat is niet handig! Afpakken is gemeen en dan is je vriendje verdrietig. Delen is veel leuker!"
+      },
+      {
+        "id": "g1_fb_m4_q01_ok",
+        "file": "media/speech/feedback/juf/g1_fb_m4_q01_ok.wav",
+        "duration_s": 11.52,
+        "text": "Reclame ontmaskerd! Dit is reclame! De speelgoedmaker wil jou overtuigen om je zakgeld uit te geven. Ze tonen het speelgoed extra mooi zodat je het wil kopen."
+      },
+      {
+        "id": "g1_fb_m4_q01_err",
+        "file": "media/speech/feedback/juf/g1_fb_m4_q01_err.wav",
+        "duration_s": 11.4,
+        "text": "Kijk nog eens goed! Dit is reclame! De speelgoedmaker wil jou overtuigen om je zakgeld uit te geven. Ze tonen het speelgoed extra mooi zodat je het wil kopen."
+      },
+      {
+        "id": "g1_fb_m4_q02_ok",
+        "file": "media/speech/feedback/juf/g1_fb_m4_q02_ok.wav",
+        "duration_s": 10.76,
+        "text": "Reclame ontmaskerd! Dit is geen reclame, maar een gezellig verhaaltje om naar te kijken en van te genieten. Niemand probeert jou iets te verkopen!"
+      },
+      {
+        "id": "g1_fb_m4_q02_err",
+        "file": "media/speech/feedback/juf/g1_fb_m4_q02_err.wav",
+        "duration_s": 10.6,
+        "text": "Kijk nog eens goed! Dit is geen reclame, maar een gezellig verhaaltje om naar te kijken en van te genieten. Niemand probeert jou iets te verkopen!"
+      },
+      {
+        "id": "g1_fb_m4_q03_ok",
+        "file": "media/speech/feedback/juf/g1_fb_m4_q03_ok.wav",
+        "duration_s": 11.84,
+        "text": "Reclame ontmaskerd! Sluikreclame ontdekt! De snoepjesfabriek heeft deze vlogger geld gegeven om te zeggen dat het snoep lekker is. Dat is dus betaalde reclame!"
+      },
+      {
+        "id": "g1_fb_m4_q03_err",
+        "file": "media/speech/feedback/juf/g1_fb_m4_q03_err.wav",
+        "duration_s": 11.68,
+        "text": "Kijk nog eens goed! Sluikreclame ontdekt! De snoepjesfabriek heeft deze vlogger geld gegeven om te zeggen dat het snoep lekker is. Dat is dus betaalde reclame!"
+      },
+      {
+        "id": "g1_fb_m5_q01_opt1",
+        "file": "media/speech/feedback/juf/g1_fb_m5_q01_opt1.wav",
+        "duration_s": 10.56,
+        "text": "Piep piep! Juist! Een robot heeft geen hart of hersenen zoals jij en ik. Een slimme programmeur heeft gewoon lampjes en piepjes geprogrammeerd!"
+      },
+      {
+        "id": "g1_fb_m5_q01_opt2",
+        "file": "media/speech/feedback/juf/g1_fb_m5_q01_opt2.wav",
+        "duration_s": 8.32,
+        "text": "Error! Niet helemaal. Robots lijken soms op levende wezens, maar het blijven machines van metaal en batterijen!"
+      },
+      {
+        "id": "g1_fb_m5_q02_opt1",
+        "file": "media/speech/feedback/juf/g1_fb_m5_q02_opt1.wav",
+        "duration_s": 9.92,
+        "text": "Piep piep! Juist! Computers werken met eenvoudige regeltjes (een 'algoritme'). Als sensor X iets raakt, doe dan actie Y. Zo simpel is het!"
+      },
+      {
+        "id": "g1_fb_m5_q02_opt2",
+        "file": "media/speech/feedback/juf/g1_fb_m5_q02_opt2.wav",
+        "duration_s": 6.36,
+        "text": "Error! Niet helemaal. Dat zou grappig zijn, maar robots praten niet echt met meubels!"
+      },
+      {
+        "id": "g1_fb_m5_q03_opt1",
+        "file": "media/speech/feedback/juf/g1_fb_m5_q03_opt1.wav",
+        "duration_s": 10.44,
+        "text": "Piep piep! Juist! Mensen zijn de échte baas van computers! Zonder slimme mensen die spelletjes maken, zou een computer helemaal niets kunnen."
+      },
+      {
+        "id": "g1_fb_m5_q03_opt2",
+        "file": "media/speech/feedback/juf/g1_fb_m5_q03_opt2.wav",
+        "duration_s": 5.76,
+        "text": "Error! Niet helemaal. Geen magie, maar knappe techniek bedacht door mensen!"
+      },
+      {
+        "id": "g1_fb_m6_q01_opt1",
+        "file": "media/speech/feedback/juf/g1_fb_m6_q01_opt1.wav",
+        "duration_s": 11.28,
+        "text": "Echte Cyberheld! Als iemand gemeen doet, los je dat nooit op door lelijke woordjes terug te typen. Vraag hulp aan een grote mens, die helpt het op te lossen!"
+      },
+      {
+        "id": "g1_fb_m6_q01_opt2",
+        "file": "media/speech/feedback/juf/g1_fb_m6_q01_opt2.wav",
+        "duration_s": 8.76,
+        "text": "Pas op! Terugschelden maakt de ruzie alleen maar groter en dan ben je zelf ook gemeen bezig. Blijf rustig en vraag hulp!"
+      },
+      {
+        "id": "g1_fb_m6_q02_opt1",
+        "file": "media/speech/feedback/juf/g1_fb_m6_q02_opt1.wav",
+        "duration_s": 10.4,
+        "text": "Echte Cyberheld! Dat heet 'toestemming' (of portretrecht)! Als iemand op een foto staat, mag die zélf beslissen of die foto gedeeld mag worden."
+      },
+      {
+        "id": "g1_fb_m6_q02_opt2",
+        "file": "media/speech/feedback/juf/g1_fb_m6_q02_opt2.wav",
+        "duration_s": 9.08,
+        "text": "Pas op! Dat kan heel pijnlijk en verdrietig zijn voor je klasgenoot. Behandel anderen zoals jij zelf behandeld wil worden!"
+      },
+      {
+        "id": "g1_fb_m6_q03_opt1",
+        "file": "media/speech/feedback/juf/g1_fb_m6_q03_opt1.wav",
+        "duration_s": 10.52,
+        "text": "Echte Cyberheld! Je hoeft je NOOIT te schamen als je iets engs ziet. Grote mensen kunnen uitleggen wat het was en zorgen dat je weer gerust bent."
+      },
+      {
+        "id": "g1_fb_m6_q03_opt2",
+        "file": "media/speech/feedback/juf/g1_fb_m6_q03_opt2.wav",
+        "duration_s": 6.4,
+        "text": "Pas op! Praten helpt altijd tegen bange gevoelens. Hou nare dingen nooit voor jezelf!"
+      },
+      {
+        "id": "g1_fb_m7_q01_opt1",
+        "file": "media/speech/feedback/juf/g1_fb_m7_q01_opt1.wav",
+        "duration_s": 7.64,
+        "text": "Uitstekend! Je ogen en hersenen ontspannen het best wanneer je afwisselt met bewegen en frisse lucht!"
+      },
+      {
+        "id": "g1_fb_m7_q01_opt2",
+        "file": "media/speech/feedback/juf/g1_fb_m7_q01_opt2.wav",
+        "duration_s": 5.0,
+        "text": "Probeer nog eens! Haha, nee hoor! Schermen moeten regelmatig uit!"
+      },
+      {
+        "id": "g1_fb_m7_q02_opt1",
+        "file": "media/speech/feedback/juf/g1_fb_m7_q02_opt1.wav",
+        "duration_s": 6.24,
+        "text": "Uitstekend! Juist! Je eigen school en huis blijven privé voor je eigen veiligheid."
+      },
+      {
+        "id": "g1_fb_m7_q02_opt2",
+        "file": "media/speech/feedback/juf/g1_fb_m7_q02_opt2.wav",
+        "duration_s": 5.16,
+        "text": "Probeer nog eens! Oei, zeker niet! Privégegevens hou je voor jezelf."
+      },
+      {
+        "id": "g1_fb_m7_q03_opt1",
+        "file": "media/speech/feedback/juf/g1_fb_m7_q03_opt1.wav",
+        "duration_s": 5.44,
+        "text": "Uitstekend! Reclame is bedoeld om spullen te verkopen. Goed onthouden!"
+      },
+      {
+        "id": "g1_fb_m7_q03_opt2",
+        "file": "media/speech/feedback/juf/g1_fb_m7_q03_opt2.wav",
+        "duration_s": 5.24,
+        "text": "Probeer nog eens! Reclame wordt heel bewust gemaakt door bedrijven!"
+      },
+      {
+        "id": "g1_fb_m7_q04_opt1",
+        "file": "media/speech/feedback/juf/g1_fb_m7_q04_opt1.wav",
+        "duration_s": 5.92,
+        "text": "Uitstekend! Schitterend! Een volwassene kan jou altijd helpen en beschermen."
+      },
+      {
+        "id": "g1_fb_m7_q04_opt2",
+        "file": "media/speech/feedback/juf/g1_fb_m7_q04_opt2.wav",
+        "duration_s": 5.6,
+        "text": "Probeer nog eens! Praten met een volwassene is altijd de beste oplossing!"
+      }
+    ]
+  }
+}

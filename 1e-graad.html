@@ -111,10 +111,23 @@
           <span class="text-xs text-amber-700 font-bold">/ 7</span>
         </div>
 
-        <!-- Voorleesknop -->
-        <button id="tts-toggle-btn" onclick="app.toggleTTS()" class="p-2 bg-sky-100 hover:bg-sky-200 border-2 border-sky-300 rounded-2xl text-base transition" title="Stem aan/uit">
-          🗣️ <span class="text-xs font-bold hidden md:inline" id="tts-label">Voorlezen: Aan</span>
-        </button>
+        <!-- Voorleesknop + Stemkiezer (Juf / Meester) -->
+        <div class="flex items-center bg-sky-50 border-2 border-sky-300 rounded-2xl p-0.5 shadow-sm">
+          <button id="tts-toggle-btn" onclick="app.toggleTTS()" class="px-2 py-1.5 bg-sky-200 border border-sky-400 rounded-xl text-sm transition flex items-center gap-1 cursor-pointer" title="Automatisch voorlezen aan/uit">
+            <span>🗣️</span>
+            <span class="text-xs font-bold hidden lg:inline" id="tts-label">Aan</span>
+          </button>
+          <div class="flex items-center ml-1 gap-0.5" role="group" aria-label="Kies voorleesstem">
+            <button id="voice-juf-btn" onclick="app.setVoice('juf')" class="px-2 py-1 rounded-xl text-xs font-black transition flex items-center gap-1 bg-pink-500 text-white shadow-sm cursor-pointer" title="Voorlezen door de Juf">
+              <span>👩‍🏫</span>
+              <span class="hidden sm:inline">Juf</span>
+            </button>
+            <button id="voice-meester-btn" onclick="app.setVoice('meester')" class="px-2 py-1 rounded-xl text-xs font-bold transition flex items-center gap-1 text-slate-600 hover:bg-white/80 cursor-pointer" title="Voorlezen door de Meester">
+              <span>👨‍🏫</span>
+              <span class="hidden sm:inline">Meester</span>
+            </button>
+          </div>
+        </div>
 
         <!-- Geluidsknop -->
         <button id="sound-btn" onclick="app.toggleSound()" class="p-2 bg-slate-100 hover:bg-slate-200 border-2 border-slate-300 rounded-2xl text-base transition" title="Geluidseffecten">
@@ -164,9 +177,19 @@
                 <span id="player-avatar-badge">🦊</span>
                 <span id="player-name-badge">Mijn Naam</span>
               </button>
-              <button onclick="app.speak('Welkom bij De Schaal van M voor het eerste en tweede leerjaar! Klik op een doosje om een spelletje te starten.')" class="bg-sky-400 hover:bg-sky-500 text-white font-bold p-2.5 rounded-2xl text-xs big-btn" title="Lees voor">
-                🔊 Luister
+              <button onclick="app.playAudioClip('g1_intro', 'Welkom bij De Schaal van M voor het eerste en tweede leerjaar! Klik op een eilandje of doosje om een spelletje te starten.', true)" class="bg-sky-500 hover:bg-sky-600 text-white font-bold px-3.5 py-2.5 rounded-2xl text-xs big-btn flex items-center space-x-1.5 cursor-pointer shadow-sm" title="Lees welkomsttekst voor">
+                <span>🔊</span>
+                <span>Luister (<span id="home-voice-current">Juf</span>)</span>
               </button>
+              <div class="inline-flex items-center bg-white/90 border-2 border-sky-300 rounded-2xl p-1 gap-1 shadow-sm">
+                <span class="text-[11px] font-black text-slate-600 pl-1.5 hidden sm:inline">Stem:</span>
+                <button id="home-voice-juf-btn" onclick="app.setVoice('juf')" class="px-2.5 py-1 rounded-xl text-xs font-black transition flex items-center gap-1 bg-pink-500 text-white shadow-sm cursor-pointer">
+                  <span>👩‍🏫</span> <span>Juf</span>
+                </button>
+                <button id="home-voice-meester-btn" onclick="app.setVoice('meester')" class="px-2.5 py-1 rounded-xl text-xs font-bold transition flex items-center gap-1 text-slate-700 hover:bg-sky-50 cursor-pointer">
+                  <span>👨‍🏫</span> <span>Meester</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -673,8 +696,8 @@
 
         <div class="flex items-center justify-between text-xs font-bold text-amber-800 bg-amber-50 p-2.5 rounded-xl border border-amber-200 mb-4">
           <span id="m1-step-label">Vraag 1 van 3</span>
-          <button onclick="app.speakCurrent()" class="text-xs bg-white border border-amber-300 px-2.5 py-1 rounded-lg text-amber-900 flex items-center gap-1">
-            <span>🔊</span> <span>Lees vraag voor</span>
+          <button onclick="app.speakCurrent(true)" class="text-xs bg-white hover:bg-amber-100 border border-amber-300 px-3 py-1.5 rounded-lg text-amber-900 flex items-center gap-1.5 cursor-pointer shadow-sm transition">
+            <span>🔊</span> <span>Lees vraag voor</span> <span class="voice-role-pill text-[10px] bg-pink-100 text-pink-800 px-1.5 py-0.5 rounded-md font-black">👩‍🏫 Juf</span>
           </button>
         </div>
 
@@ -705,8 +728,8 @@
 
         <div class="flex items-center justify-between text-xs font-bold text-sky-800 bg-sky-50 p-2.5 rounded-xl border border-sky-200 mb-4">
           <span id="m2-step-label">Kaart 1 van 4</span>
-          <button onclick="app.speakCurrent()" class="text-xs bg-white border border-sky-300 px-2.5 py-1 rounded-lg text-sky-900 flex items-center gap-1">
-            <span>🔊</span> <span>Lees kaart voor</span>
+          <button onclick="app.speakCurrent(true)" class="text-xs bg-white hover:bg-sky-100 border border-sky-300 px-3 py-1.5 rounded-lg text-sky-900 flex items-center gap-1.5 cursor-pointer shadow-sm transition">
+            <span>🔊</span> <span>Lees kaart voor</span> <span class="voice-role-pill text-[10px] bg-pink-100 text-pink-800 px-1.5 py-0.5 rounded-md font-black">👩‍🏫 Juf</span>
           </button>
         </div>
 
@@ -746,8 +769,8 @@
 
         <div class="flex items-center justify-between text-xs font-bold text-emerald-800 bg-emerald-50 p-2.5 rounded-xl border border-emerald-200 mb-4">
           <span id="m3-step-label">Situatie 1 van 3</span>
-          <button onclick="app.speakCurrent()" class="text-xs bg-white border border-emerald-300 px-2.5 py-1 rounded-lg text-emerald-900 flex items-center gap-1">
-            <span>🔊</span> <span>Lees situatie voor</span>
+          <button onclick="app.speakCurrent(true)" class="text-xs bg-white hover:bg-emerald-100 border border-emerald-300 px-3 py-1.5 rounded-lg text-emerald-900 flex items-center gap-1.5 cursor-pointer shadow-sm transition">
+            <span>🔊</span> <span>Lees situatie voor</span> <span class="voice-role-pill text-[10px] bg-pink-100 text-pink-800 px-1.5 py-0.5 rounded-md font-black">👩‍🏫 Juf</span>
           </button>
         </div>
 
@@ -778,8 +801,8 @@
 
         <div class="flex items-center justify-between text-xs font-bold text-pink-800 bg-pink-50 p-2.5 rounded-xl border border-pink-200 mb-4">
           <span id="m4-step-label">Onderzoek 1 van 3</span>
-          <button onclick="app.speakCurrent()" class="text-xs bg-white border border-pink-300 px-2.5 py-1 rounded-lg text-pink-900 flex items-center gap-1">
-            <span>🔊</span> <span>Lees voor</span>
+          <button onclick="app.speakCurrent(true)" class="text-xs bg-white hover:bg-pink-100 border border-pink-300 px-3 py-1.5 rounded-lg text-pink-900 flex items-center gap-1.5 cursor-pointer shadow-sm transition">
+            <span>🔊</span> <span>Lees voor</span> <span class="voice-role-pill text-[10px] bg-pink-100 text-pink-800 px-1.5 py-0.5 rounded-md font-black">👩‍🏫 Juf</span>
           </button>
         </div>
 
@@ -819,8 +842,8 @@
 
         <div class="flex items-center justify-between text-xs font-bold text-purple-800 bg-purple-50 p-2.5 rounded-xl border border-purple-200 mb-4">
           <span id="m5-step-label">Robot Vraag 1 van 3</span>
-          <button onclick="app.speakCurrent()" class="text-xs bg-white border border-purple-300 px-2.5 py-1 rounded-lg text-purple-900 flex items-center gap-1">
-            <span>🔊</span> <span>Lees voor</span>
+          <button onclick="app.speakCurrent(true)" class="text-xs bg-white hover:bg-purple-100 border border-purple-300 px-3 py-1.5 rounded-lg text-purple-900 flex items-center gap-1.5 cursor-pointer shadow-sm transition">
+            <span>🔊</span> <span>Lees voor</span> <span class="voice-role-pill text-[10px] bg-pink-100 text-pink-800 px-1.5 py-0.5 rounded-md font-black">👩‍🏫 Juf</span>
           </button>
         </div>
 
@@ -851,8 +874,8 @@
 
         <div class="flex items-center justify-between text-xs font-bold text-rose-800 bg-rose-50 p-2.5 rounded-xl border border-rose-200 mb-4">
           <span id="m6-step-label">Situatie 1 van 3</span>
-          <button onclick="app.speakCurrent()" class="text-xs bg-white border border-rose-300 px-2.5 py-1 rounded-lg text-rose-900 flex items-center gap-1">
-            <span>🔊</span> <span>Lees voor</span>
+          <button onclick="app.speakCurrent(true)" class="text-xs bg-white hover:bg-rose-100 border border-rose-300 px-3 py-1.5 rounded-lg text-rose-900 flex items-center gap-1.5 cursor-pointer shadow-sm transition">
+            <span>🔊</span> <span>Lees voor</span> <span class="voice-role-pill text-[10px] bg-pink-100 text-pink-800 px-1.5 py-0.5 rounded-md font-black">👩‍🏫 Juf</span>
           </button>
         </div>
 
@@ -883,8 +906,8 @@
 
         <div class="bg-yellow-100/70 border-2 border-yellow-300 p-3 rounded-2xl mb-4 flex items-center justify-between">
           <span class="text-xs font-bold text-yellow-900" id="m7-step-label">Vraag 1 van 4</span>
-          <button onclick="app.speakCurrent()" class="text-xs bg-white border border-yellow-400 px-2.5 py-1 rounded-xl text-yellow-900 flex items-center gap-1 font-bold">
-            <span>🔊</span> <span>Lees voor</span>
+          <button onclick="app.speakCurrent(true)" class="text-xs bg-white hover:bg-yellow-50 border border-yellow-400 px-3 py-1.5 rounded-xl text-yellow-900 flex items-center gap-1.5 font-bold cursor-pointer shadow-sm transition">
+            <span>🔊</span> <span>Lees voor</span> <span class="voice-role-pill text-[10px] bg-pink-100 text-pink-800 px-1.5 py-0.5 rounded-md font-black">👩‍🏫 Juf</span>
           </button>
         </div>
 
@@ -1061,6 +1084,9 @@
     const app = {
       sound: new KidSound(),
       ttsEnabled: true,
+      voiceRole: 'juf',
+      voiceAudio: null,
+      currentAudioId: '',
       currentSpokenText: '',
       seconds: 0,
       timerId: null,
@@ -1408,6 +1434,7 @@
         this.loadProgress();
         this.renderAvatarPicker();
         this.updateUI();
+        this.updateVoiceButtonsUI();
         this.setTodayDate();
         this.startTimer();
 
@@ -1439,26 +1466,102 @@
         }, 1000);
       },
 
-      // Voorleesfunctie (Web Speech API)
-      speak(text) {
+      stopSpeech() {
+        try {
+          if (this.voiceAudio) {
+            this.voiceAudio.pause();
+            this.voiceAudio.currentTime = 0;
+          }
+          if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+          }
+        } catch(e) {}
+      },
+
+      // Speelt gerenderde OmniVoice .wav af voor de gekozen stem (juf / meester), met Web Speech fallback
+      playAudioClip(audioId, fallbackText = '', force = false) {
+        if (!this.ttsEnabled && !force) return;
+        this.stopSpeech();
+        if (!audioId) {
+          if (fallbackText) this.speak(fallbackText, force);
+          return;
+        }
+        try {
+          const src = `media/speech/${this.voiceRole}/${audioId}.wav`;
+          if (!this.voiceAudio) {
+            this.voiceAudio = new Audio();
+          }
+          this.voiceAudio.src = src;
+          const playPromise = this.voiceAudio.play();
+          if (playPromise !== undefined) {
+            playPromise.catch(() => {
+              if (fallbackText && (this.ttsEnabled || force)) {
+                this.speakFallbackWebSpeech(fallbackText);
+              }
+            });
+          }
+        } catch (e) {
+          if (fallbackText && (this.ttsEnabled || force)) {
+            this.speakFallbackWebSpeech(fallbackText);
+          }
+        }
+      },
+
+      // Speelt gerenderde OmniVoice .wav af voor feedback/uitleg (juf=vrouw_03_leda.wav, meester=man_01_charon.wav), met Web Speech fallback
+      playFeedbackClip(audioId, fallbackText = '') {
         if (!this.ttsEnabled) return;
+        this.stopSpeech();
+        if (!audioId) {
+          if (fallbackText) this.speak(fallbackText);
+          return;
+        }
+        try {
+          const src = `media/speech/feedback/${this.voiceRole}/${audioId}.wav`;
+          if (!this.voiceAudio) {
+            this.voiceAudio = new Audio();
+          }
+          this.voiceAudio.src = src;
+          const playPromise = this.voiceAudio.play();
+          if (playPromise !== undefined) {
+            playPromise.catch(() => {
+              if (fallbackText && this.ttsEnabled) {
+                this.speakFallbackWebSpeech(fallbackText);
+              }
+            });
+          }
+        } catch (e) {
+          if (fallbackText && this.ttsEnabled) {
+            this.speakFallbackWebSpeech(fallbackText);
+          }
+        }
+      },
+
+      speakFallbackWebSpeech(text) {
         try {
           if ('speechSynthesis' in window) {
             window.speechSynthesis.cancel();
             const clean = text.replace(/[\u{1F600}-\u{1F64F}\u{1F300}-\u{1F5FF}\u{1F680}-\u{1F6FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/gu, '');
             const utter = new SpeechSynthesisUtterance(clean);
             utter.lang = 'nl-BE';
-            utter.rate = 0.92; // Rustig voor jonge kinderen
+            utter.rate = 0.92;
             window.speechSynthesis.speak(utter);
           }
         } catch(e) {}
       },
 
+      // Voorleesfunctie voor korte feedback (Web Speech API)
+      speak(text, force = false) {
+        if (!this.ttsEnabled && !force) return;
+        this.stopSpeech();
+        this.speakFallbackWebSpeech(text);
+      },
+
       // Spreekt uitleg uit zolang het kind luistert (geen automatische timer, kind bepaalt eigen tempo)
       speakExplanation(text) {
-        if (!this.ttsEnabled || !('speechSynthesis' in window)) return;
+        if (!this.ttsEnabled) return;
+        this.stopSpeech();
         try {
-          window.speechSynthesis.cancel();
+          if (!('speechSynthesis' in window)) return;
           const clean = text.replace(/[\u{1F600}-\u{1F64F}\u{1F300}-\u{1F5FF}\u{1F680}-\u{1F6FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/gu, '');
           const utter = new SpeechSynthesisUtterance(clean);
           utter.lang = 'nl-BE';
@@ -1467,19 +1570,103 @@
         } catch (e) {}
       },
 
-      speakCurrent() {
-        if (this.currentSpokenText) {
-          this.speak(this.currentSpokenText);
+      speakCurrent(force = false) {
+        if (this.currentAudioId) {
+          this.playAudioClip(this.currentAudioId, this.currentSpokenText, force);
+        } else if (this.currentSpokenText) {
+          this.speak(this.currentSpokenText, force);
         }
+      },
+
+      isOnMissionScreen() {
+        for (let i = 1; i <= 7; i++) {
+          const el = document.getElementById(`screen-m${i}`);
+          if (el && !el.classList.contains('hidden')) return true;
+        }
+        return false;
+      },
+
+      setVoice(role, playSample = true) {
+        if (role !== 'juf' && role !== 'meester') return;
+        this.voiceRole = role;
+        if (!this.ttsEnabled) {
+          this.ttsEnabled = true;
+        }
+        this.saveProgress();
+        this.updateVoiceButtonsUI();
+        if (playSample) {
+          if (this.isOnMissionScreen() && this.currentAudioId) {
+            this.speakCurrent(true);
+          } else {
+            const fallback = role === 'juf'
+              ? 'Hallo! De juf leest de vragen rustig voor.'
+              : 'Hallo! De meester leest de vragen rustig voor.';
+            this.playAudioClip('g1_voice_preview', fallback, true);
+          }
+        }
+      },
+
+      updateVoiceButtonsUI() {
+        const isJuf = this.voiceRole === 'juf';
+        const lbl = document.getElementById('tts-label');
+        if (lbl) lbl.textContent = this.ttsEnabled ? 'Aan' : 'Uit';
+        const ttsBtn = document.getElementById('tts-toggle-btn');
+        if (ttsBtn) {
+          ttsBtn.className = this.ttsEnabled
+            ? 'px-2 py-1.5 bg-sky-200 border border-sky-400 rounded-xl text-sm transition flex items-center gap-1 cursor-pointer'
+            : 'px-2 py-1.5 bg-slate-100 border border-slate-300 rounded-xl text-sm transition flex items-center gap-1 opacity-60 cursor-pointer';
+        }
+
+        const jufHeader = document.getElementById('voice-juf-btn');
+        const meesterHeader = document.getElementById('voice-meester-btn');
+        if (jufHeader) {
+          jufHeader.className = isJuf
+            ? 'px-2 py-1 rounded-xl text-xs font-black transition flex items-center gap-1 bg-pink-500 text-white shadow-sm cursor-pointer'
+            : 'px-2 py-1 rounded-xl text-xs font-bold transition flex items-center gap-1 text-slate-600 hover:bg-white/80 cursor-pointer';
+        }
+        if (meesterHeader) {
+          meesterHeader.className = !isJuf
+            ? 'px-2 py-1 rounded-xl text-xs font-black transition flex items-center gap-1 bg-sky-600 text-white shadow-sm cursor-pointer'
+            : 'px-2 py-1 rounded-xl text-xs font-bold transition flex items-center gap-1 text-slate-600 hover:bg-white/80 cursor-pointer';
+        }
+
+        const jufHome = document.getElementById('home-voice-juf-btn');
+        const meesterHome = document.getElementById('home-voice-meester-btn');
+        if (jufHome) {
+          jufHome.className = isJuf
+            ? 'px-2.5 py-1 rounded-xl text-xs font-black transition flex items-center gap-1 bg-pink-500 text-white shadow-sm cursor-pointer'
+            : 'px-2.5 py-1 rounded-xl text-xs font-bold transition flex items-center gap-1 text-slate-700 hover:bg-sky-50 cursor-pointer';
+        }
+        if (meesterHome) {
+          meesterHome.className = !isJuf
+            ? 'px-2.5 py-1 rounded-xl text-xs font-black transition flex items-center gap-1 bg-sky-600 text-white shadow-sm cursor-pointer'
+            : 'px-2.5 py-1 rounded-xl text-xs font-bold transition flex items-center gap-1 text-slate-700 hover:bg-sky-50 cursor-pointer';
+        }
+
+        const homeCur = document.getElementById('home-voice-current');
+        if (homeCur) homeCur.textContent = isJuf ? 'Juf' : 'Meester';
+
+        document.querySelectorAll('.voice-role-pill').forEach(pill => {
+          pill.textContent = isJuf ? '👩‍🏫 Juf' : '👨‍🏫 Meester';
+          pill.className = isJuf
+            ? 'voice-role-pill text-[10px] bg-pink-100 text-pink-800 px-1.5 py-0.5 rounded-md font-black'
+            : 'voice-role-pill text-[10px] bg-sky-100 text-sky-800 px-1.5 py-0.5 rounded-md font-black';
+        });
       },
 
       toggleTTS() {
         this.ttsEnabled = !this.ttsEnabled;
-        const lbl = document.getElementById('tts-label');
-        if (lbl) lbl.textContent = this.ttsEnabled ? 'Voorlezen: Aan' : 'Voorlezen: Uit';
-        const btn = document.getElementById('tts-toggle-btn');
-        btn.className = this.ttsEnabled ? 'p-2 bg-sky-200 border-2 border-sky-400 rounded-2xl text-base transition' : 'p-2 bg-slate-100 border-2 border-slate-300 rounded-2xl text-base transition opacity-60';
-        if (this.ttsEnabled) this.speak("Voorlezen staat aan!");
+        this.updateVoiceButtonsUI();
+        this.saveProgress();
+        if (this.ttsEnabled) {
+          if (this.isOnMissionScreen() && this.currentAudioId) {
+            this.speakCurrent(true);
+          } else {
+            this.playAudioClip('g1_voice_preview', 'Voorlezen staat aan!', true);
+          }
+        } else {
+          this.stopSpeech();
+        }
       },
 
       toggleSound() {
@@ -1497,13 +1684,23 @@
             this.player.name = parsed.name || 'Kritikat Vriendje';
             this.player.avatar = parsed.avatar || '🐱';
             this.player.done = parsed.done || [false, false, false, false, false, false, false];
+            if (parsed.voiceRole === 'juf' || parsed.voiceRole === 'meester') {
+              this.voiceRole = parsed.voiceRole;
+            }
+            if (typeof parsed.ttsEnabled === 'boolean') {
+              this.ttsEnabled = parsed.ttsEnabled;
+            }
           }
         } catch(e) {}
       },
 
       saveProgress() {
         try {
-          localStorage.setItem('dsvm_1e_graad_data_v1', JSON.stringify(this.player));
+          localStorage.setItem('dsvm_1e_graad_data_v1', JSON.stringify({
+            ...this.player,
+            voiceRole: this.voiceRole,
+            ttsEnabled: this.ttsEnabled
+          }));
         } catch(e) {}
         this.updateUI();
       },
@@ -1547,7 +1744,10 @@
       },
 
       showScreen(id) {
-        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        this.stopSpeech();
+        if (id === 'home' || id === 'diploma' || id === 'profile') {
+          this.currentAudioId = '';
+        }
         document.querySelectorAll('.screen-view').forEach(s => s.classList.add('hidden'));
         const target = document.getElementById(`screen-${id}`);
         if (target) {
@@ -1863,7 +2063,8 @@
         document.getElementById('m1-question-text').textContent = item.q;
         document.getElementById('m1-desc-text').textContent = item.desc;
         
-        this.currentSpokenText = `${item.q}. ${item.desc}`;
+        this.currentAudioId = `g1_m1_q0${this.m1Index + 1}`;
+        this.currentSpokenText = `${item.q} ${item.desc}`;
         this.speakCurrent();
 
         const optBox = document.getElementById('m1-options');
@@ -1871,7 +2072,8 @@
         const fb = document.getElementById('m1-feedback');
         fb.classList.add('hidden');
 
-        item.options.forEach(opt => {
+        item.options.forEach((opt, optIdx) => {
+          const fbAudioId = `g1_fb_m1_q0${this.m1Index + 1}_opt${optIdx + 1}`;
           const btn = document.createElement('button');
           btn.className = 'w-full text-left p-4 sm:p-5 rounded-2xl bg-white border-2 border-amber-200 hover:border-amber-400 hover:bg-amber-50 text-base sm:text-lg md:text-xl font-bold text-slate-800 transition big-btn flex items-center justify-between cursor-pointer';
           btn.innerHTML = `<span>${opt.t}</span> <span class="text-base">➔</span>`;
@@ -1894,9 +2096,9 @@
                   </button>
                 </div>
               `;
-              this.speakExplanation(`Helemaal juist! ${opt.why}`);
+              this.playFeedbackClip(fbAudioId, `Helemaal juist! ${opt.why}`);
               document.getElementById('m1-next-btn').onclick = () => {
-                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+                this.stopSpeech();
                 this.m1Index++;
                 if (this.m1Index < this.m1Questions.length) this.renderM1();
                 else this.completeMission(1);
@@ -1908,7 +2110,7 @@
                 <div class="text-lg sm:text-xl font-heading text-rose-800 mb-2">🤔 Oei, denk even na!</div>
                 <div class="text-slate-900 font-bold text-base sm:text-lg leading-relaxed mt-2"><strong>💡 Kritikat legt uit:</strong> ${opt.why}</div>
               `;
-              this.speak(`Oei! ${opt.why}`);
+              this.playFeedbackClip(fbAudioId, `Oei! ${opt.why}`);
             }
           };
           optBox.appendChild(btn);
@@ -1930,7 +2132,8 @@
         document.getElementById('m2-title').textContent = item.title;
         document.getElementById('m2-desc').textContent = item.desc;
 
-        this.currentSpokenText = `${item.title}. ${item.desc}. Is dit geheim of mag iedereen dit weten?`;
+        this.currentAudioId = `g1_m2_q0${this.m2Index + 1}`;
+        this.currentSpokenText = `${item.title}. ${item.desc} Is dit geheim of mag iedereen dit weten?`;
         this.speakCurrent();
 
         const fb = document.getElementById('m2-feedback');
@@ -1959,10 +2162,10 @@
               </button>
             </div>
           `;
-          this.speakExplanation(`Knap speurwerk! ${item.why}`);
+          this.playFeedbackClip(`g1_fb_m2_q0${this.m2Index + 1}_ok`, `Knap speurwerk! ${item.why}`);
           document.getElementById('m2-next-btn').onclick = () => {
             btns.forEach(b => b.disabled = false);
-            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            this.stopSpeech();
             this.m2Index++;
             if (this.m2Index < this.m2Cards.length) this.renderM2();
             else this.completeMission(2);
@@ -1974,7 +2177,7 @@
             <div class="text-lg sm:text-xl font-heading text-rose-800 mb-2">⚠️ Pas op!</div>
             <div class="text-slate-900 font-bold text-base sm:text-lg leading-relaxed mt-2"><strong>💡 Kritikat legt uit:</strong> ${item.why}</div>
           `;
-          this.speak(`Pas op! ${item.why}`);
+          this.playFeedbackClip(`g1_fb_m2_q0${this.m2Index + 1}_err`, `Pas op! ${item.why}`);
         }
       },
 
@@ -1993,7 +2196,8 @@
         document.getElementById('m3-title').textContent = item.title;
         document.getElementById('m3-desc').textContent = item.desc;
 
-        this.currentSpokenText = `${item.title}. ${item.desc}. Wat doe je?`;
+        this.currentAudioId = `g1_m3_q0${this.m3Index + 1}`;
+        this.currentSpokenText = `${item.title} ${item.desc} Wat doe je?`;
         this.speakCurrent();
 
         const optBox = document.getElementById('m3-options');
@@ -2001,7 +2205,8 @@
         const fb = document.getElementById('m3-feedback');
         fb.classList.add('hidden');
 
-        item.options.forEach(opt => {
+        item.options.forEach((opt, optIdx) => {
+          const fbAudioId = `g1_fb_m3_q0${this.m3Index + 1}_opt${optIdx + 1}`;
           const btn = document.createElement('button');
           btn.className = 'w-full text-left p-4 sm:p-5 rounded-2xl bg-white border-2 border-emerald-200 hover:border-emerald-400 hover:bg-emerald-50 text-base sm:text-lg md:text-xl font-bold text-slate-800 transition big-btn flex items-center justify-between cursor-pointer';
           btn.innerHTML = `<span>${opt.t}</span> <span class="text-base">➔</span>`;
@@ -2024,9 +2229,9 @@
                   </button>
                 </div>
               `;
-              this.speakExplanation(`Super Gamer! ${opt.why}`);
+              this.playFeedbackClip(fbAudioId, `Super Gamer! ${opt.why}`);
               document.getElementById('m3-next-btn').onclick = () => {
-                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+                this.stopSpeech();
                 this.m3Index++;
                 if (this.m3Index < this.m3Cases.length) this.renderM3();
                 else this.completeMission(3);
@@ -2038,7 +2243,7 @@
                 <div class="text-lg sm:text-xl font-heading text-rose-800 mb-2">🤔 Dat is niet zo handig!</div>
                 <div class="text-slate-900 font-bold text-base sm:text-lg leading-relaxed mt-2"><strong>💡 Kritikat legt uit:</strong> ${opt.why}</div>
               `;
-              this.speak(`Dat is niet handig! ${opt.why}`);
+              this.playFeedbackClip(fbAudioId, `Dat is niet handig! ${opt.why}`);
             }
           };
           optBox.appendChild(btn);
@@ -2060,7 +2265,8 @@
         document.getElementById('m4-title').textContent = item.title;
         document.getElementById('m4-desc').textContent = item.desc;
 
-        this.currentSpokenText = `${item.title}. ${item.desc}. Is dit reclame om speelgoed te verkopen, of gewoon een filmpje?`;
+        this.currentAudioId = `g1_m4_q0${this.m4Index + 1}`;
+        this.currentSpokenText = `${item.title} ${item.desc} Is dit reclame om speelgoed te verkopen, of gewoon een filmpje?`;
         this.speakCurrent();
 
         const fb = document.getElementById('m4-feedback');
@@ -2089,10 +2295,10 @@
               </button>
             </div>
           `;
-          this.speakExplanation(`Reclame ontmaskerd! ${item.why}`);
+          this.playFeedbackClip(`g1_fb_m4_q0${this.m4Index + 1}_ok`, `Reclame ontmaskerd! ${item.why}`);
           document.getElementById('m4-next-btn').onclick = () => {
             btns.forEach(b => b.disabled = false);
-            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            this.stopSpeech();
             this.m4Index++;
             if (this.m4Index < this.m4Cases.length) this.renderM4();
             else this.completeMission(4);
@@ -2104,7 +2310,7 @@
             <div class="text-lg sm:text-xl font-heading text-rose-800 mb-2">👀 Kijk nog eens goed!</div>
             <div class="text-slate-900 font-bold text-base sm:text-lg leading-relaxed mt-2"><strong>💡 Kritikat legt uit:</strong> ${item.why}</div>
           `;
-          this.speak(`Kijk nog eens goed! ${item.why}`);
+          this.playFeedbackClip(`g1_fb_m4_q0${this.m4Index + 1}_err`, `Kijk nog eens goed! ${item.why}`);
         }
       },
 
@@ -2123,7 +2329,8 @@
         document.getElementById('m5-title').textContent = item.q;
         document.getElementById('m5-desc').textContent = item.desc;
 
-        this.currentSpokenText = `${item.q}. ${item.desc}`;
+        this.currentAudioId = `g1_m5_q0${this.m5Index + 1}`;
+        this.currentSpokenText = `${item.q} ${item.desc}`;
         this.speakCurrent();
 
         const optBox = document.getElementById('m5-options');
@@ -2131,7 +2338,8 @@
         const fb = document.getElementById('m5-feedback');
         fb.classList.add('hidden');
 
-        item.options.forEach(opt => {
+        item.options.forEach((opt, optIdx) => {
+          const fbAudioId = `g1_fb_m5_q0${this.m5Index + 1}_opt${optIdx + 1}`;
           const btn = document.createElement('button');
           btn.className = 'w-full text-left p-4 sm:p-5 rounded-2xl bg-white border-2 border-purple-200 hover:border-purple-400 hover:bg-purple-50 text-base sm:text-lg md:text-xl font-bold text-slate-800 transition big-btn flex items-center justify-between cursor-pointer';
           btn.innerHTML = `<span>${opt.t}</span> <span class="text-base">➔</span>`;
@@ -2154,9 +2362,9 @@
                   </button>
                 </div>
               `;
-              this.speakExplanation(`Piep piep! Juist! ${opt.why}`);
+              this.playFeedbackClip(fbAudioId, `Piep piep! Juist! ${opt.why}`);
               document.getElementById('m5-next-btn').onclick = () => {
-                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+                this.stopSpeech();
                 this.m5Index++;
                 if (this.m5Index < this.m5Cases.length) this.renderM5();
                 else this.completeMission(5);
@@ -2168,7 +2376,7 @@
                 <div class="text-lg sm:text-xl font-heading text-rose-800 mb-2">⚙️ Error! Niet helemaal!</div>
                 <div class="text-slate-900 font-bold text-base sm:text-lg leading-relaxed mt-2"><strong>💡 Kritikat legt uit:</strong> ${opt.why}</div>
               `;
-              this.speak(`Error! Niet helemaal. ${opt.why}`);
+              this.playFeedbackClip(fbAudioId, `Error! Niet helemaal. ${opt.why}`);
             }
           };
           optBox.appendChild(btn);
@@ -2190,7 +2398,8 @@
         document.getElementById('m6-title').textContent = item.q;
         document.getElementById('m6-desc').textContent = item.desc;
 
-        this.currentSpokenText = `${item.q}. ${item.desc}. Wat is de beste reactie?`;
+        this.currentAudioId = `g1_m6_q0${this.m6Index + 1}`;
+        this.currentSpokenText = `${item.q} ${item.desc} Wat is de beste reactie?`;
         this.speakCurrent();
 
         const optBox = document.getElementById('m6-options');
@@ -2198,7 +2407,8 @@
         const fb = document.getElementById('m6-feedback');
         fb.classList.add('hidden');
 
-        item.options.forEach(opt => {
+        item.options.forEach((opt, optIdx) => {
+          const fbAudioId = `g1_fb_m6_q0${this.m6Index + 1}_opt${optIdx + 1}`;
           const btn = document.createElement('button');
           btn.className = 'w-full text-left p-4 sm:p-5 rounded-2xl bg-white border-2 border-rose-200 hover:border-rose-400 hover:bg-rose-50 text-base sm:text-lg md:text-xl font-bold text-slate-800 transition big-btn flex items-center justify-between cursor-pointer';
           btn.innerHTML = `<span>${opt.t}</span> <span class="text-base">➔</span>`;
@@ -2221,9 +2431,9 @@
                   </button>
                 </div>
               `;
-              this.speakExplanation(`Echte Cyberheld! ${opt.why}`);
+              this.playFeedbackClip(fbAudioId, `Echte Cyberheld! ${opt.why}`);
               document.getElementById('m6-next-btn').onclick = () => {
-                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+                this.stopSpeech();
                 this.m6Index++;
                 if (this.m6Index < this.m6Cases.length) this.renderM6();
                 else this.completeMission(6);
@@ -2235,7 +2445,7 @@
                 <div class="text-lg sm:text-xl font-heading text-rose-800 mb-2">⚠️ Pas op!</div>
                 <div class="text-slate-900 font-bold text-base sm:text-lg leading-relaxed mt-2"><strong>💡 Kritikat legt uit:</strong> ${opt.why}</div>
               `;
-              this.speak(`Pas op! ${opt.why}`);
+              this.playFeedbackClip(fbAudioId, `Pas op! ${opt.why}`);
             }
           };
           optBox.appendChild(btn);
@@ -2256,6 +2466,7 @@
         document.getElementById('m7-question').textContent = item.q;
         document.getElementById('m7-sub').textContent = "Denk aan alles wat we geoefend hebben!";
 
+        this.currentAudioId = `g1_m7_q0${this.m7Index + 1}`;
         this.currentSpokenText = `Finale vraag: ${item.q}`;
         this.speakCurrent();
 
@@ -2264,7 +2475,8 @@
         const fb = document.getElementById('m7-feedback');
         fb.classList.add('hidden');
 
-        item.options.forEach(opt => {
+        item.options.forEach((opt, optIdx) => {
+          const fbAudioId = `g1_fb_m7_q0${this.m7Index + 1}_opt${optIdx + 1}`;
           const btn = document.createElement('button');
           btn.className = 'w-full text-left p-4 sm:p-5 rounded-2xl bg-white border-2 border-yellow-300 hover:border-yellow-500 hover:bg-yellow-50 text-base sm:text-lg md:text-xl font-bold text-slate-800 transition big-btn flex items-center justify-between cursor-pointer';
           btn.innerHTML = `<span>${opt.t}</span> <span class="text-base">➔</span>`;
@@ -2287,9 +2499,9 @@
                   </button>
                 </div>
               `;
-              this.speakExplanation(`Uitstekend! ${opt.why}`);
+              this.playFeedbackClip(fbAudioId, `Uitstekend! ${opt.why}`);
               document.getElementById('m7-next-btn').onclick = () => {
-                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+                this.stopSpeech();
                 this.m7Index++;
                 if (this.m7Index < this.m7Questions.length) {
                   this.renderM7();
@@ -2304,7 +2516,7 @@
                 <div class="text-lg sm:text-xl font-heading text-rose-800 mb-2">🤔 Probeer nog eens!</div>
                 <div class="text-slate-900 font-bold text-base sm:text-lg leading-relaxed mt-2"><strong>💡 Kritikat legt uit:</strong> ${opt.why}</div>
               `;
-              this.speak(`Probeer nog eens! ${opt.why}`);
+              this.playFeedbackClip(fbAudioId, `Probeer nog eens! ${opt.why}`);
             }
           };
           optBox.appendChild(btn);

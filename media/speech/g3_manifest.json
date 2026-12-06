@@ -1,0 +1,399 @@
+{
+  "grade": "3e-graad",
+  "settings": {
+    "language": "nl",
+    "postprocess_output": false,
+    "fade_duration": 0.02,
+    "pad_duration": 0.2,
+    "speed": 0.92,
+    "sample_rate": 24000
+  },
+  "voices": {
+    "meester": {
+      "questions": [
+        {
+          "id": "g3_voice_preview",
+          "duration_s": 4.4,
+          "text": "Hallo! De meester leest de vragen en uitleg rustig voor."
+        },
+        {
+          "id": "g3_intro",
+          "duration_s": 5.84,
+          "text": "Welkom bij De Schaal van M voor de derde graad! Kies een module om te starten."
+        },
+        {
+          "id": "g3_m1_q01",
+          "duration_s": 16.88,
+          "text": "Klasgenoot Warre wil niet dat zijn foto gebruikt wordt in een petitie. Selma gebruikt een AI-app om Warre's gezicht op een dansende gorilla te plakken en post het in de klasgroep. Mag Selma dit wettelijk en mediawijs gezien doen?"
+        },
+        {
+          "id": "g3_m1_q02",
+          "duration_s": 16.96,
+          "text": "Je ziet een video op TikTok waarin de eerste minister zegt dat alle scholen in Vlaanderen morgen voor altijd moeten sluiten. De mond beweegt houterig en de stem klinkt metaalachtig. Wat is dit hoogstwaarschijnlijk en wat doe je?"
+        },
+        {
+          "id": "g3_m1_q03",
+          "duration_s": 17.72,
+          "text": "Een gratis AI-website vraagt je: 'Upload 10 duidelijke foto's van je gezicht om een superhelden-avatar te genereren'. In de kleine lettertjes staat dat de app jouw foto's mag opslaan en verkopen. Wat is hier het grootste privacyrisico?"
+        },
+        {
+          "id": "g3_m2_q01",
+          "duration_s": 20.88,
+          "text": "Onderwerp: SMS van 'Bpost'. Afzender: +32 470 00 00 00. Bpost: Uw pakketje met trackcode #9921 kan niet worden geleverd wegens ontbrekende douanekosten (€1,85). Betaal binnen 2 uur via: http://bpost-levering-veilig-betalen.cc/login"
+        },
+        {
+          "id": "g3_m2_q02",
+          "duration_s": 17.0,
+          "text": "Onderwerp: Officiële melding van Brawl Stars / Supercell. Afzender: noreply@id.supercell.com. Hier is je 6-cijferige verificatiecode om in te loggen op je Supercell ID: 492 108. Geef deze code aan niemand door."
+        },
+        {
+          "id": "g3_m2_q03",
+          "duration_s": 19.36,
+          "text": "Onderwerp: Discord / Roblox privébericht. Afzender: Roblox_Support_Team_Admin. WAARSCHUWING! Je account wordt binnen 24 uur verwijderd wegens verdachte activiteit! Bevestig je account en wachtwoord onmiddellijk via deze link om sluiting te vermijden."
+        },
+        {
+          "id": "g3_m3_q01",
+          "duration_s": 15.32,
+          "text": "De Strijd om het Nieuwe Schoollogo Warre start een petitie voor het nieuwe logo, maar Loubna is tegen. Loubna wil een tegenpetitie starten. Hoe voert Loubna op een mediawijze en democratische manier actie?"
+        },
+        {
+          "id": "g3_m3_q02",
+          "duration_s": 17.72,
+          "text": "Doxing in de reacties Iemand plaatst in de reacties onder de schoolpetitie: 'Wie tegen ons is, is stom! Hier is het telefoonnummer van Warre zodat jullie hem kunnen bestoken!' Wat is dit en hoe reageer je als verantwoordelijke online burger?"
+        },
+        {
+          "id": "g3_m3_q03",
+          "duration_s": 14.76,
+          "text": "Online petities ondertekenen Je ziet een petitie: 'Teken hier als je wil dat pizza elke dag gratis is op school! Vul je naam, geboortedatum en adres in.' Is deze petitie betrouwbaar om te ondertekenen?"
+        },
+        {
+          "id": "g3_m4_q01",
+          "duration_s": 13.36,
+          "text": "Waarom zie jij andere video's dan je beste vriend? Jij en je klasgenoot openen tegelijk dezelfde app (bv. YouTube Shorts of TikTok). Toch ziet niemand dezelfde video's. Hoe komt dit?"
+        },
+        {
+          "id": "g3_m4_q02",
+          "duration_s": 13.96,
+          "text": "De Echokamer Als je één video bekijkt over een complottheorie of een extreme mening, toont de app je plots tientallen gelijkaardige video's. Wat is het gevaar van zo'n digitale echokamer?"
+        },
+        {
+          "id": "g3_m4_q03",
+          "duration_s": 11.8,
+          "text": "Hoe reset of beïnvloed je jouw algoritme? Je merkt dat je tijdlijn vol staat met video's waar je onrustig of boos van wordt. Wat is de slimste mediawijze actie?"
+        },
+        {
+          "id": "g3_m6_q01",
+          "duration_s": 16.2,
+          "text": "Je plaatst een grappige video waarin je een klasgenoot nadoet die struikelde. Jullie lachen er allebei mee. Iemand downloadt de video en plaatst hem op een openbaar kanaal. Wat gebeurt er met jouw digitale voetafdruk?"
+        },
+        {
+          "id": "g3_m6_q02",
+          "duration_s": 11.8,
+          "text": "Een mobiele rekenmachine-app vraagt toestemming voor: 'Toegang tot je locatie (GPS), je contactenlijst en je microfoon'. Waarom vraagt een rekenmachine dit?"
+        },
+        {
+          "id": "g3_m6_q03",
+          "duration_s": 13.52,
+          "text": "Je zoekt op Google naar een specifiek paar sportschoenen. Vijf minuten later zie je op Instagram en YouTube advertenties van precies die schoenen. Hoe weten die apps dit van elkaar?"
+        },
+        {
+          "id": "g3_m7_q01",
+          "duration_s": 20.8,
+          "text": "De 'Lootbox' Verleiding In een voetbal- of schietspel kun je een 'Mystery Kist' kopen voor €2,99. Je weet niet welke speler of skin erin zit: er is 99% kans op een waardeloze sticker en 1% kans op een superster. Waarom waarschuwen experts en de wetgeving tegen lootboxen?"
+        },
+        {
+          "id": "g3_m7_q02",
+          "duration_s": 15.52,
+          "text": "Valse Haast (FOMO: Fear Of Missing Out) In de game-winkel staat een knipperende klok: 'NOG MAAR 14 MINUTEN! Daarna verdwijnt deze skin voor ALTIJD! Koop nu!' Waarom gebruikt de spelmaker deze tikkende klok?"
+        },
+        {
+          "id": "g3_m7_q03",
+          "duration_s": 14.84,
+          "text": "Verwarrende Spelvaluta (Robux, V-Bucks, Gems) Waarom kun je in spellen bijna nooit direct met euro's betalen, maar moet je eerst euro's omwisselen in diamanten of munten? Wat is de psychologische truc?"
+        },
+        {
+          "id": "g3_m5_q01",
+          "duration_s": 18.64,
+          "text": "Bericht te onderzoeken: Sensatie op Snapchat: 'Directeur beslist: alle toetsen en huiswerk per direct afgeschaft door nieuwe Europese wet!'. Bron: Account: @SchoolGossip_999 • Geen link naar officiële bron • Foto met felrode letters 'BREAKING'."
+        },
+        {
+          "id": "g3_m5_q02",
+          "duration_s": 16.4,
+          "text": "Bericht te onderzoeken: VRT NWS / Karrewiet: 'Vlaamse overheid investeert in meer natuur op speelplaatsen'. Bron: Officiële journalistieke website (vrtnws.be) • Naam van journalist vermeld • Citaat van bevoegde minister."
+        },
+        {
+          "id": "g3_m5_q03",
+          "duration_s": 17.24,
+          "text": "Bericht te onderzoeken: Virale TikTok-foto: 'Levende dinosaurus gespot in het Zoniënwoud nabij Brussel!'. Bron: Video met 2 miljoen views • Beeld toont wazige randen, 6 vingers aan de hand van de wandelaar en onnatuurlijk licht."
+        },
+        {
+          "id": "g3_m8_q01",
+          "duration_s": 7.64,
+          "text": "Mag je een foto van een klasgenoot zomaar bewerken met AI en online delen als het als grap bedoeld is?"
+        },
+        {
+          "id": "g3_m8_q02",
+          "duration_s": 5.04,
+          "text": "Wat is het grootste voordeel van Tweetrapsverificatie (2FA)?"
+        },
+        {
+          "id": "g3_m8_q03",
+          "duration_s": 7.44,
+          "text": "Waarom toont een algoritme op sociale media jou vooral video's die jouw eigen mening bevestigen?"
+        },
+        {
+          "id": "g3_m8_q04",
+          "duration_s": 5.84,
+          "text": "Wat doe je als eerste bij een sensationeel nieuwsbericht op sociale media?"
+        },
+        {
+          "id": "g3_m8_q05",
+          "duration_s": 5.0,
+          "text": "Waarom zijn 'lootboxen' en aftellende klokken in games riskant?"
+        }
+      ],
+      "feedback": [
+        {
+          "id": "g3_fb_m1_q01_opt1",
+          "duration_s": 16.08,
+          "text": "Uitstekend gezien! Iedereen bezit het exclusieve portretrecht op zijn eigen gezicht. Zelfs als het met AI bewerkt is als een grap, is het zonder toestemming verboden en kan het tellen als online smaad of cyberpesten."
+        },
+        {
+          "id": "g3_fb_m1_q01_opt2",
+          "duration_s": 13.8,
+          "text": "Denk even kritisch na: Ook al ziet het er grappig of nep uit: als de persoon op de foto 'nee' zegt, mag je zijn beeltenis nooit verspreiden. Respect en toestemming gaan altijd voor op humor."
+        },
+        {
+          "id": "g3_fb_m1_q02_opt1",
+          "duration_s": 15.68,
+          "text": "Uitstekend gezien! Met deepfake-technologie kunnen gezichten en stemmen van bekende personen nagebootst worden. Controleer bij sensationele uitspraken altijd of betrouwbare nieuwsbronnen dit ook melden!"
+        },
+        {
+          "id": "g3_fb_m1_q02_opt2",
+          "duration_s": 10.0,
+          "text": "Denk even kritisch na: Zomaar onbevestigde video's delen zorgt voor paniek en verspreidt desinformatie. Altijd eerst factchecken!"
+        },
+        {
+          "id": "g3_fb_m1_q03_opt1",
+          "duration_s": 14.92,
+          "text": "Uitstekend gezien! Biometrische gegevens (je gezicht, vingerafdruk) zijn uniek. Als je die uploadt naar dubieuze apps, verlies je de controle over wie jouw gezicht gebruikt om AI-modellen te trainen."
+        },
+        {
+          "id": "g3_fb_m1_q03_opt2",
+          "duration_s": 9.08,
+          "text": "Denk even kritisch na: Gratis apps bestaan niet: als je niet betaalt met geld, betaal je met jouw privégegevens en foto's!"
+        },
+        {
+          "id": "g3_fb_m2_q01_ok",
+          "duration_s": 15.52,
+          "text": "Exact juist gezien! Let op de link! Echte websites van Bpost eindigen op 'bpost.be', niet op vage extensies zoals '.cc' met woorden als 'veilig-betalen'. Ook proberen oplichters haast te creëren ('binnen 2 uur')."
+        },
+        {
+          "id": "g3_fb_m2_q01_err",
+          "duration_s": 15.04,
+          "text": "Oei, valkuil! Let op de link! Echte websites van Bpost eindigen op 'bpost.be', niet op vage extensies zoals '.cc' met woorden als 'veilig-betalen'. Ook proberen oplichters haast te creëren ('binnen 2 uur')."
+        },
+        {
+          "id": "g3_fb_m2_q02_ok",
+          "duration_s": 15.28,
+          "text": "Exact juist gezien! Dit is een legitieme beveiligingsmail (2FA) afkomstig van het echte officiële domein 'supercell.com'. Ze vragen je niet om op een rare link te klikken, maar tonen enkel een cijfercode."
+        },
+        {
+          "id": "g3_fb_m2_q02_err",
+          "duration_s": 14.8,
+          "text": "Oei, valkuil! Dit is een legitieme beveiligingsmail (2FA) afkomstig van het echte officiële domein 'supercell.com'. Ze vragen je niet om op een rare link te klikken, maar tonen enkel een cijfercode."
+        },
+        {
+          "id": "g3_fb_m2_q03_ok",
+          "duration_s": 15.0,
+          "text": "Exact juist gezien! Echte spellenmakers of admins zullen NOOIT via een chatbericht om je wachtwoord vragen, en ze dreigen niet met plotse verwijdering binnen 24 uur. Dit is 100% phishing!"
+        },
+        {
+          "id": "g3_fb_m2_q03_err",
+          "duration_s": 14.52,
+          "text": "Oei, valkuil! Echte spellenmakers of admins zullen NOOIT via een chatbericht om je wachtwoord vragen, en ze dreigen niet met plotse verwijdering binnen 24 uur. Dit is 100% phishing!"
+        },
+        {
+          "id": "g3_fb_m3_q01_opt1",
+          "duration_s": 12.6,
+          "text": "Schitterend burgerschap! Online burgerschap draait om meningsuiting met respect voor andermans standpunt. Goede argumenten overtuigen mensen zonder ruzie of haat."
+        },
+        {
+          "id": "g3_fb_m3_q01_opt2",
+          "duration_s": 11.8,
+          "text": "Niet helemaal: Dat is 'trollen' en intimidatie. Rapporteren is bedoeld voor gevaarlijke inhoud, niet om iemand met een andere mening het zwijgen op te leggen."
+        },
+        {
+          "id": "g3_fb_m3_q02_opt1",
+          "duration_s": 14.12,
+          "text": "Schitterend burgerschap! Doxing is strafbaar en brengt iemands fysieke en mentale veiligheid in gevaar. Als mediawijze burger grijp je in door te melden en het niet verder te verspreiden."
+        },
+        {
+          "id": "g3_fb_m3_q02_opt2",
+          "duration_s": 7.96,
+          "text": "Niet helemaal: Meedoen aan pesterijen maakt de situatie alleen maar erger en kan zware gevolgen hebben."
+        },
+        {
+          "id": "g3_fb_m3_q03_opt1",
+          "duration_s": 12.08,
+          "text": "Schitterend burgerschap! Veel neppetities worden enkel gemaakt als 'data-harvesting' valstrik om gegevens van kinderen te verzamelen voor reclamebedrijven."
+        },
+        {
+          "id": "g3_fb_m3_q03_opt2",
+          "duration_s": 8.24,
+          "text": "Niet helemaal: Denk altijd logisch na: wie organiseert de petitie en hebben zij de macht om dit waar te maken?"
+        },
+        {
+          "id": "g3_fb_m4_q01_opt1",
+          "duration_s": 14.8,
+          "text": "Algoritme doorzien! Algoritmes houden je kijkgedrag tot op de milliseconde bij. Ze tonen video's die jouw aandacht vasthouden, waardoor je in een bubbel belandt van onderwerpen waar je al naar keek."
+        },
+        {
+          "id": "g3_fb_m4_q01_opt2",
+          "duration_s": 10.6,
+          "text": "Niet helemaal: Niets op grote sociale mediaplatformen is toeval: miljarden berekeningen bepalen exact welke video jou op het scherm houdt."
+        },
+        {
+          "id": "g3_fb_m4_q02_opt1",
+          "duration_s": 13.08,
+          "text": "Algoritme doorzien! Een 'echokamer' versterkt één enkel perspectief. Daarom is het essentieel om bewust verschillende bronnen te raadplegen om een compleet beeld te vormen."
+        },
+        {
+          "id": "g3_fb_m4_q02_opt2",
+          "duration_s": 9.56,
+          "text": "Niet helemaal: Het algoritme kiest niet wat goed of waar is voor jou, maar wat jou het langst boeit voor advertentie-inkomsten."
+        },
+        {
+          "id": "g3_fb_m4_q03_opt1",
+          "duration_s": 13.96,
+          "text": "Algoritme doorzien! Jij traint het algoritme met jouw interacties! Door niet meer te klikken op boosmakende inhoud en 'niet geïnteresseerd' te selecteren, breek je de negatieve spiraal."
+        },
+        {
+          "id": "g3_fb_m4_q03_opt2",
+          "duration_s": 11.56,
+          "text": "Niet helemaal: Als je reageert — zelfs met boze commentaren — denkt het algoritme: 'Aha, deze video roept sterke emoties op!' en toont het je er juist méér van!"
+        },
+        {
+          "id": "g3_fb_m6_q01_opt1",
+          "duration_s": 13.56,
+          "text": "Slimme keuze! Wat eenmaal op het internet staat, raak je bijna nooit meer kwijt. Screenshots en downloads kunnen jaren later opnieuw opduiken en een verkeerd beeld van jou schetsen."
+        },
+        {
+          "id": "g3_fb_m6_q01_opt2",
+          "duration_s": 10.68,
+          "text": "Pas op met je sporen: Wissen op jouw telefoon wist niet de kopieën die anderen hebben gemaakt of die op buitenlandse servers staan opgeslagen."
+        },
+        {
+          "id": "g3_fb_m6_q02_opt1",
+          "duration_s": 11.96,
+          "text": "Slimme keuze! Een rekenmachine heeft puur wiskundige functies nodig, géén microfoon of GPS. Wees altijd kritisch voor app-toestemmingen die nergens op slaan!"
+        },
+        {
+          "id": "g3_fb_m6_q02_opt2",
+          "duration_s": 6.12,
+          "text": "Pas op met je sporen: Wiskunde werkt prima zonder internet of locatiegegevens."
+        },
+        {
+          "id": "g3_fb_m6_q03_opt1",
+          "duration_s": 12.32,
+          "text": "Slimme keuze! Bedrijven als Google en Meta beheren advertentienetwerken die jouw digitale voetafdruk volgen over duizenden verschillende websites en apps heen."
+        },
+        {
+          "id": "g3_fb_m6_q03_opt2",
+          "duration_s": 9.28,
+          "text": "Pas op met je sporen: Het zijn geen magische krachten, maar slimme tracking-cookies en data-koppelingen tussen bedrijven."
+        },
+        {
+          "id": "g3_fb_m7_q01_opt1",
+          "duration_s": 12.12,
+          "text": "Truc ontmaskerd! In België zijn veel lootboxen zelfs verboden omdat ze inspelen op het beloningscentrum in je hersenen, net als een speelautomaat in een casino."
+        },
+        {
+          "id": "g3_fb_m7_q01_opt2",
+          "duration_s": 7.88,
+          "text": "Trap er niet in: Het gaat puur om de oneerlijke psychologische verleiding van kansspelen bij jongeren."
+        },
+        {
+          "id": "g3_fb_m7_q02_opt1",
+          "duration_s": 10.6,
+          "text": "Truc ontmaskerd! Tijdsdruk schakelt ons nuchtere verstand uit. Vaak komt diezelfde skin een paar weken later gewoon weer terug in de winkel."
+        },
+        {
+          "id": "g3_fb_m7_q02_opt2",
+          "duration_s": 8.96,
+          "text": "Trap er niet in: Digitale skins kunnen oneindig gekopieerd worden; de schaarste is volledig verzonnen door de makers."
+        },
+        {
+          "id": "g3_fb_m7_q03_opt1",
+          "duration_s": 15.12,
+          "text": "Truc ontmaskerd! Spelmakers maskeren de echte kostprijs. Ook verkopen ze bundels (bv. 1000 munten) terwijl het item 800 munten kost, zodat je altijd 'restwaarde' hebt en opnieuw koopt."
+        },
+        {
+          "id": "g3_fb_m7_q03_opt2",
+          "duration_s": 7.24,
+          "text": "Trap er niet in: Computers verwerken alle valuta ter wereld; het is een bewuste marketingtruc."
+        },
+        {
+          "id": "g3_fb_m5_q01_ok",
+          "duration_s": 13.08,
+          "text": "Scherpe factcheck! Anonieme roddelaccounts zonder bronvermelding verspreiden vaak clickbait om snel volgers te verzamelen. Controleer altijd officiële onderwijssites!"
+        },
+        {
+          "id": "g3_fb_m5_q01_err",
+          "duration_s": 13.2,
+          "text": "Pas op met foute info: Anonieme roddelaccounts zonder bronvermelding verspreiden vaak clickbait om snel volgers te verzamelen. Controleer altijd officiële onderwijssites!"
+        },
+        {
+          "id": "g3_fb_m5_q02_ok",
+          "duration_s": 11.36,
+          "text": "Scherpe factcheck! Dit bericht bevat een erkende bron, transparante journalistieke vermelding en controleerbare feiten. Dit is betrouwbaar nieuws."
+        },
+        {
+          "id": "g3_fb_m5_q02_err",
+          "duration_s": 11.48,
+          "text": "Pas op met foute info: Dit bericht bevat een erkende bron, transparante journalistieke vermelding en controleerbare feiten. Dit is betrouwbaar nieuws."
+        },
+        {
+          "id": "g3_fb_m5_q03_ok",
+          "duration_s": 16.0,
+          "text": "Scherpe factcheck! Vervormde handen, wazige texturen en onnatuurlijke belichting zijn typische kenmerken van AI-gegenereerde beelden. Geloof nooit sensationele beelden zonder wetenschappelijke bevestiging!"
+        },
+        {
+          "id": "g3_fb_m5_q03_err",
+          "duration_s": 16.12,
+          "text": "Pas op met foute info: Vervormde handen, wazige texturen en onnatuurlijke belichting zijn typische kenmerken van AI-gegenereerde beelden. Geloof nooit sensationele beelden zonder wetenschappelijke bevestiging!"
+        },
+        {
+          "id": "g3_fb_m8_q01_ok",
+          "duration_s": 15.0,
+          "text": "Voltreffer! Juist beantwoord! Volgens het portretrecht heb je altijd uitdrukkelijke toestemming nodig van de persoon op de foto. Zonder toestemming is het illegaal en kan het tellen als cyberpesten."
+        },
+        {
+          "id": "g3_fb_m8_q02_ok",
+          "duration_s": 13.32,
+          "text": "Voltreffer! Juist beantwoord! Omdat er een tweede, willekeurige code nodig is die alleen naar jouw apparaat gestuurd wordt, kan een hacker zelfs met je wachtwoord niet inbreken."
+        },
+        {
+          "id": "g3_fb_m8_q03_ok",
+          "duration_s": 13.56,
+          "text": "Voltreffer! Juist beantwoord! Algoritmes zijn ontworpen om engagement en kijktijd te maximaliseren voor advertentie-inkomsten. Ze bouwen een filterbubbel rond jouw voorkeuren."
+        },
+        {
+          "id": "g3_fb_m8_q04_ok",
+          "duration_s": 12.84,
+          "text": "Voltreffer! Juist beantwoord! Eerst de bron onderzoeken, het doel achterhalen en nagaan of erkende journalisten (zoals Karrewiet/VRT NWS) het ook melden vóór je het deelt."
+        },
+        {
+          "id": "g3_fb_m8_q05_ok",
+          "duration_s": 11.52,
+          "text": "Voltreffer! Juist beantwoord! Het zijn 'dark patterns' die psychologische trucs en gokelementen inzetten om jongeren impulsief geld te laten uitgeven."
+        },
+        {
+          "id": "g3_fb_m8_err",
+          "duration_s": 6.36,
+          "text": "Het schild van de Data-Titan weerstaat deze keuze. Denk logisch na en kies opnieuw!"
+        }
+      ]
+    }
+  }
+}

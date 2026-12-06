@@ -1,0 +1,454 @@
+{
+  "grade": "2e-graad",
+  "settings": {
+    "language": "nl",
+    "postprocess_output": false,
+    "fade_duration": 0.02,
+    "pad_duration": 0.2,
+    "speed": 0.92,
+    "sample_rate": 24000
+  },
+  "voices": {
+    "meester": {
+      "questions": [
+        {
+          "id": "g2_voice_preview",
+          "duration_s": 4.12,
+          "text": "Hallo! De meester leest de vragen en uitleg rustig voor."
+        },
+        {
+          "id": "g2_intro",
+          "duration_s": 5.56,
+          "text": "Welkom bij De Schaal van M voor de tweede graad! Kies een missie om te starten."
+        },
+        {
+          "id": "g2_m1_q01",
+          "duration_s": 8.8,
+          "text": "Bouw een supersterk wachtwoord in de kluis! Zorg dat het lang genoeg is en hoofdletters, cijfers en een speciaal teken heeft."
+        },
+        {
+          "id": "g2_m2_q01",
+          "duration_s": 6.36,
+          "text": "Mijn Straatnaam en Huisnummer. bv. Eikenlaan 14 Mag je dit delen of hou je dit privé?"
+        },
+        {
+          "id": "g2_m2_q02",
+          "duration_s": 7.48,
+          "text": "Mijn lievelingseten en lievelingskleur. bv. Pizza margherita & blauw Mag je dit delen of hou je dit privé?"
+        },
+        {
+          "id": "g2_m2_q03",
+          "duration_s": 7.28,
+          "text": "De naam van mijn school & klasfoto. Foto met het logo van jouw school Mag je dit delen of hou je dit privé?"
+        },
+        {
+          "id": "g2_m2_q04",
+          "duration_s": 7.4,
+          "text": "Mijn geheim Roblox wachtwoord. Het geheime codewoord van je account Mag je dit delen of hou je dit privé?"
+        },
+        {
+          "id": "g2_m2_q05",
+          "duration_s": 7.08,
+          "text": "Mijn coole bijnaam in Minecraft. bv. MegaBouwer2026 Mag je dit delen of hou je dit privé?"
+        },
+        {
+          "id": "g2_m2_q06",
+          "duration_s": 7.0,
+          "text": "Telefoonnummer van mama of papa. Gsm-nummer voor noodgevallen Mag je dit delen of hou je dit privé?"
+        },
+        {
+          "id": "g2_m2_q07",
+          "duration_s": 6.68,
+          "text": "Een tekening van een ruimteschip. Zelf getekend in de klas Mag je dit delen of hou je dit privé?"
+        },
+        {
+          "id": "g2_m2_q08",
+          "duration_s": 6.72,
+          "text": "De bankkaart van je ouders. Nummers om online iets te kopen Mag je dit delen of hou je dit privé?"
+        },
+        {
+          "id": "g2_m2_q09",
+          "duration_s": 6.28,
+          "text": "De naam van je huisdier. bv. \"Mijn hondje heet Rakker\" Mag je dit delen of hou je dit privé?"
+        },
+        {
+          "id": "g2_m2_q10",
+          "duration_s": 7.48,
+          "text": "\"We zijn 2 weken weg naar Spanje!\". Met datum en foto van een leeg huis Mag je dit delen of hou je dit privé?"
+        },
+        {
+          "id": "g2_m3_q01",
+          "duration_s": 11.72,
+          "text": "Buitensluiten in het spel. Lowie stuurt in de klasgroep: 'Wie komt bouwen? Alleen de beste spelers! Milan mag niet mee, hij is een noob 😂'. Milan stuurt een huilende emoji 😢."
+        },
+        {
+          "id": "g2_m3_q02",
+          "duration_s": 11.04,
+          "text": "Een gekke foto posten?. Noor stuurt stiekem een foto waarop Emma per ongeluk viel tijdens de turnles. 'Zal ik dit op TikTok zetten?' Emma vraagt om het te wissen."
+        },
+        {
+          "id": "g2_m3_q03",
+          "duration_s": 11.48,
+          "text": "Verdacht cadeau in een game. Een onbekende speler stuurt je in Fortnite/Roblox: 'Geef me je e-mail en wachtwoord, dan geef ik jou gratis 10.000 muntjes!'"
+        },
+        {
+          "id": "g2_m4_q01",
+          "duration_s": 13.72,
+          "text": "GamersNL 🎮 door Stan de YouTuber. Vandaag speel ik een gloednieuwe monsterrace game! Met dank aan SuperGames voor de gesponsorde headset. Download snel via mijn link! Is dit reclame of geen reclame?"
+        },
+        {
+          "id": "g2_m4_q02",
+          "duration_s": 13.44,
+          "text": "Knutselpret met Lotte ✂️ door Lotte (9 jaar). Kijk eens wat ik vanmiddag zelf heb geknutseld met een oude eierdoos en verf! Een ruimteschip voor mijn knuffelbeer. Is dit reclame of geen reclame?"
+        },
+        {
+          "id": "g2_m4_q03",
+          "duration_s": 13.44,
+          "text": "MegaToyReviews 🍬 door Speelgoed Kanaal. OMG deze nieuwe GlowPop Fidget is het BESTE speelgoed ooit! Iedereen in jouw klas MOET dit hebben. Klik nu op 'Koop Direct'! Is dit reclame of geen reclame?"
+        },
+        {
+          "id": "g2_m4_q04",
+          "duration_s": 14.44,
+          "text": "Dierenweetjes 🐾 door Natuurmuseum. Wist je dat zeehonden tot wel 30 minuten onder water kunnen blijven zonder adem te halen? Ontdek hier gratis foto's van babizeehondjes. Is dit reclame of geen reclame?"
+        },
+        {
+          "id": "g2_m6_q01",
+          "duration_s": 9.12,
+          "text": "Nieuwe Speelwebsite geopend!. Er verschijnt plots een grote pop-up over 'Cookies'. Welke knop kies je om je privacy te beschermen?"
+        },
+        {
+          "id": "g2_m6_q02",
+          "duration_s": 9.8,
+          "text": "Je wil een game downloaden!. Je ziet 3 grote knoppen op het scherm. Welke is de ECHTE veilige knop en welke zijn misleidende advertenties?"
+        },
+        {
+          "id": "g2_m6_q03",
+          "duration_s": 11.6,
+          "text": "De 'Rad van Fortuin' Pop-up. Er springt een scherm in beeld: 'Gefeliciteerd! Je bent de 1.000.000e bezoeker! Draai aan het rad voor een gratis iPhone!'"
+        },
+        {
+          "id": "g2_m7_q01",
+          "duration_s": 8.56,
+          "text": "Je zoekt voor een spreekbeurt hoelang een kameel zonder water kan. Welke zoekterm typt een slimme onderzoeker in Google?"
+        },
+        {
+          "id": "g2_m7_q02",
+          "duration_s": 8.6,
+          "text": "Je leest een artikel: 'Wetenschappers ontdekken vliegende pinguïns in Antwerpen!'. Wat doe je om te checken of dit waar is?"
+        },
+        {
+          "id": "g2_m7_q03",
+          "duration_s": 8.08,
+          "text": "Bovenaan je zoekresultaten staat een link met een klein vetgedrukt woordje 'Gesponsord' of 'Ad'. Wat betekent dit?"
+        },
+        {
+          "id": "g2_m8_q01",
+          "duration_s": 4.88,
+          "text": "Waarom gebruik je beter geen wachtwoord zoals 'hallo123'?"
+        },
+        {
+          "id": "g2_m8_q02",
+          "duration_s": 5.24,
+          "text": "Mag je een foto van een klasgenoot zomaar op Instagram of TikTok zetten?"
+        },
+        {
+          "id": "g2_m8_q03",
+          "duration_s": 4.48,
+          "text": "Wat doe je als iemand in de klasgroep gemeen wordt behandeld?"
+        },
+        {
+          "id": "g2_m8_q04",
+          "duration_s": 5.48,
+          "text": "Wat betekent het als een YouTuber '#ad' of 'betaalde samenwerking' vermeldt?"
+        },
+        {
+          "id": "g2_m8_q05",
+          "duration_s": 2.76,
+          "text": "Wat is een gezonde digitale balans?"
+        }
+      ],
+      "feedback": [
+        {
+          "id": "g2_fb_m1_ok",
+          "duration_s": 5.04,
+          "text": "Schitterend! Een hacker zou hier meer dan 200 jaar over doen!"
+        },
+        {
+          "id": "g2_fb_m1_err",
+          "duration_s": 5.04,
+          "text": "Kijk naar de grijze bolletjes en voeg ontbrekende ingrediënten toe."
+        },
+        {
+          "id": "g2_fb_m2_q01_ok",
+          "duration_s": 11.76,
+          "text": "Goed! Je adres houd je altijd privé. Waarom? Als iedereen op het internet weet waar jouw bed staat, kunnen vreemden of dieven zomaar naar je huis komen. Dat is niet veilig!"
+        },
+        {
+          "id": "g2_fb_m2_q01_err",
+          "duration_s": 12.2,
+          "text": "Pas op: Goed! Je adres houd je altijd privé. Waarom? Als iedereen op het internet weet waar jouw bed staat, kunnen vreemden of dieven zomaar naar je huis komen. Dat is niet veilig!"
+        },
+        {
+          "id": "g2_fb_m2_q02_ok",
+          "duration_s": 10.52,
+          "text": "Prima! Je favoriete pizza mag iedereen weten. Waarom? Niemand kan inbreken op jouw tablet of jou opsporen enkel omdat ze weten dat je dol bent op pizza!"
+        },
+        {
+          "id": "g2_fb_m2_q02_err",
+          "duration_s": 10.96,
+          "text": "Pas op: Prima! Je favoriete pizza mag iedereen weten. Waarom? Niemand kan inbreken op jouw tablet of jou opsporen enkel omdat ze weten dat je dol bent op pizza!"
+        },
+        {
+          "id": "g2_fb_m2_q03_ok",
+          "duration_s": 12.48,
+          "text": "Verstandig! Nooit tonen op welke school je zit. Waarom? Onbekenden weten dan precies waar jij elke dag om 15.30 uur buitenkomt. Hou dat liever voor jezelf en je vrienden."
+        },
+        {
+          "id": "g2_fb_m2_q03_err",
+          "duration_s": 12.96,
+          "text": "Pas op: Verstandig! Nooit tonen op welke school je zit. Waarom? Onbekenden weten dan precies waar jij elke dag om 15.30 uur buitenkomt. Hou dat liever voor jezelf en je vrienden."
+        },
+        {
+          "id": "g2_fb_m2_q04_ok",
+          "duration_s": 11.0,
+          "text": "Top! Wachtwoorden deel je met niemand. Waarom? Je wachtwoord is zoals de huissleutel van jouw spel. Als iemand die heeft, kunnen ze al je skins en robux stelen!"
+        },
+        {
+          "id": "g2_fb_m2_q04_err",
+          "duration_s": 11.44,
+          "text": "Pas op: Top! Wachtwoorden deel je met niemand. Waarom? Je wachtwoord is zoals de huissleutel van jouw spel. Als iemand die heeft, kunnen ze al je skins en robux stelen!"
+        },
+        {
+          "id": "g2_fb_m2_q05_ok",
+          "duration_s": 11.04,
+          "text": "Super! Een bijnaam beschermt je identiteit. Waarom? Een verzonnen avatar-naam is juist heel slim: andere spelers weten zo niet jouw echte voor- en achternaam."
+        },
+        {
+          "id": "g2_fb_m2_q05_err",
+          "duration_s": 11.52,
+          "text": "Pas op: Super! Een bijnaam beschermt je identiteit. Waarom? Een verzonnen avatar-naam is juist heel slim: andere spelers weten zo niet jouw echte voor- en achternaam."
+        },
+        {
+          "id": "g2_fb_m2_q06_ok",
+          "duration_s": 12.32,
+          "text": "Heel goed! Telefoonnummers horen alleen bij bekenden. Waarom? Vreemden of bedrijven kunnen anders rare berichtjes sturen, bellen met reclame of proberen geld af te troggelen."
+        },
+        {
+          "id": "g2_fb_m2_q06_err",
+          "duration_s": 12.8,
+          "text": "Pas op: Heel goed! Telefoonnummers horen alleen bij bekenden. Waarom? Vreemden of bedrijven kunnen anders rare berichtjes sturen, bellen met reclame of proberen geld af te troggelen."
+        },
+        {
+          "id": "g2_fb_m2_q07_ok",
+          "duration_s": 12.12,
+          "text": "Leuk! Jouw kunstwerk mag iedereen zien. Waarom? Een mooie tekening toont jouw creativiteit zonder privégegevens prijs te geven. Let wel op dat je achternaam er niet op staat!"
+        },
+        {
+          "id": "g2_fb_m2_q07_err",
+          "duration_s": 12.6,
+          "text": "Pas op: Leuk! Jouw kunstwerk mag iedereen zien. Waarom? Een mooie tekening toont jouw creativiteit zonder privégegevens prijs te geven. Let wel op dat je achternaam er niet op staat!"
+        },
+        {
+          "id": "g2_fb_m2_q08_ok",
+          "duration_s": 11.72,
+          "text": "Super belangrijk! Nooit bankgegevens delen. Waarom? Als dieven die cijfers hebben, kunnen ze de bankrekening van je ouders leegkopen voor spullen die je niet eens wou."
+        },
+        {
+          "id": "g2_fb_m2_q08_err",
+          "duration_s": 12.16,
+          "text": "Pas op: Super belangrijk! Nooit bankgegevens delen. Waarom? Als dieven die cijfers hebben, kunnen ze de bankrekening van je ouders leegkopen voor spullen die je niet eens wou."
+        },
+        {
+          "id": "g2_fb_m2_q09_ok",
+          "duration_s": 11.0,
+          "text": "Geen probleem! Waarom? De naam van je hond vertelt niks geheims. Tip: gebruik de naam van je huisdier wél nooit als wachtwoord, want dat raden vrienden te snel!"
+        },
+        {
+          "id": "g2_fb_m2_q09_err",
+          "duration_s": 11.44,
+          "text": "Pas op: Geen probleem! Waarom? De naam van je hond vertelt niks geheims. Tip: gebruik de naam van je huisdier wél nooit als wachtwoord, want dat raden vrienden te snel!"
+        },
+        {
+          "id": "g2_fb_m2_q10_ok",
+          "duration_s": 11.12,
+          "text": "Heel slim! Post dit pas als je weer thuis bent. Waarom? Als je online vertelt dat je hele familie 2 weken naar Spanje is, weten inbrekers dat je huis leegstaat."
+        },
+        {
+          "id": "g2_fb_m2_q10_err",
+          "duration_s": 11.56,
+          "text": "Pas op: Heel slim! Post dit pas als je weer thuis bent. Waarom? Als je online vertelt dat je hele familie 2 weken naar Spanje is, weten inbrekers dat je huis leegstaat."
+        },
+        {
+          "id": "g2_fb_m3_q01_opt1",
+          "duration_s": 17.2,
+          "text": "Superheld! Je sluit niemand buiten. Waarom is dit de beste keuze? Online voelt gepest of buitengesloten worden nóg harder, omdat de hele klas meeleest. Als jij opkomt voor een ander, voelt die zich direct gesteund en durven anderen ook aardig te zijn!"
+        },
+        {
+          "id": "g2_fb_m3_q01_opt2",
+          "duration_s": 12.88,
+          "text": "Oei! Meelachen maakt het pesten alleen erger. Waarom niet? Als je meelacht doe je mee aan digitaal pesten (cyberpesten). Milan voelt zich daardoor heel verdrietig en onveilig in de klas."
+        },
+        {
+          "id": "g2_fb_m3_q01_opt3",
+          "duration_s": 14.08,
+          "text": "Als je niks zegt, voelt Milan zich alleen. Waarom niet? Niets zeggen lijkt veilig, maar voor Milan lijkt het alsof de hele klas akkoord gaat met het pesten. Een echte cyberheld zegt er vriendelijk iets van!"
+        },
+        {
+          "id": "g2_fb_m3_q02_opt1",
+          "duration_s": 14.24,
+          "text": "Geweldig! Toestemming vragen is dé gouden regel. Waarom is dit juist? De wet en de beleefdheidsregels zeggen: 'Mijn lichaam, mijn foto, mijn beslissing!' Als iemand 'nee' zegt, móét je dat altijd respecteren."
+        },
+        {
+          "id": "g2_fb_m3_q02_opt2",
+          "duration_s": 12.72,
+          "text": "Likes zijn nooit belangrijker dan gevoelens. Waarom niet? Een foto die eenmaal op internet staat, raak je nooit meer kwijt. Anderen kunnen Emma ermee uitlachen op straat of op school."
+        },
+        {
+          "id": "g2_fb_m3_q03_opt1",
+          "duration_s": 16.48,
+          "text": "Voltreffer! Dit is een truc om je account te stelen. Waarom is dit slim? Dit heet 'phishing' (hengelen). Oplichters beloven cadeautjes om jouw gegevens te vissen en je account af te pakken. Echte spelmakers vragen nóóit achter je wachtwoord!"
+        },
+        {
+          "id": "g2_fb_m3_q03_opt2",
+          "duration_s": 11.64,
+          "text": "Gevaarlijk! De vreemde pikt je account in. Waarom niet? Zodra je het wachtwoord geeft, verandert die speler meteen jouw code. Je geraakt nooit meer in je eigen account!"
+        },
+        {
+          "id": "g2_fb_m4_q01_ok",
+          "duration_s": 8.16,
+          "text": "Goed gezien! Stan vermeldt een sponsordeal en er staat #ad bij. Hij krijgt geld of cadeaus om dit spel aan te prijzen."
+        },
+        {
+          "id": "g2_fb_m4_q01_err",
+          "duration_s": 8.68,
+          "text": "Pas op, even speuren: Stan vermeldt een sponsordeal en er staat #ad bij. Hij krijgt geld of cadeaus om dit spel aan te prijzen."
+        },
+        {
+          "id": "g2_fb_m4_q02_ok",
+          "duration_s": 5.8,
+          "text": "Goed gezien! Lotte toont puur haar eigen knutselwerkje zonder koopknop of merk."
+        },
+        {
+          "id": "g2_fb_m4_q02_err",
+          "duration_s": 6.36,
+          "text": "Pas op, even speuren: Lotte toont puur haar eigen knutselwerkje zonder koopknop of merk."
+        },
+        {
+          "id": "g2_fb_m4_q03_ok",
+          "duration_s": 8.2,
+          "text": "Goed gezien! Ze gebruiken overdreven verkooptaal ('iedereen MOET dit hebben') en plaatsen een directe aankooplink."
+        },
+        {
+          "id": "g2_fb_m4_q03_err",
+          "duration_s": 8.76,
+          "text": "Pas op, even speuren: Ze gebruiken overdreven verkooptaal ('iedereen MOET dit hebben') en plaatsen een directe aankooplink."
+        },
+        {
+          "id": "g2_fb_m4_q04_ok",
+          "duration_s": 6.44,
+          "text": "Goed gezien! Dit is leerzame informatie van een museum, geen advertentie om iets te kopen."
+        },
+        {
+          "id": "g2_fb_m4_q04_err",
+          "duration_s": 6.96,
+          "text": "Pas op, even speuren: Dit is leerzame informatie van een museum, geen advertentie om iets te kopen."
+        },
+        {
+          "id": "g2_fb_m6_q01_opt1",
+          "duration_s": 6.6,
+          "text": "Oei! Nu mag de website jouw surfgedrag volgen voor gerichte reclame. Probeer de andere knop!"
+        },
+        {
+          "id": "g2_fb_m6_q01_opt2",
+          "duration_s": 5.04,
+          "text": "Super verstandig! De website werkt prima, zonder jou te bespioneren."
+        },
+        {
+          "id": "g2_fb_m6_q02_opt1",
+          "duration_s": 6.56,
+          "text": "Pas op! Dit is een nepadvertentie die reclamesoftware installeert. Probeer de andere knop!"
+        },
+        {
+          "id": "g2_fb_m6_q02_opt2",
+          "duration_s": 4.8,
+          "text": "Spot on! Echte knoppen schreeuwen niet met knipperende reclames."
+        },
+        {
+          "id": "g2_fb_m6_q03_opt1",
+          "duration_s": 8.4,
+          "text": "Trap er niet in! Niemand geeft zomaar gratis telefoons weg op internet. Dit is een phishing-val. Probeer de andere knop!"
+        },
+        {
+          "id": "g2_fb_m6_q03_opt2",
+          "duration_s": 4.08,
+          "text": "Top detective! Valse pop-ups klik je altijd meteen weg."
+        },
+        {
+          "id": "g2_fb_m7_q01_opt1",
+          "duration_s": 5.28,
+          "text": "Een computer begrijpt hele volzinnen minder goed. Gebruik kernwoorden!"
+        },
+        {
+          "id": "g2_fb_m7_q01_opt2",
+          "duration_s": 6.6,
+          "text": "Uitstekend! Korte, duidelijke kernwoorden geven direct de beste encyclopedie-resultaten."
+        },
+        {
+          "id": "g2_fb_m7_q01_opt3",
+          "duration_s": 5.04,
+          "text": "Zo vind je alleen grappige filmpjes, geen wetenschappelijke feiten."
+        },
+        {
+          "id": "g2_fb_m7_q02_opt1",
+          "duration_s": 3.32,
+          "text": "Pas op voor 1 april-grappen of nepnieuws!"
+        },
+        {
+          "id": "g2_fb_m7_q02_opt2",
+          "duration_s": 5.96,
+          "text": "Schitterend! Een feit dubbelchecken op een betrouwbare bron noem je factchecken."
+        },
+        {
+          "id": "g2_fb_m7_q03_opt1",
+          "duration_s": 4.52,
+          "text": "Nee, een bedrijf heeft betaald om helemaal bovenaan te staan!"
+        },
+        {
+          "id": "g2_fb_m7_q03_opt2",
+          "duration_s": 4.24,
+          "text": "Heel scherp! Gesponsorde links willen jou iets verkopen."
+        },
+        {
+          "id": "g2_fb_m8_q01_ok",
+          "duration_s": 14.16,
+          "text": "Raak! Dat is het juiste antwoord! Waarom? 'hallo123' staat in de top 10 van meest geraden wachtwoorden ter wereld. Een computerprogramma raadt zo'n wachtwoord in minder dan 0,1 seconde!"
+        },
+        {
+          "id": "g2_fb_m8_q02_ok",
+          "duration_s": 13.2,
+          "text": "Raak! Dat is het juiste antwoord! Waarom? Iedereen heeft het 'recht op afbeelding'. Je mag pas een foto van iemand anders delen als die persoon zélf heel duidelijk 'Ja, dat is goed' heeft gezegd."
+        },
+        {
+          "id": "g2_fb_m8_q03_ok",
+          "duration_s": 11.96,
+          "text": "Raak! Dat is het juiste antwoord! Waarom? Door rustig en vriendelijk voor die persoon op te komen, stop je de pester en voelt je klasgenoot zich niet meer eenzaam in de groep."
+        },
+        {
+          "id": "g2_fb_m8_q04_ok",
+          "duration_s": 13.92,
+          "text": "Raak! Dat is het juiste antwoord! Waarom? Het is verplicht volgens de reclamewet! Als een maker geld of een gratis pakket speelgoed krijgt van een bedrijf, moet die dat eerlijk vertellen aan de kijkers."
+        },
+        {
+          "id": "g2_fb_m8_q05_ok",
+          "duration_s": 12.8,
+          "text": "Raak! Dat is het juiste antwoord! Waarom? Schermen zijn superleuk en leerzaam, maar je lichaam en hersenen hebben ook frisse lucht, sport, gezellig kletsen en slaap nodig om te groeien!"
+        },
+        {
+          "id": "g2_fb_m8_err",
+          "duration_s": 4.44,
+          "text": "De Trol weerstaat je aanval! Denk logisch na en kies opnieuw!"
+        }
+      ]
+    }
+  }
+}

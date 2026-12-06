@@ -309,6 +309,22 @@
           <span class="text-xs text-amber-500/80 font-bold hidden md:inline">/ 8</span>
         </div>
 
+        <!-- Stemkeuze Juf / Meester + Voorleesknop (OmniVoice) -->
+        <div class="flex items-center bg-slate-800 border border-slate-700 rounded-xl p-0.5 gap-0.5" title="Kies voorleesstem">
+          <button id="voice-juf-btn" onclick="app.setVoice('juf')" class="px-2 py-1 rounded-lg text-xs font-black transition cursor-pointer bg-pink-500 text-white shadow-sm">
+            👩‍🏫 Juf
+          </button>
+          <button id="voice-meester-btn" onclick="app.setVoice('meester')" class="px-2 py-1 rounded-lg text-xs font-black transition cursor-pointer text-slate-300 hover:bg-slate-700">
+            👨‍🏫 Meester
+          </button>
+        </div>
+
+        <!-- Voorleesknop (OmniVoice) -->
+        <button id="tts-toggle-btn" onclick="app.toggleTTS()" class="px-2.5 py-1.5 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 rounded-xl transition border border-emerald-500/40 text-xs font-black flex items-center space-x-1 cursor-pointer" title="Voorlezen aan/uit">
+          <span>🗣️</span>
+          <span id="tts-label" class="hidden sm:inline">Voorlezen: AAN</span>
+        </button>
+
         <!-- Audio Toggle -->
         <button id="sound-toggle-btn" onclick="app.toggleSound()" class="p-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl transition border border-slate-700 text-xs">
           🔊
@@ -352,6 +368,10 @@
             <button onclick="app.showScreen('profile-setup')" class="bg-slate-800/80 hover:bg-slate-700 text-slate-200 font-bold px-3.5 py-2.5 rounded-xl backdrop-blur-sm transition border border-slate-700 text-xs flex items-center space-x-2">
               <span id="player-avatar-preview">🛡️</span>
               <span id="player-name-preview">Kies Codenaam</span>
+            </button>
+            <button onclick="app.playAudioClip('g3_intro', 'Welkom bij De Schaal van M voor de derde graad! Kies een module om te starten.', true)" class="bg-indigo-500/30 hover:bg-indigo-500/50 text-indigo-200 font-bold px-3.5 py-2.5 rounded-xl text-xs border border-indigo-400/40 flex items-center space-x-1.5 cursor-pointer">
+              <span>🗣️</span>
+              <span>Lees voor</span>
             </button>
             <button onclick="app.showCustomModal('Hoe werkt het?', 'Speel rustig de 8 missies door (ongeveer 4 tot 5 minuten per onderdeel). Na elke vraag of handeling krijg je een \'💡 Woordje uitleg\' over hoe technologie, wetgeving en psychologie werken!', 'ℹ️')" class="bg-slate-800/40 hover:bg-slate-800 text-slate-400 font-bold px-3 py-2.5 rounded-xl text-xs border border-slate-700/50">
               Spelregels & Doel
@@ -1293,6 +1313,11 @@
 
     const app = {
       sound: new SoundEngine(),
+      ttsEnabled: true,
+      voiceRole: 'juf',
+      voiceAudio: null,
+      currentAudioId: null,
+      currentSpokenText: '',
       sessionSeconds: 0,
       timerInterval: null,
       player: {
@@ -1704,8 +1729,14 @@
          ========================================================================= */
       init() {
         this.loadProgress();
+        try {
+          const savedVoice = localStorage.getItem('dsvm_voice_role');
+          if (savedVoice === 'juf' || savedVoice === 'meester') this.voiceRole = savedVoice;
+        } catch(e) {}
         this.renderAvatarsGrid();
         this.updateUI();
+        this.updateTTSButtonUI();
+        this.updateVoiceButtonsUI();
         this.setTodayDate();
         this.startSessionTimer();
         this.startLive2FACode();
@@ -1820,7 +1851,140 @@
         else modal.classList.add('hidden');
       },
 
+      stopSpeech() {
+        try {
+          if (this.voiceAudio) {
+            this.voiceAudio.pause();
+            this.voiceAudio.currentTime = 0;
+          }
+          if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+          }
+        } catch(e) {}
+      },
+
+      speakFallbackWebSpeech(text) {
+        try {
+          if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const clean = text.replace(/[\u{1F600}-\u{1F64F}\u{1F300}-\u{1F5FF}\u{1F680}-\u{1F6FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/gu, '');
+            const utter = new SpeechSynthesisUtterance(clean);
+            utter.lang = 'nl-BE';
+            utter.rate = 0.92;
+            window.speechSynthesis.speak(utter);
+          }
+        } catch(e) {}
+      },
+
+      playAudioClip(audioId, fallbackText = '', force = false) {
+        if (!this.ttsEnabled && !force) return;
+        this.stopSpeech();
+        if (!audioId) {
+          if (fallbackText) this.speakFallbackWebSpeech(fallbackText);
+          return;
+        }
+        try {
+          const src = `media/speech/${this.voiceRole}/${audioId}.wav`;
+          if (!this.voiceAudio) this.voiceAudio = new Audio();
+          this.voiceAudio.src = src;
+          const p = this.voiceAudio.play();
+          if (p !== undefined) {
+            p.catch(() => {
+              if (fallbackText && (this.ttsEnabled || force)) this.speakFallbackWebSpeech(fallbackText);
+            });
+          }
+        } catch(e) {
+          if (fallbackText && (this.ttsEnabled || force)) this.speakFallbackWebSpeech(fallbackText);
+        }
+      },
+
+      playFeedbackClip(audioId, fallbackText = '') {
+        if (!this.ttsEnabled) return;
+        this.stopSpeech();
+        if (!audioId) {
+          if (fallbackText) this.speakFallbackWebSpeech(fallbackText);
+          return;
+        }
+        try {
+          const src = `media/speech/feedback/${this.voiceRole}/${audioId}.wav`;
+          if (!this.voiceAudio) this.voiceAudio = new Audio();
+          this.voiceAudio.src = src;
+          const p = this.voiceAudio.play();
+          if (p !== undefined) {
+            p.catch(() => {
+              if (fallbackText && this.ttsEnabled) this.speakFallbackWebSpeech(fallbackText);
+            });
+          }
+        } catch(e) {
+          if (fallbackText && this.ttsEnabled) this.speakFallbackWebSpeech(fallbackText);
+        }
+      },
+
+      setVoice(role, playSample = true) {
+        if (role !== 'juf' && role !== 'meester') return;
+        this.voiceRole = role;
+        try { localStorage.setItem('dsvm_voice_role', role); } catch(e) {}
+        this.updateVoiceButtonsUI();
+        if (!this.ttsEnabled) {
+          this.ttsEnabled = true;
+          this.updateTTSButtonUI();
+        }
+        if (playSample) {
+          if (this.currentAudioId) {
+            this.playAudioClip(this.currentAudioId, this.currentSpokenText, true);
+          } else {
+            const fb = role === 'juf'
+              ? 'Hallo! De juf leest de vragen en uitleg rustig voor.'
+              : 'Hallo! De meester leest de vragen en uitleg rustig voor.';
+            this.playAudioClip('g3_voice_preview', fb, true);
+          }
+        }
+      },
+
+      updateVoiceButtonsUI() {
+        const jBtn = document.getElementById('voice-juf-btn');
+        const mBtn = document.getElementById('voice-meester-btn');
+        if (!jBtn || !mBtn) return;
+        if (this.voiceRole === 'juf') {
+          jBtn.className = 'px-2 py-1 rounded-lg text-xs font-black transition cursor-pointer bg-pink-500 text-white shadow-sm';
+          mBtn.className = 'px-2 py-1 rounded-lg text-xs font-black transition cursor-pointer text-slate-300 hover:bg-slate-700';
+        } else {
+          jBtn.className = 'px-2 py-1 rounded-lg text-xs font-black transition cursor-pointer text-slate-300 hover:bg-slate-700';
+          mBtn.className = 'px-2 py-1 rounded-lg text-xs font-black transition cursor-pointer bg-cyan-500 text-slate-950 shadow-sm';
+        }
+      },
+
+      toggleTTS() {
+        this.ttsEnabled = !this.ttsEnabled;
+        this.updateTTSButtonUI();
+        if (!this.ttsEnabled) {
+          this.stopSpeech();
+        } else if (this.currentAudioId) {
+          this.playAudioClip(this.currentAudioId, this.currentSpokenText, true);
+        } else {
+          this.playAudioClip('g3_voice_preview', 'Hallo! De juf leest de vragen en uitleg rustig voor.', true);
+        }
+      },
+
+      updateTTSButtonUI() {
+        const btn = document.getElementById('tts-toggle-btn');
+        const lbl = document.getElementById('tts-label');
+        if (!btn || !lbl) return;
+        if (this.ttsEnabled) {
+          btn.className = 'px-2.5 py-1.5 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 rounded-xl transition border border-emerald-500/40 text-xs font-black flex items-center space-x-1 cursor-pointer';
+          lbl.textContent = 'Voorlezen: AAN';
+        } else {
+          btn.className = 'px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-400 rounded-xl transition border border-slate-700 text-xs font-black flex items-center space-x-1 cursor-pointer';
+          lbl.textContent = 'Voorlezen: UIT';
+        }
+      },
+
       showScreen(screenId) {
+        this.stopSpeech();
+        if (screenId === 'home') {
+          this.currentAudioId = null;
+          this.currentSpokenText = '';
+        }
         document.querySelectorAll('.screen-view').forEach(view => view.classList.add('hidden'));
         const target = document.getElementById(`screen-${screenId}`);
         if (target) {
@@ -1972,6 +2136,9 @@
         choicesBox.innerHTML = '';
         const fb = document.getElementById('m1-feedback');
         fb.classList.add('hidden');
+        this.currentAudioId = `g3_m1_q${String(this.m1Index + 1).padStart(2, '0')}`;
+        this.currentSpokenText = `${item.scenario} ${item.question}`;
+        this.playAudioClip(this.currentAudioId, this.currentSpokenText);
 
         item.choices.forEach((ch, idx) => {
           const letter = String.fromCharCode(65 + idx);
@@ -1983,6 +2150,7 @@
           `;
           btn.onclick = () => {
             fb.classList.remove('hidden');
+            this.playFeedbackClip(`g3_fb_m1_q${String(this.m1Index + 1).padStart(2, '0')}_opt${idx + 1}`, ch.why);
             if (ch.correct) {
               this.sound.playSuccess();
               this.m1Score++;
@@ -2046,6 +2214,9 @@
 
         const fb = document.getElementById('m2-feedback');
         fb.classList.add('hidden');
+        this.currentAudioId = `g3_m2_q${String(this.m2Index + 1).padStart(2, '0')}`;
+        this.currentSpokenText = `Onderwerp: ${item.title}. Afzender: ${item.sender}. ${item.body}`;
+        this.playAudioClip(this.currentAudioId, this.currentSpokenText);
       },
       answerPhishing(guessedPhishing) {
         const item = this.m2Cases[this.m2Index];
@@ -2053,6 +2224,7 @@
         fb.classList.remove('hidden');
 
         if (guessedPhishing === item.isPhishing) {
+          this.playFeedbackClip(`g3_fb_m2_q${String(this.m2Index + 1).padStart(2, '0')}_ok`, `Exact juist gezien! ${item.why}`);
           this.sound.playSuccess();
           this.m2Score++;
           document.querySelectorAll('#screen-mission-2 button.action-btn').forEach(b => b.disabled = true);
@@ -2076,6 +2248,7 @@
             else this.completeMission(2);
           };
         } else {
+          this.playFeedbackClip(`g3_fb_m2_q${String(this.m2Index + 1).padStart(2, '0')}_err`, `Oei, valkuil! ${item.why}`);
           this.sound.playFail();
           fb.className = 'mt-5 p-5 sm:p-7 rounded-2xl bg-rose-950/95 border-2 border-rose-400 text-rose-100 text-base sm:text-lg md:text-xl font-bold space-y-2 shadow-2xl';
           fb.innerHTML = `
@@ -2110,6 +2283,9 @@
         box.innerHTML = '';
         const fb = document.getElementById('m3-feedback');
         fb.classList.add('hidden');
+        this.currentAudioId = `g3_m3_q${String(this.m3Index + 1).padStart(2, '0')}`;
+        this.currentSpokenText = `${item.title}. ${item.desc} ${item.question}`;
+        this.playAudioClip(this.currentAudioId, this.currentSpokenText);
 
         item.choices.forEach((ch, idx) => {
           const letter = String.fromCharCode(65 + idx);
@@ -2121,6 +2297,7 @@
           `;
           btn.onclick = () => {
             fb.classList.remove('hidden');
+            this.playFeedbackClip(`g3_fb_m3_q${String(this.m3Index + 1).padStart(2, '0')}_opt${idx + 1}`, ch.why);
             if (ch.correct) {
               this.sound.playSuccess();
               this.m3Score++;
@@ -2183,6 +2360,9 @@
         box.innerHTML = '';
         const fb = document.getElementById('m4-feedback');
         fb.classList.add('hidden');
+        this.currentAudioId = `g3_m4_q${String(this.m4Index + 1).padStart(2, '0')}`;
+        this.currentSpokenText = `${item.title}. ${item.desc} ${item.question}`;
+        this.playAudioClip(this.currentAudioId, this.currentSpokenText);
 
         item.choices.forEach((ch, idx) => {
           const letter = String.fromCharCode(65 + idx);
@@ -2194,6 +2374,7 @@
           `;
           btn.onclick = () => {
             fb.classList.remove('hidden');
+            this.playFeedbackClip(`g3_fb_m4_q${String(this.m4Index + 1).padStart(2, '0')}_opt${idx + 1}`, ch.why);
             if (ch.correct) {
               this.sound.playSuccess();
               this.m4Score++;
@@ -2257,6 +2438,9 @@
 
         const fb = document.getElementById('m5-feedback');
         fb.classList.add('hidden');
+        this.currentAudioId = `g3_m5_q${String(this.m5Index + 1).padStart(2, '0')}`;
+        this.currentSpokenText = `Bericht te onderzoeken: ${item.headline}. Bron: ${item.source}.`;
+        this.playAudioClip(this.currentAudioId, this.currentSpokenText);
       },
       answerFactcheck(guessedFake) {
         const item = this.m5Cases[this.m5Index];
@@ -2264,6 +2448,7 @@
         fb.classList.remove('hidden');
 
         if (guessedFake === item.isFake) {
+          this.playFeedbackClip(`g3_fb_m5_q${String(this.m5Index + 1).padStart(2, '0')}_ok`, `Scherpe factcheck! ${item.why}`);
           this.sound.playSuccess();
           this.m5Score++;
           document.querySelectorAll('#screen-mission-5 button.action-btn').forEach(b => b.disabled = true);
@@ -2287,6 +2472,7 @@
             else this.completeMission(5);
           };
         } else {
+          this.playFeedbackClip(`g3_fb_m5_q${String(this.m5Index + 1).padStart(2, '0')}_err`, `Pas op met foute info: ${item.why}`);
           this.sound.playFail();
           fb.className = 'mt-5 p-5 sm:p-7 rounded-2xl bg-amber-950/95 border-2 border-amber-400 text-amber-100 text-base sm:text-lg md:text-xl font-bold space-y-2 shadow-2xl';
           fb.innerHTML = `
@@ -2323,6 +2509,9 @@
         choicesBox.innerHTML = '';
         const fb = document.getElementById('m6-feedback');
         fb.classList.add('hidden');
+        this.currentAudioId = `g3_m6_q${String(this.m6Index + 1).padStart(2, '0')}`;
+        this.currentSpokenText = `${item.scenario} ${item.question}`;
+        this.playAudioClip(this.currentAudioId, this.currentSpokenText);
 
         item.choices.forEach((ch, idx) => {
           const letter = String.fromCharCode(65 + idx);
@@ -2334,6 +2523,7 @@
           `;
           btn.onclick = () => {
             fb.classList.remove('hidden');
+            this.playFeedbackClip(`g3_fb_m6_q${String(this.m6Index + 1).padStart(2, '0')}_opt${idx + 1}`, ch.why);
             if (ch.correct) {
               this.sound.playSuccess();
               this.m6Score++;
@@ -2396,6 +2586,9 @@
         choicesBox.innerHTML = '';
         const fb = document.getElementById('m7-feedback');
         fb.classList.add('hidden');
+        this.currentAudioId = `g3_m7_q${String(this.m7Index + 1).padStart(2, '0')}`;
+        this.currentSpokenText = `${item.title}. ${item.desc} ${item.question}`;
+        this.playAudioClip(this.currentAudioId, this.currentSpokenText);
 
         item.choices.forEach((ch, idx) => {
           const letter = String.fromCharCode(65 + idx);
@@ -2407,6 +2600,7 @@
           `;
           btn.onclick = () => {
             fb.classList.remove('hidden');
+            this.playFeedbackClip(`g3_fb_m7_q${String(this.m7Index + 1).padStart(2, '0')}_opt${idx + 1}`, ch.why);
             if (ch.correct) {
               this.sound.playSuccess();
               this.m7Score++;
@@ -2467,6 +2661,9 @@
         box.innerHTML = '';
         const fb = document.getElementById('m8-feedback');
         fb.classList.add('hidden');
+        this.currentAudioId = `g3_m8_q${String(this.m8Index + 1).padStart(2, '0')}`;
+        this.currentSpokenText = item.q;
+        this.playAudioClip(this.currentAudioId, this.currentSpokenText);
 
         item.answers.forEach((ans, idx) => {
           const letter = String.fromCharCode(65 + idx);
@@ -2479,6 +2676,7 @@
           btn.onclick = () => {
             fb.classList.remove('hidden');
             if (ans.c) {
+              this.playFeedbackClip(`g3_fb_m8_q${String(this.m8Index + 1).padStart(2, '0')}_ok`, `Voltreffer! Juist beantwoord! ${item.whyCorrect}`);
               this.sound.playSuccess();
               this.bossHP = Math.max(0, this.bossHP - 20);
               hpBar.style.width = `${this.bossHP}%`;
@@ -2508,6 +2706,7 @@
                 }
               };
             } else {
+              this.playFeedbackClip('g3_fb_m8_err', 'Het schild van de Data-Titan weerstaat deze keuze. Denk logisch na en kies opnieuw!');
               this.sound.playFail();
               fb.className = 'mt-5 p-4 sm:p-6 rounded-2xl bg-rose-950/95 border-2 border-rose-400 text-rose-100 text-sm sm:text-base font-bold shadow-2xl';
               fb.innerHTML = `
