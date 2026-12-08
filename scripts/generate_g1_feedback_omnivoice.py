@@ -24,8 +24,7 @@ import time
 from pathlib import Path
 
 import soundfile as sf
-import torch
-from omnivoice import OmniVoice
+from omnivoice_utils import _normalize_dutch_tts_text, load_omnivoice_model
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 HTML_PATH = PROJECT_ROOT / "1e-graad.html"
@@ -204,12 +203,7 @@ def main() -> None:
             print(f"  {it['id']}: {it['text']}")
         return
 
-    device = "cuda:0" if torch.cuda.is_available() else "cpu"
-    dtype = torch.float16 if torch.cuda.is_available() else torch.float32
-    print(f"[OmniVoice] Laden op {device} ({dtype})...", flush=True)
-    t0 = time.time()
-    model = OmniVoice.from_pretrained("k2-fsa/OmniVoice", device_map=device, dtype=dtype)
-    print(f"[OmniVoice] Model geladen in {time.time() - t0:.1f}s", flush=True)
+    model = load_omnivoice_model()
 
     temp_root = Path(tempfile.mkdtemp(prefix="schaalvanm_g1_fb_"))
     print(f"[Temp] Schrijven naar {temp_root}", flush=True)
@@ -237,7 +231,7 @@ def main() -> None:
 
             for idx, item in enumerate(items, start=1):
                 item_id = item["id"]
-                text = item["text"]
+                text = _normalize_dutch_tts_text(item["text"])
                 t_item = time.time()
 
                 audios = model.generate(

@@ -21,8 +21,7 @@ import time
 from pathlib import Path
 
 import soundfile as sf
-import torch
-from omnivoice import OmniVoice
+from omnivoice_utils import _normalize_dutch_tts_text, load_omnivoice_model
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 MEDIA_SPEECH_DIR = PROJECT_ROOT / "media" / "speech"
@@ -304,16 +303,8 @@ def main() -> None:
     parser.add_argument("--speed", type=float, default=0.92, help="Spreeksnelheid (default 0.92)")
     args = parser.parse_args()
 
-    device = "cuda:0" if torch.cuda.is_available() else "cpu"
-    dtype = torch.bfloat16 if device.startswith("cuda") else torch.float32
-    print(f"[OmniVoice] Laden van model k2-fsa/OmniVoice op {device} ({dtype})...", flush=True)
-    t0 = time.time()
-    model = OmniVoice.from_pretrained(
-        "k2-fsa/OmniVoice",
-        device_map=device,
-        dtype=dtype,
-    )
-    print(f"[OmniVoice] Model geladen in {time.time() - t0:.1f}s (sample rate: {model.sampling_rate} Hz)", flush=True)
+    model = load_omnivoice_model()
+    print(f"[OmniVoice] Sample rate: {model.sampling_rate} Hz", flush=True)
 
     # kopieer juf referentie ook lokaal naar scripts/refs/juf_ref.wav voor reproduceerbaarheid
     refs_dir = PROJECT_ROOT / "scripts" / "refs"
@@ -368,7 +359,7 @@ def main() -> None:
 
             for idx, item in enumerate(items_for_voice, start=1):
                 item_id = item["id"]
-                text = item["text"]
+                text = _normalize_dutch_tts_text(item["text"])
                 t_item = time.time()
 
                 audios = model.generate(
